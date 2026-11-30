@@ -474,6 +474,19 @@ pre {
   background: var(--sunken);
   margin-inline: 0;
 }
+.at-pagination {
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.at-pagination .at-button {
+  padding: 4px 6px;
+}
+.at-pagination > span {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .at-table-wrap {
   overflow: auto;
   max-height: 600px;

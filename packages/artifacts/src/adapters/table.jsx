@@ -129,7 +129,9 @@ function Table({ options, state }) {
   const pageCount = table.getPageCount()
   const pageIndex = table.getState().pagination.pageIndex
   useEffect(() => {
-    if (pageIndex >= Math.max(1, pageCount)) table.setPageIndex(Math.max(0, pageCount - 1))
+    if (pageCount >= 0 && pageIndex > Math.max(0, pageCount - 1)) {
+      table.setPageIndex(Math.max(0, pageCount - 1))
+    }
   }, [pageCount, pageIndex, table])
   return (
     <>
@@ -190,27 +192,32 @@ function Table({ options, state }) {
           <p>No records match this filter. Clear it to see all records.</p>
         )}
       </div>
-      <div className="at-toolbar">
-        <button
-          type="button"
-          className="at-button"
-          disabled={!table.getCanPreviousPage()}
-          onClick={() => table.previousPage()}
-        >
-          Previous
-        </button>
-        <span>
-          Page {table.getState().pagination.pageIndex + 1} / {Math.max(1, table.getPageCount())}
-        </span>
-        <button
-          type="button"
-          className="at-button"
-          disabled={!table.getCanNextPage()}
-          onClick={() => table.nextPage()}
-        >
-          Next
-        </button>
-      </div>
+      {(pageCount > 1 || pageCount === -1) && (
+        <nav className="at-toolbar at-pagination" aria-label="Table pagination">
+          <button
+            type="button"
+            className="at-button"
+            data-variant="ghost"
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => table.previousPage()}
+          >
+            Previous
+          </button>
+          <span>
+            Page {pageIndex + 1}
+            {pageCount > 0 && ` / ${pageCount}`}
+          </span>
+          <button
+            type="button"
+            className="at-button"
+            data-variant="ghost"
+            disabled={!table.getCanNextPage()}
+            onClick={() => table.nextPage()}
+          >
+            Next
+          </button>
+        </nav>
+      )}
     </>
   )
 }

@@ -104,7 +104,11 @@ try {
   assert.equal(await save.isDisabled(), true, "Async action must retain its disabled result")
   assert.equal(await page.evaluate(() => contract.invoked), 1)
   await page.getByRole("button", { name: "Name", exact: true }).click()
-  await page.locator("#workspace").getByRole("button", { name: "Next", exact: true }).click()
+  const pager = page.getByRole("navigation", { name: "Table pagination" })
+  const previous = pager.getByRole("button", { name: "Previous" })
+  const next = pager.getByRole("button", { name: "Next" })
+  assert.equal(await previous.isDisabled(), true)
+  await next.click()
   await page.evaluate(() => contract.update(16))
   assert.deepEqual(
     await page.evaluate(() => ({
@@ -113,11 +117,26 @@ try {
     })),
     { page: 1, sort: [{ id: "name", desc: false }] }
   )
-  await page.getByRole("textbox", { name: "Filter records", exact: true }).fill("Record")
-  await page.evaluate(() => contract.update(3))
+  const filter = page.getByRole("textbox", { name: "Filter records", exact: true })
+  await filter.fill("Record 15")
+  await pager.waitFor({ state: "detached" })
+  await page.getByRole("cell", { name: "Record 15", exact: true }).waitFor()
+  await filter.fill("absent")
+  await page.getByText("No records match this filter.", { exact: false }).waitFor()
+  assert.equal(await pager.count(), 0)
+  await filter.fill("Record")
+  await page.evaluate(() => contract.update(5))
+  await next.click()
+  await pager.getByText("Page 2 / 2", { exact: true }).waitFor()
+  assert.equal(await next.isDisabled(), true)
+  await previous.click()
+  await pager.getByText("Page 1 / 2", { exact: true }).waitFor()
+  await next.click()
+  await page.evaluate(() => contract.update(4))
+  await pager.waitFor({ state: "detached" })
   await page.waitForFunction(() => contract.table.api.table.getState().pagination.pageIndex === 0)
   assert.equal(await page.getByRole("textbox", { name: "Filter records" }).inputValue(), "Record")
-  results.push("table update retains search/sort/page and clamps shorter data")
+  results.push("pagination hides for zero or one page and returns as filtered results grow")
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click()
   await page.waitForFunction(() => contract.flow?.api?.flow?.getNodes().length === 12)
@@ -287,6 +306,8 @@ try {
   results.push(
     "Mermaid readable scale, correct overview fit and camera preservation on theme change"
   )
+  await page.evaluate(() => contract.update(16))
+  await pager.waitFor()
   for (const theme of ["instrument", "editorial", "console"]) {
     for (const mode of ["light", "dark"]) {
       await page.evaluate(([t, m]) => Atelier.theme(t, m), [theme, mode])
@@ -294,6 +315,18 @@ try {
         await page.setViewportSize({ width, height: 1000 })
         await page.evaluate(() => Atelier.settled())
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+        const labels = await pager.locator(":scope > *").evaluateAll((elements) =>
+          elements.map((element) => {
+            const range = document.createRange()
+            range.selectNodeContents(element)
+            const rect = range.getBoundingClientRect()
+            return { center: rect.top + rect.height / 2, size: getComputedStyle(element).fontSize }
+          })
+        )
+        for (const label of labels) {
+          assert.ok(Math.abs(label.center - labels[0].center) <= 1, "Align pagination text")
+          assert.equal(label.size, labels[0].size)
+        }
       }
     }
   }
