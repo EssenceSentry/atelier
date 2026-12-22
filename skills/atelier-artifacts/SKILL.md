@@ -14,6 +14,19 @@ For channel audits use the `channel-rows` recipe. Mount one
 verdict badges, video evidence and an optional provenance note. Call
 `handle.update(channel)` to refresh or `handle.destroy()` to release the row.
 
+## Give the page its own illustration
+
+For every new or redesigned page, include one original, animated 3D artwork
+by default, even when its purpose is purely aesthetic. Read the
+[3D artwork guide](references/3d-artwork.md) before composing the page.
+Choose a silhouette and movement specific to the subject. Recoloring a
+previous sculpture or repeating the ribbon across topics misses the point.
+Place it beside the opening claim or use a compact version in a dense
+workspace. Keep controls and evidence readable. Follow explicit user
+preferences, provide a matching still and check both versions in the page.
+Never add pause, play or replay buttons to decorative motion. Respect
+reduced motion and suspend animation automatically when out of view.
+
 ## Make an artifact
 
 The installed source and prebuilt release live in `~/Repos/atelier`.
@@ -25,7 +38,7 @@ node ~/Repos/atelier/packages/artifacts/scripts/new.mjs linked-analysis /tmp/my-
 
 Edit `/tmp/my-analysis/artifact.json` and `main.js`. A recipe includes synthetic
 examples: replace them with actual evidence or keep the illustrative label.
-Give `artifact.json` a useful title, `theme` (`instrument`, `editorial`, `console`),
+Give `artifact.json` a useful title, `theme` (`lumen`),
 `mode` (`light`, `dark`, `system`), and only the needed `families`.
 
 ```bash
@@ -43,6 +56,9 @@ and ask the maintainer to restore the release. Do not improvise CDN imports.
 
 | Need | Start here | Read only if needed |
 |---|---|---|
+| Illustrated teaching page, worked example, derivation or comparison | `explainer` | [Composition](references/composition.md) |
+| Compact dashboard, gauge, ranked bars, headline metric, donut | `listening-report` | [Composition](references/composition.md) |
+| Nested panels, animated tiles, accordions, overlays, comparisons and scroll stories | `composition` | [Composition](references/composition.md) |
 | Complex workspace, tabs, summaries, action hierarchy | `ui-patterns` | [Composition](references/composition.md) |
 | Linked controls + chart/diagram + inspector + records on one desktop screen | `linked-workspace` | [Composition](references/composition.md) |
 | Complete review UI: linked filters, rich table, detail tabs, media, chat | `complex-review` | [Composition](references/composition.md) |
@@ -76,7 +92,18 @@ Atelier.field(cell.controls, {
 });
 ```
 
-- A notebook is full-width cards from top to bottom. Sidebar links scroll to
+- For an explanation, start with `layout: "explainer"` and a question.
+  Keep a short `navLabel` for each section. Put evidence next to the claim,
+  use `figure` for captions and `detail` for an optional derivation. Check
+  that the story still reads with reduced motion. Use `book.themeToggle(toolbar)`
+  for mode changes and `book.depth(host, [{node, depth: 12}])` only for
+  decorative layers. Keep annotations, text and hit targets stationary.
+- For a concise dashboard, use `layout: "dashboard"` with wide and narrow
+  cells. Start from `listening-report`. Reserve one featured metric for the
+  central quantity. Use `gauge`, `ranking`, `donut`, `bars` or a metric's
+  `figure` when the data supports it. Show exact values at rest and use
+  `numeric: true` on numeric table columns. Motion is built in.
+- A default notebook is full-width cards from top to bottom. Sidebar links scroll to
   cells. Use `navigation: "top"` only when requested.
 - Group linked parts with `Atelier.workspace(cell,{main:"Plot",side:"Details",bottom:"Records"})`.
   Controls, primary output and auxiliary views then fit one desktop viewport. Scroll

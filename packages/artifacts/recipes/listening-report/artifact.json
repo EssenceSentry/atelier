@@ -1,0 +1,9 @@
+{
+  "title": "Listening report",
+  "theme": "lumen",
+  "mode": "light",
+  "profile": "portable",
+  "families": ["table"],
+  "source": "main.js",
+  "sources": ["Synthetic podcast playback counts for four weeks."]
+}

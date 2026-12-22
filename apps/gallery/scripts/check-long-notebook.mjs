@@ -22,7 +22,8 @@ async function jump(page, id) {
     .waitFor({ timeout: 60000 })
   if (id === "neural")
     await cell.locator('[data-testid="neural-study"]').waitFor({ timeout: 60000 })
-  if (id === "writing") await cell.locator(".mermaid-host svg").waitFor({ timeout: 30000 })
+  if (id === "writing" || id === "diagrams")
+    await cell.locator(".mermaid-host svg").waitFor({ timeout: 30000 })
   if (id === "query") await cell.locator(".connection-status.ready").waitFor({ timeout: 60000 })
   await page.waitForTimeout(500)
   const top = await cell.evaluate((el) => el.getBoundingClientRect().top)
@@ -46,7 +47,7 @@ try {
   await page.goto(`${base}/playground.html?view=notebook&nav=sidebar`)
   await page.getByTestId("long-notebook").waitFor({ timeout: 60000 })
   await page.waitForFunction(
-    () => document.querySelectorAll(".notebook-sidebar-outline a").length === 20
+    () => document.querySelectorAll(".notebook-sidebar-outline a").length === 21
   )
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight > 15000))
   await page.getByRole("link", { name: "Technical icons", exact: true }).click()
@@ -73,6 +74,7 @@ try {
     "rich-table",
     "json",
     "writing",
+    "diagrams",
     "myst",
     "media",
     "carousel",
@@ -94,12 +96,12 @@ try {
   assert.deepEqual(errors, [])
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   console.log(
-    `PASS all 20 retained; height ${await page.evaluate(() => document.documentElement.scrollHeight)}px`
+    `PASS all 21 retained; height ${await page.evaluate(() => document.documentElement.scrollHeight)}px`
   )
   await page.close()
 
   for (const width of [1440, 390])
-    for (const direction of ["instrument", "editorial", "console"])
+    for (const direction of ["lumen"])
       for (const mode of ["light", "dark"]) {
         const label = `${direction}-${mode}-${width}`
         const shot = await browser.newPage({
@@ -115,7 +117,7 @@ try {
           )
           await shot.getByTestId("long-notebook").waitFor()
           await shot.waitForFunction(
-            () => document.querySelectorAll(".notebook-sidebar-outline a").length === 20
+            () => document.querySelectorAll(".notebook-sidebar-outline a").length === 21
           )
           await shot.evaluate(() => document.fonts.ready)
           await shot.screenshot({ path: resolve(out, `${label}-top.png`), fullPage: false })

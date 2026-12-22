@@ -1,30 +1,45 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Braces,
-  ChevronDown,
-  Layers,
-  Menu,
-  Moon,
-  PanelLeft,
-  PanelLeftClose,
-  Sun,
-} from "lucide-react"
+import { observeDetails, revealTheme } from "@atelier/theme/motion"
+import { ArrowLeft, ArrowRight, ArrowUpRight, Braces, Layers, Menu, PanelLeft } from "lucide-react"
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { ErrorBoundary } from "react-error-boundary"
+import { Backdrop } from "@/blocks/backdrop"
+import { MotionIcon } from "@/blocks/motion-icon"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { DIRECTIONS, type Direction, MODES, type Mode } from "../theme/board"
+import { BACKDROP_KINDS, type BackdropKind } from "@/lib/backdrops"
+import {
+  DIRECTIONS,
+  type Direction,
+  LUMEN_CHOICES,
+  type LumenChoice,
+  type LumenState,
+  MODES,
+  type Mode,
+} from "../theme/board"
+import { ThemePanel } from "../theme/theme-panel"
 import { canvasOnly } from "./canvas-tab"
 import { useNotebookFlow } from "./notebook-flow"
 import { studies } from "./study-pages"
 import "./notebook.css"
+import "./fused.css"
 
 const first = new URLSearchParams(location.search)
 const initialDirection = DIRECTIONS.includes(first.get("d") as Direction)
   ? (first.get("d") as Direction)
-  : "instrument"
+  : "lumen"
 const initialMode = MODES.includes(first.get("m") as Mode) ? (first.get("m") as Mode) : "light"
+// The theme's choices (colour, type, shape, motion, backdrop) start from the
+// address, ?color=ember&font=geist, and can be changed from the top bar.
+const LUMEN_KEYS = Object.keys(LUMEN_CHOICES) as LumenChoice[]
+function initialLumen(): LumenState {
+  const state = {} as Record<LumenChoice, string>
+  for (const key of LUMEN_KEYS) {
+    const options: readonly string[] = LUMEN_CHOICES[key]
+    const value = first.get(key) ?? ""
+    state[key] = options.includes(value) ? value : options[0]
+  }
+  return state as LumenState
+}
 
 const pageOrder = [
   "notebook",
@@ -43,6 +58,7 @@ const pageOrder = [
   "rich-table",
   "json",
   "writing",
+  "diagrams",
   "myst",
   "media",
   "carousel",
@@ -63,6 +79,7 @@ function initialNavigation(): Navigation {
 
 export function Workbench() {
   const [direction, setDirection] = useState<Direction>(initialDirection)
+  const [lumen, setLumen] = useState<LumenState>(initialLumen)
   const [mode, setMode] = useState<Mode>(initialMode)
   const [active, setActive] = useState(() =>
     pages.some((item) => item.id === first.get("view")) ? (first.get("view") as string) : "notebook"
@@ -73,6 +90,43 @@ export function Workbench() {
   const [phone, setPhone] = useState(() => matchMedia("(max-width: 760px)").matches)
   const pageRoot = useRef<HTMLDivElement>(null)
   const shell = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!shell.current) return
+    return observeDetails(
+      shell.current,
+      [
+        ".demo-panel-head",
+        ".demo-kpis",
+        ".demo-prose blockquote",
+        ".katex-display",
+        ".myst-admonition",
+        ".myst-code",
+        ".myst-references",
+        ".myst-document blockquote",
+        ".demo-prose table",
+        ".myst-document table",
+        ".demo-prose ol",
+        ".demo-table",
+        ".mermaid-host",
+        ".library-strip",
+        ".chat-empty",
+        ".evidence-slide",
+        ".icon-library-strip",
+        ".diagram-choice",
+        ".demo-chart-host",
+        ".geometry-canvas",
+        ".code-preview",
+        ".input-form",
+        ".demo-legend",
+        ".nn-legend",
+        ".json-source",
+        ".sql-editor",
+        ".rich-table-study",
+        ".program-canvas-panel",
+        ".data-grid-host",
+      ].join(",")
+    )
+  }, [])
   const flow = useNotebookFlow(active, pageRoot)
   const experiment = pages.find((item) => item.id === active) ?? pages[0]
   const pageIndex = pages.indexOf(experiment)
@@ -138,9 +192,15 @@ export function Workbench() {
     document.documentElement.dataset.direction = direction
     if (mode === "system") delete document.documentElement.dataset.theme
     else document.documentElement.dataset.theme = mode
-  }, [direction, mode])
+    for (const key of LUMEN_KEYS) {
+      if (lumen[key] === LUMEN_CHOICES[key][0]) delete document.documentElement.dataset[key]
+      else document.documentElement.dataset[key] = lumen[key]
+    }
+  }, [direction, mode, lumen])
   useEffect(() => {
     const query = new URLSearchParams({ d: direction, m: mode, view: experiment.id })
+    for (const key of LUMEN_KEYS)
+      if (lumen[key] !== LUMEN_CHOICES[key][0]) query.set(key, lumen[key])
     if (canvasOnly) query.set("canvas", "1")
     else query.set("nav", navigation)
     history.replaceState(null, "", `?${query}${location.hash}`)
@@ -151,7 +211,7 @@ export function Workbench() {
       } catch {
         /* Storage may be disabled in the artifact host. */
       }
-  }, [direction, mode, experiment, navigation])
+  }, [direction, mode, lumen, experiment, navigation])
   useEffect(() => {
     const media = matchMedia("(max-width:760px)")
     const change = () => {
@@ -274,7 +334,7 @@ export function Workbench() {
                 aria-expanded={navOpen}
                 onClick={() => setNavOpen((value) => !value)}
               >
-                <PanelLeftClose size={18} />
+                <MotionIcon kind="menu" on={navOpen} />
               </button>
               <a className="notebook-gallery-link" href="./gallery.html">
                 Gallery
@@ -283,21 +343,12 @@ export function Workbench() {
               <strong>{experiment.name}</strong>
             </div>
             <div className="theme-controls">
-              <label className="direction-picker">
-                <span className="sr-only">Visual direction</span>
-                <select
-                  aria-label="Visual direction"
-                  value={direction}
-                  onChange={(event) => setDirection(event.target.value as Direction)}
-                >
-                  {DIRECTIONS.map((value) => (
-                    <option key={value} value={value}>
-                      {value[0].toUpperCase() + value.slice(1)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={13} />
-              </label>
+              {(BACKDROP_KINDS as string[]).includes(lumen.bg) && (
+                <Backdrop kind={lumen.bg as BackdropKind} className="fixed -z-10 opacity-50" />
+              )}
+              <div className="lumen-picker">
+                <ThemePanel value={lumen} onChange={setLumen} />
+              </div>
               <fieldset className="mode-picker" aria-label="Color mode">
                 {MODES.map((value) => (
                   <button
@@ -305,12 +356,13 @@ export function Workbench() {
                     key={value}
                     aria-label={`${value} mode`}
                     aria-pressed={mode === value}
-                    onClick={() => setMode(value)}
+                    onClick={(event) => {
+                      if (mode !== value)
+                        revealTheme(event.currentTarget, () => flushSync(() => setMode(value)))
+                    }}
                   >
-                    {value === "light" ? (
-                      <Sun size={15} />
-                    ) : value === "dark" ? (
-                      <Moon size={15} />
+                    {value !== "system" ? (
+                      <MotionIcon kind="theme" on={value === "dark"} />
                     ) : (
                       <span className="system-mode" />
                     )}
@@ -451,7 +503,7 @@ export function Workbench() {
                 <button type="button" onClick={() => navigate(previous.id)}>
                   <ArrowLeft size={16} />
                   <span>
-                    <small>Previous page</small>
+                    <small>Previous</small>
                     <strong>{previous.name}</strong>
                   </span>
                 </button>
@@ -459,7 +511,7 @@ export function Workbench() {
               {next && (
                 <button type="button" onClick={() => navigate(next.id)}>
                   <span>
-                    <small>Next page</small>
+                    <small>Next</small>
                     <strong>{next.name}</strong>
                   </span>
                   <ArrowRight size={16} />

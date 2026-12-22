@@ -20,24 +20,21 @@
   font-size: clamp(1.25rem, 1.1rem + 0.65vw, 1.75rem);
   line-height: 1.15;
 }
-.at-notebook .at-nav,
 .workbench.notebook-workbench .workbench-nav {
-  background: var(--sunken);
+  background: color-mix(in oklab, var(--sunken) 64%, var(--raised));
 }
 .at-notebook .at-nav a[aria-current],
 .notebook-workbench .workbench-nav nav button[aria-current="page"] {
   font-weight: 600;
 }
 .at-notebook .at-nav a[aria-current] {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 20%, transparent);
+  box-shadow: var(--elevation-control);
 }
-.at-notebook .at-cell,
 .notebook-workbench .notebook-page .demo-panel {
   border-color: var(--border-strong);
   border-radius: var(--panel-radius, var(--radius));
   box-shadow: var(--panel-shadow);
 }
-.at-notebook .at-cell-head,
 .at-notebook .at-workspace-panel-head,
 .notebook-workbench .notebook-page .demo-panel-head {
   background: var(--section-fill);
@@ -45,7 +42,7 @@
 }
 .at-notebook .at-cell-head h2,
 .workbench.notebook-workbench .notebook-page .demo-panel-head h2 {
-  font-family: var(--ff-heading);
+  font-family: var(--ff-sans);
   font-size: var(--section-size);
   line-height: 1.2;
   font-weight: var(--heading-weight);
@@ -55,18 +52,6 @@
   font-size: clamp(2rem, 1.55rem + 1.65vw, 3.5rem);
   line-height: 1.08;
   text-wrap: balance;
-}
-.at-notebook .at-metrics {
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--panel-radius, var(--radius));
-  background: var(--border);
-}
-.at-notebook .at-metric {
-  border: 0;
-  border-radius: 0;
-  background: var(--section-fill);
 }
 .at-notebook .at-metric-value {
   font-size: clamp(1.75rem, 1.45rem + 0.85vw, 2.25rem);
@@ -83,8 +68,7 @@
   font-variant-numeric: tabular-nums;
 }
 .at-notebook .at-tab[aria-selected="true"] {
-  font-weight: 650;
-  background: var(--primary-soft);
+  color: var(--primary-ink);
 }
 .at-notebook .at-message > strong {
   font-family: var(--label-font);
@@ -120,9 +104,11 @@
 .notebook-workbench .demo-input {
   border-radius: var(--radius);
   box-shadow: var(--elevation-control);
-  transition:
-    border-color 150ms,
-    box-shadow 150ms;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
 }
 .at-notebook
   .at-field
@@ -138,10 +124,12 @@
   background-color: var(--raised);
   color: var(--foreground);
   box-shadow: var(--elevation-control);
-  transition:
-    background-color 150ms,
-    border-color 150ms,
-    box-shadow 150ms;
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      box-shadow 150ms;
+  }
 }
 .at-notebook .at-button:hover:not(:disabled),
 .notebook-workbench .demo-button:hover:not(:disabled) {
@@ -211,9 +199,6 @@
 .at-notebook .at-prose {
   line-height: 1.65;
 }
-.at-notebook .at-prose :is(p, li) {
-  max-inline-size: 70ch;
-}
 .at-notebook .at-field :is(label, .at-field-value) {
   font-weight: 600;
 }
@@ -235,4 +220,248 @@
 .at-notebook .react-flow__node.selected .at-node {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Dashboard cards share Lumen typography and motion, with a cool paper ground
+   and a single warm surface reserved for a headline figure. */
+.at-notebook {
+  --at-rail: color-mix(in oklab, var(--primary) 9%, var(--raised));
+  --at-feature-fill:
+    radial-gradient(95% 110% at 100% 12%, light-dark(#f69a7e, #8a4136), transparent 68%),
+    radial-gradient(85% 115% at 38% 118%, light-dark(#ff99c8, #782e5e), transparent 65%),
+    radial-gradient(54% 116% at 0% 65%, light-dark(#bbb4ff, #413887), transparent 92%),
+    linear-gradient(150deg, light-dark(#ffe0cc, #472e44), light-dark(#f9e8ef, #342439));
+}
+.at-dashboard,
+.at-explainer {
+  --at-ground: light-dark(#dfe1e9, #10121a);
+  --raised: light-dark(#f8f9fd, #1c2030);
+  --foreground: light-dark(#192039, #f4f5ff);
+  --ink-2: light-dark(#414963, #c9cde0);
+  --muted-foreground: light-dark(#5c6276, #b4b8cd);
+  --primary: light-dark(#625bfa, #a199ff);
+  --primary-ink: light-dark(#4840c6, #bab4ff);
+  --primary-foreground: light-dark(#fff, #191734);
+  --card: var(--raised);
+  --table-head-fill: var(--at-quiet);
+  --accent-gradient: linear-gradient(90deg, var(--primary), var(--series-3));
+  --primary-soft: color-mix(in oklab, var(--primary) 13%, var(--raised));
+  --viz-text: var(--muted-foreground);
+  --series-1: var(--primary);
+  --series-2: light-dark(#f66845, #ff886e);
+  --series-3: light-dark(#ac65da, #d99bff);
+  --series-4: light-dark(#363979, #7faaff);
+  --ff-sans: "Geist Variable", "DM Sans Variable", system-ui, sans-serif;
+  --ff-heading: var(--ff-sans);
+  --ff-figure: var(--ff-sans);
+  --heading-weight: 550;
+  --figure-weight: 550;
+  --panel-shadow: none;
+  --at-radius: clamp(20px, 2.3vw, 34px);
+  --at-pad: clamp(18px, 2.2vw, 32px);
+  background: var(--at-ground);
+  color: var(--foreground);
+  font-family: var(--ff-sans);
+  min-height: 100svh;
+}
+
+/* A lightly tinted paper behind the default notebook. Keep alternate Lumen
+   palettes, chart colour assignments and the two editorial layouts intact. */
+:root:not([data-color]) .at-notebook:not(.at-dashboard, .at-explainer) {
+  --at-paper: color-mix(in oklab, var(--primary) 4%, var(--raised));
+  --at-pane: var(--at-paper);
+  --at-quiet: color-mix(in oklab, var(--primary) 5%, var(--raised));
+  min-height: 100svh;
+  background: var(--at-paper);
+}
+:root:not([data-color]) .at-notebook:not(.at-dashboard, .at-explainer) .at-top {
+  background: color-mix(in oklab, var(--at-paper) 92%, transparent);
+  border-bottom-color: var(--border);
+}
+.at-notebook:not(.at-dashboard, .at-explainer) .at-cell .at-cell-head h2 {
+  font-size: clamp(1.2rem, 1.05rem + 0.35vw, 1.55rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.at-notebook .at-metric:not(.at-feature) {
+  background: linear-gradient(
+    115deg,
+    var(--at-quiet),
+    color-mix(in oklab, var(--primary) 6%, var(--raised))
+  );
+}
+.at-notebook .at-metric:not(.at-feature) dt,
+.notebook-workbench .demo-kpi > span {
+  font: 550 13px / 1.45 var(--ff-sans);
+  color: var(--ink-2);
+}
+.notebook-workbench .demo-kpi small {
+  font-size: 12px;
+  line-height: 1.45;
+}
+.notebook-workbench .demo-kpi strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--figure-tracking);
+}
+.notebook-workbench .demo-prose :is(blockquote p, table) {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.notebook-workbench .demo-prose thead th {
+  color: var(--foreground);
+  font: 600 12px var(--ff-sans);
+  background: var(--table-head-fill);
+}
+.notebook-workbench .demo-prose .katex-display {
+  padding: 16px;
+  background: color-mix(in oklab, var(--primary) 5%, var(--raised));
+  border-radius: var(--radius);
+  font-size: 1em;
+}
+:is(.at-notebook, .notebook-workbench) :is(.at-prose, .demo-prose, .myst-document) blockquote {
+  position: relative;
+  border-inline-start: 0;
+  padding-inline-start: 20px;
+}
+:is(.at-prose, .demo-prose, .myst-document) blockquote::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(var(--primary), var(--series-4));
+  transform-origin: top;
+}
+:is(.at-prose, .demo-prose, .myst-document) :where(a) {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+:is(.at-prose, .demo-prose, .myst-document) li::marker {
+  font-weight: 600;
+  color: var(--primary-ink);
+}
+.at-notebook .at-prose .myst-admonition.theorem {
+  background: color-mix(in oklab, var(--series-4) 10%, var(--raised));
+}
+.at-notebook .at-prose :is(.myst-admonition.warning, .myst-admonition.caution) {
+  background: color-mix(in oklab, var(--status-warning) 10%, var(--raised));
+}
+.at-snippet > header,
+.myst-code > div:first-child {
+  position: relative;
+}
+.at-snippet > header::after,
+.myst-code > div:first-child::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--primary), transparent 60%);
+  opacity: 0.6;
+  transform-origin: left;
+}
+.at-notebook .at-field:has(input[type="range"]) input {
+  box-shadow: none;
+  background-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  blockquote[data-at-seen]::before,
+  .at-notice[data-at-seen] strong::before {
+    animation: at-connect var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+  .at-snippet[data-at-seen] > header::after,
+  .myst-code[data-at-seen] > div:first-child::after {
+    animation: at-rule var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+  .katex-display[data-at-seen] > .katex,
+  .myst-admonition[data-at-seen] :is(.eyebrow, .myst-admonition-title),
+  .myst-references[data-at-seen] > div > :first-child,
+  :is(.at-snippet, .myst-code)[data-at-seen] :is(.hljs-keyword, .hljs-title),
+  :is(.at-prose, .demo-prose) ol[data-at-seen] > li::marker {
+    animation: at-ink var(--lumen-dur) ease-out;
+  }
+  .katex-display[data-at-seen] .frac-line {
+    transform-origin: center;
+    animation: at-rule min(500ms, var(--lumen-dur)) var(--lumen-ease);
+  }
+  .at-cell-head[data-at-seen] h2,
+  .demo-panel-head[data-at-seen] h2,
+  .at-workspace-panel-head[data-at-seen] > :where(:first-child),
+  .at-slide[data-at-seen] h3,
+  .at-empty[data-at-seen],
+  .at-message > strong,
+  .chat-message .chat-role,
+  .myst-tabs [role="tabpanel"]:not([hidden]),
+  .at-notebook:not(.at-explainer) .at-tab-panel:not([hidden]) {
+    animation: at-resolve min(440ms, var(--lumen-dur)) var(--lumen-ease);
+  }
+  table[data-at-seen] thead th,
+  .code-preview[data-at-seen],
+  .at-slide[data-at-seen] p {
+    animation: at-ink var(--lumen-dur) ease-out;
+  }
+  :is(.demo-prose, .at-prose, .demo-table, .myst-document) :where(tbody tr),
+  .myst-tabs [role="tab"],
+  .at-node,
+  .at-composer,
+  .at-nav a::before,
+  .at-badge,
+  .workbench
+    :is(.filter-pill, .notebook-page-button, .notebook-sidebar-outline a, .mode-picker button) {
+    transition:
+      color 180ms,
+      background-color 180ms,
+      box-shadow 180ms,
+      border-color 180ms;
+  }
+  .at-field > span,
+  .demo-field > span {
+    transition: color 180ms;
+  }
+  .at-field:focus-within .at-field-value,
+  .at-field:focus-within > span,
+  .demo-field:focus-within > span {
+    color: var(--primary-ink);
+  }
+  .at-figure-body[data-at-seen] > svg > polyline,
+  .mermaid-host[data-at-seen] svg .edgePaths,
+  .at-canvas[data-at-seen] svg .edgePaths,
+  .program-canvas-panel[data-at-seen] .program-node-plot svg,
+  .demo-chart-host[data-at-seen] svg :is(.mark-line, .mark-area) {
+    animation: at-sketch var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+  .at-canvas[data-at-seen] > svg polygon,
+  .geometry-canvas[data-at-seen] svg polygon,
+  .mermaid-host[data-at-seen] svg .node > rect {
+    animation: at-ink-shape var(--lumen-dur) var(--lumen-ease);
+  }
+  .demo-chart-host[data-at-seen] svg .mark-symbol,
+  .demo-chart-host[data-at-seen] svg .mark-rect,
+  .at-canvas[data-at-seen] .react-flow__edge-path,
+  .at-canvas[data-at-seen] canvas {
+    animation: at-tone min(560ms, var(--lumen-dur)) ease-out;
+  }
+}
+:is(.demo-prose, .at-prose, .myst-document) table tbody tr:hover,
+.demo-table tbody tr:not([data-selected="true"]):hover {
+  background-color: var(--hover);
+}
+@keyframes at-tone {
+  from {
+    opacity: 0.42;
+  }
+}
+@keyframes at-ink-shape {
+  from {
+    fill-opacity: 0.05;
+    stroke-opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.json-canvas, [data-at-mounted="json"]) [class*="spinner"] {
+    animation: none;
+  }
 }

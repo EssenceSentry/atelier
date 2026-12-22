@@ -6,12 +6,12 @@ working on atelier itself.
 
 ## Where things live
 
-- `packages/theme`: the three directions. Tokens are single `light-dark()`
+- `packages/theme`: the Lumen direction and its independent choices (colour, type, shape, motion, backdrop). Tokens are single `light-dark()`
   pairs; the Vite plugin picks the direction and builds artifacts.
 - `packages/kit/src`: the screens, blocks, shadcn components and example data
   that both the gallery and generated projects use. Files import each other
   through `@/`.
-- `apps/gallery`: renders every screen in every direction and mode; its
+- `apps/gallery`: renders every screen in both modes; its
   scripts take the screenshots.
 - `template/` and `copier.yml`: the project template. Most of its code is
   symlinks into `packages/`, so a kit change reaches new projects without
@@ -24,11 +24,11 @@ working on atelier itself.
 npm run lint && npm run typecheck
 node template/scripts/check-colours.mjs packages/kit/src
 npm run gallery              # then, in another shell:
-npm run capture              # screenshots of every screen, direction and mode
+npm run capture              # screenshots of every screen and mode
 node apps/gallery/scripts/check-review.mjs  # interactive review checks against the running gallery
 node apps/gallery/scripts/check-lab.mjs     # linked plots, export and keyboard controls
 node apps/gallery/scripts/check-channel-row.mjs  # expansion, evidence strip and thumbnail fallback
-npm run try-template -- --kind <kind> --theme <theme>
+npm run try-template -- --kind <kind>
 ```
 
 Run `try-template` for every kind a change can affect. For visual changes

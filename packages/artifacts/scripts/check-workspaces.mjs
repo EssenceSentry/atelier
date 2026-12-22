@@ -16,7 +16,7 @@ await writeFile(
   JSON.stringify({
     title: "Native panel fit",
     release: "0.1.0",
-    theme: "instrument",
+    theme: "lumen",
     profile: "browser",
     families: ["plotly", "geometry", "json"],
     source: "main.js",
@@ -238,7 +238,7 @@ try {
         pass: true,
       })
     }
-    for (const direction of ["instrument", "editorial", "console"])
+    for (const direction of ["lumen"])
       for (const mode of ["light", "dark"]) {
         await page.evaluate(([d, m]) => Atelier.theme(d, m), [direction, mode])
         for (const [width, height] of [
@@ -255,11 +255,18 @@ try {
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
           )
           if (width >= 1100) {
-            for (const link of await page.locator(".at-nav a").all()) {
-              await link.click()
-              await page.evaluate(() => Atelier.settled())
-              const hash = new URL(page.url()).hash
+            const links = await page.locator(".at-nav a").all()
+            for (const link of links) {
+              const hash = await link.getAttribute("href")
               const cell = page.locator(hash)
+              if (links.length === 1) {
+                assert.equal(await link.isVisible(), false)
+                await cell.scrollIntoViewIfNeeded()
+              } else {
+                await link.click()
+                assert.equal(new URL(page.url()).hash, hash)
+              }
+              await page.evaluate(() => Atelier.settled())
               if (await cell.evaluate((n) => n.classList.contains("at-workspace-cell"))) {
                 const visible = await cell.evaluate((n) =>
                   [...n.querySelectorAll(".at-workspace-panel")].every((p) => {
@@ -284,8 +291,8 @@ try {
       )
     assert.deepEqual(errors, [])
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.evaluate(() => Atelier.theme("editorial", "light"))
-    await page.locator(".at-nav a").first().click()
+    await page.evaluate(() => Atelier.theme("lumen", "light"))
+    await page.locator(".at-cell").first().scrollIntoViewIfNeeded()
     await page.evaluate(() => Atelier.settled())
     await page.screenshot({ path: path.join(dir, `${id}.png`) })
     await page.close()

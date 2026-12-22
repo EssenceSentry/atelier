@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Table2,
   Triangle,
+  Workflow,
 } from "lucide-react"
 import { lazy } from "react"
 
@@ -24,7 +25,7 @@ export const studies = [
     id: "notebook",
     name: "Long notebook",
     icon: FileText,
-    label: "21",
+    label: "22",
     title: "One notebook, the whole collection.",
     description:
       "A long, scrollable notebook of live component studies. Follow the page from top to bottom or use the sidebar to jump directly to a family.",
@@ -195,6 +196,17 @@ export const studies = [
       "Markdown, mathematics, structured details and diagrams, with editable Mermaid source and immediate feedback.",
     libraries: ["React Markdown", "KaTeX", "Mermaid"],
     View: lazy(() => import("./writing")),
+  },
+  {
+    id: "diagrams",
+    name: "Diagrams",
+    icon: Workflow,
+    label: "21",
+    title: "Draw the structure, in the page's own hand.",
+    description:
+      "Twenty Mermaid diagram types drawn from the theme's tokens. Compare fills and looks, edit the source, and export the result.",
+    libraries: ["Mermaid"],
+    View: lazy(() => import("./diagrams")),
   },
   {
     id: "media",

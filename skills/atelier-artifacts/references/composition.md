@@ -1,5 +1,59 @@
 # Compose complex notebooks
 
+## Nested components
+
+Start with the portable `composition` recipe or add `"composition"` and
+the families for your nested widgets to the manifest. This adapter uses the
+shared React components from Atelier. It accepts text, elements, lists of
+elements and mounted widgets in the same tree.
+
+```js
+const cell = book.cell({id:"recordings", title:"Recordings"})
+const {block, slot} = Atelier.modules.composition
+const log = slot(host => Atelier.mount("table", host, {columns, data}))
+const items = [
+  {id:"records", title:"Takes", content:log},
+  {id:"notes", title:"Notes", content:"Recorded at first light."}
+]
+Atelier.mount("composition", cell.view, {
+  render: () => block("Workspace", {
+    side: block("Inspector", {title:"Location"}, "North ridge")
+  }, block("Panel", {title:"Session"}, block("Tabs", {label:"Session views", items})))
+})
+```
+
+Return the mounted handle or a cleanup function from each slot. Keep the
+slot callback stable to retain the widget across updates. Use a separate
+host for each instance. `Tabs` and disclosures keep hidden children mounted.
+Use the notebook's lazy tabs below for expensive, deferred initialization.
+
+| Purpose | Components |
+|---|---|
+| Surfaces | Surface, Panel, PanelHeader, Card, Tile, PreviewTile, Inset |
+| Arrangement | Stack, Row, Grid, TileGrid, BentoGrid, PanelStack, SplitPane |
+| Disclosure | Accordion, Collapsible, CollapsiblePanel, ExpandableCard, Reveal |
+| Navigation | Tabs, SegmentedControl, Stepper, Carousel |
+| Workspaces | Workspace, SidePanel, Inspector, ControlPanel, BottomPanel |
+| Overlays | Dialog, Drawer, Popover, HoverCard, Lightbox |
+| Reading | Section, Chapter, Figure, Callout, MarginNote, Footnote |
+| Comparison | Comparison, BeforeAfter, Diff, MasterDetail |
+| Sequences | Timeline, Steps, Process, AnimatedList |
+| Presentation | Hero, Cover, Spotlight, StickySection, Scrollytelling |
+
+Use `title`, `actions` and `note` on panels, `span` on bento tiles, and
+`controls`, `side` and `bottom` to add independent workspace regions.
+Use stable item IDs. Accordion takes an array of IDs for `defaultOpen`
+and allows multiple sections with `multiple:true`. Navigation accepts
+`label`, `items`, and either `defaultValue` or a controlled `value` and
+`onChange(id)`. Overlay triggers wrap their label in a button. Scrollytelling
+adds a `visual` to each item. The recipe demonstrates each pattern.
+
+Entrances, disclosure, selection and overlay transitions are built in.
+Reduced motion shows the final state immediately. Add a custom animation
+only when the content itself needs one.
+
+## Fixed workspaces
+
 Use a **workspace** when controls, a main visualization and its linked supporting
 views must stay visible together. Use ordinary notebook cells for independent
 outputs, long prose and media galleries. The notebook scrolls between these units.
@@ -103,3 +157,86 @@ Check populated and empty states, selected details, async busy actions, tab roun
 trips, exports and desktop→phone→desktop resizing with the automated checker and
 task-specific browser interactions. Library-owned UI needs no per-artifact visual
 inspection. New chart labels and diagram topology still warrant overlap checks.
+
+## Illustrated explainers
+
+Use the `explainer` recipe for a reading sequence. An optional first cell
+with `cover: true` pairs the title and description with an illustration in
+`.view`. Use short navigation labels and let the section title make a claim.
+
+```js
+const book = Atelier.notebook({title:"Repeated measurements",layout:"explainer",navigation:"top"})
+const section = book.cell({id:"model",navLabel:"Model",eyebrow:"Assumptions",
+  title:"Four independent takes halve the noise SD"})
+const {left,right} = Atelier.pair(section.view)
+Atelier.steps(left, [{title:"Align the takes",text:"Compare the same instant in each recording."},
+  {title:"Average",text:"Add the aligned values and divide by four."}])
+Atelier.terms(right, [{term:"SD",text:"Standard deviation across repeated measurements."}])
+Atelier.insight(right, {tone:"warning",title:"Shared errors persist",
+  text:"Noise common to all takes survives averaging."})
+```
+
+Mount charts into `figure(parent, {label, caption}).view` and update its
+returned `text.textContent` with the selection. Use `processDiagram(parent,
+[{title, text}, …]).views` for the graphics of an ordered sequence.
+Mount optional math or code in `detail(parent, {title}).view`.
+Finish with `references(parent, [{id, title, href, text}])` for source notes.
+Reading blocks require only core. Declare the families used inside them.
+The notebook draws process graphics, connects step numbers and accents
+definitions, quotes, math, captions and code as the reader reaches them.
+Keep text visible from the first frame. Let the built-in motion run once
+and avoid adding another entrance to the containing cell. With reduced
+motion, all content appears in its final state.
+
+When a form already controls an image comparison, pass `showSlider: false`
+to the media adapter and update its `position` from that one control.
+
+## Compact dashboards and figures
+
+Start from `listening-report` for a page of linked summaries. A dashboard has
+no sidebar. Its wide and narrow columns stack in source order below 901px.
+Use a tall wide cell followed by two narrow cells, or pair one wide cell
+with one narrow cell. Other cells span both columns. Put shared actions in
+`Atelier.toolbar(book.header)` and label the selection with `aria-pressed`.
+
+```js
+const book = Atelier.notebook({title:"Review progress",layout:"dashboard"})
+const lead = book.cell({id:"progress",title:"Reviewed",span:"wide",tall:true})
+const stack = Atelier.stack(lead.view)
+const gauge = Atelier.gauge(stack,[
+  {label:"Current",fraction:reviewed/total},
+  {label:"Baseline",fraction:baseline}
+])
+Atelier.ranking(stack,{data:groups,total,format:n=>n.toLocaleString()})
+const count = book.cell({id:"count",title:"Records",span:"narrow"})
+Atelier.metrics(count.view,[{label:"Records",value:total,featured:true,
+  figure:{type:"columns",values:weekly,label:"Weekly records"}}])
+const split = book.cell({id:"split",title:"By source",span:"narrow"})
+Atelier.donut(split.view,{data:sources})
+```
+
+All four figures are in the portable core. Each returns `root` and `destroy()`.
+Use `Atelier.tokens(book.root)` for custom marks in a dashboard.
+
+- `gauge` accepts one or two short labels and fractions from 0 to 1.
+  Call `update(items)` with the same number of arcs for a smooth change.
+- `ranking` takes ordered `{label,value}` rows from zero to `total`.
+  Use a meaningful positive denominator. Refresh with `update({data,total,format})`.
+- `donut` takes one to six nonnegative `{label,value}` rows that sum to a
+  positive number. Its `index` selects a segment. Hover previews a segment
+  and clicking or activating a legend button pins it.
+- `Atelier.bars(parent,{label,data,format,index})` shows up to 60 equally spaced
+  nonnegative observations with short labels. The selected value follows the
+  pointer, touch or arrow keys. It defaults to the last observation.
+- A metric can include a `figure` of type `line` or `columns` with 2–100
+  finite values, or `ring` with a `fraction`. Columns start at zero and
+  require nonnegative values. Lines scale to their own range. Add a short
+  accessible `label` when the figure adds information. A single featured
+  metric can take a decorative SVG element as `emblem`.
+- Keep the exact value, comparison and units visible. Omit a figure if its
+  denominator is unknown. For sortable tables, set `numeric:true` on quantity
+  columns and keep raw numbers in data so sorting uses their numeric values.
+- Use a `meter` column for values with a meaningful zero and a shared upper
+  bound. For example, `{key:"share", title:"Share", type:"meter", max:1,
+  format:v => (v * 100).toFixed(1) + "%"}` pairs the value with a proportional
+  bar. The default maximum is 1. Values outside the range appear as text.

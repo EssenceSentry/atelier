@@ -1,7 +1,7 @@
 {
   "title": "Inputs media",
   "release": "0.1.0",
-  "theme": "instrument",
+  "theme": "lumen",
   "mode": "light",
   "profile": "portable",
   "families": ["inputs", "media", "carousel"],

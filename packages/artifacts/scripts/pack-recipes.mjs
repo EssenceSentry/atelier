@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { pack } from "./pack.mjs"
@@ -20,13 +20,15 @@ await writeFile(
   JSON.stringify({
     title: "Atelier artifact recipes",
     profile: "portable",
-    theme: "instrument",
+    theme: "lumen",
     mode: "light",
     families: ["markdown"],
     source: ".recipe-index.js",
   })
 )
 await pack(config, path.join(output, "index.html"))
+await rm(config)
+await rm(path.join(output, ".recipe-index.js"))
 console.log(
   `Packed ${recipes.length} recipes and a review index in ${output}. No compilation used.`
 )

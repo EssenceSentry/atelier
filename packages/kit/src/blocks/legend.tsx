@@ -14,7 +14,7 @@ export function LegendMark({ colour, mark = "dot" }: Omit<LegendItem, "label">) 
     <span
       aria-hidden
       className={cn(
-        "shrink-0",
+        "at-swatch shrink-0",
         mark === "dot" && "size-2 rounded-full",
         mark === "line" && "h-0.5 w-3.5 rounded",
         mark === "square" && "size-2.5 rounded-[3px]"
@@ -30,7 +30,7 @@ export function LegendMark({ colour, mark = "dot" }: Omit<LegendItem, "label">) 
  */
 export function Legend({ items, className }: { items: LegendItem[]; className?: string }) {
   return (
-    <span className={cn("flex flex-wrap items-center gap-x-4 gap-y-1", className)}>
+    <span className={cn("at-legend flex flex-wrap items-center gap-x-4 gap-y-1", className)}>
       {items.map((item) => (
         <span key={item.label} className="flex items-center gap-1.5 whitespace-nowrap">
           <LegendMark colour={item.colour} mark={item.mark} />

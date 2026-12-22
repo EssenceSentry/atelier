@@ -1,0 +1,460 @@
+/* Reading components have the same semantics in the kit and the portable core. */
+.at-pair,
+.at-steps,
+.at-terms,
+.at-insight,
+.at-detail,
+.at-citation,
+.at-figure {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  line-height: 1.55;
+}
+.at-pair {
+  display: grid;
+  gap: clamp(16px, 2vw, 32px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.at-pair > * {
+  min-width: 0;
+}
+.at-terms {
+  display: grid;
+  font-size: 14px;
+}
+.at-terms > div {
+  display: grid;
+  grid-template-columns: minmax(5em, 28%) minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 14px;
+}
+
+.at-terms dt {
+  font-weight: 600;
+}
+.at-terms dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+.at-steps {
+  padding: 0;
+  display: grid;
+  list-style: none;
+  counter-reset: step;
+  gap: 0;
+  font-size: 14px;
+}
+.at-steps > li {
+  position: relative;
+  padding: 3px 0 24px 46px;
+  counter-increment: step;
+}
+.at-steps > li:last-child {
+  padding-bottom: 0;
+}
+.at-steps > li::before {
+  content: counter(step, decimal-leading-zero) / "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font: 500 12px var(--ff-mono);
+  border-radius: 50%;
+}
+.at-steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 37px auto 6px 15px;
+  width: 1px;
+  background: var(--border-strong);
+}
+.at-steps p,
+.at-insight p,
+.at-detail p,
+.at-citation p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+}
+.at-steps strong,
+.at-insight strong,
+.at-citation strong {
+  font-weight: 600;
+}
+.at-insight {
+  --tone: var(--primary);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 13px;
+  background: color-mix(in oklab, var(--tone) 8%, var(--raised));
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.at-insight[data-tone="warning"] {
+  --tone: var(--series-2);
+}
+.at-insight[data-tone="error"] {
+  --tone: var(--status-critical);
+}
+.at-insight[data-tone="success"] {
+  --tone: var(--status-good);
+}
+.at-insight > svg {
+  padding: 6px;
+  width: 32px;
+  height: 32px;
+  color: color-mix(in oklab, var(--tone) 75%, var(--foreground));
+  background: color-mix(in oklab, var(--tone) 12%, var(--raised));
+  border-radius: 11px;
+}
+.at-detail {
+  background: color-mix(in oklab, var(--foreground) 4%, var(--raised));
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+.at-detail summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.at-detail summary::-webkit-details-marker {
+  display: none;
+}
+.at-detail summary::after {
+  color: var(--primary-ink);
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-right: 3px;
+  border: solid currentColor;
+  border-width: 0 1.6px 1.6px 0;
+  rotate: 45deg;
+}
+.at-detail[open] summary::after {
+  rotate: 225deg;
+}
+.at-detail > div {
+  padding: 0 20px 18px;
+  color: var(--ink-2);
+}
+.at-detail summary:hover {
+  color: var(--primary-ink);
+}
+.at-figure {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.at-figure figcaption {
+  padding-top: 14px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.at-figure :where(figcaption) strong {
+  color: var(--foreground);
+  font-weight: 600;
+  margin-right: 0.6em;
+}
+.at-citation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  font-size: 14px;
+  padding: 14px 0;
+  scroll-margin-top: 9rem;
+}
+
+.at-citation > span {
+  color: var(--primary-ink);
+  font: 500 13px / 1.7 var(--ff-mono);
+}
+.at-citation a {
+  color: var(--primary-ink);
+  text-underline-offset: 3px;
+}
+.at-citation:target {
+  background: var(--primary-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-detail summary::after {
+    transition: rotate 220ms var(--lumen-ease);
+  }
+  .at-detail[open] > div {
+    animation: reading-open 220ms var(--lumen-ease);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .at-detail {
+      interpolate-size: allow-keywords;
+    }
+    .at-detail::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 260ms var(--lumen-ease),
+        content-visibility 260ms allow-discrete;
+    }
+    .at-detail[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+@keyframes reading-open {
+  from {
+    opacity: 0.25;
+    translate: 0 -4px;
+  }
+}
+.at-process {
+  display: grid;
+  gap: 32px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: stage;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.at-process li {
+  position: relative;
+  padding: 20px;
+  background: color-mix(in oklab, var(--foreground) 4%, var(--raised));
+  border-radius: calc(1.25 * var(--radius));
+  color: var(--foreground);
+  counter-increment: stage;
+  overflow-wrap: anywhere;
+}
+.at-process li:last-child {
+  background: var(--primary-soft);
+}
+.at-process strong {
+  font: 550 17px / 1.3 var(--ff-sans);
+  letter-spacing: -0.025em;
+}
+.at-process strong::before {
+  content: counter(stage, decimal-leading-zero) / "";
+  font: 500 12px var(--ff-mono);
+  margin-right: 10px;
+  color: var(--primary-ink);
+}
+.at-process p {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.at-process-view:not(:empty) {
+  margin: 12px 0;
+}
+.at-process-view > svg {
+  display: block;
+  width: 100%;
+}
+.at-process li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 7px);
+  width: 18px;
+  height: 14px;
+  background: var(--muted-foreground);
+  clip-path: polygon(0 43%, 80% 43%, 53% 10%, 62% 0, 100% 50%, 62% 100%, 53% 90%, 80% 57%, 0 57%);
+}
+@media screen and (max-width: 800px) {
+  .at-process {
+    grid-auto-flow: row;
+  }
+  .at-process li:not(:last-child)::after {
+    top: calc(100% + 9px);
+    left: calc(50% - 9px);
+    rotate: 90deg;
+  }
+}
+
+/* The baseline stays readable at every point in a reveal. Rules and figures
+   carry the motion, independent of the user's reading speed. */
+.at-steps > li::before {
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 var(--panel-ring);
+}
+.at-steps > li:not(:last-child)::after {
+  background: linear-gradient(var(--primary), var(--border-strong));
+  opacity: 0.6;
+  transform-origin: top;
+}
+.at-insight {
+  background:
+    radial-gradient(
+      12rem 8rem at 0 0,
+      color-mix(in oklab, var(--tone) 9%, transparent),
+      transparent
+    ),
+    color-mix(in oklab, var(--tone) 6%, var(--raised));
+}
+.at-insight > svg {
+  box-shadow: inset 0 1px var(--panel-ring);
+  background: var(--raised);
+}
+.at-terms > div,
+.at-figure figcaption,
+.at-citation {
+  position: relative;
+}
+
+.at-terms > div + div::before,
+.at-figure figcaption::before,
+.at-citation + .at-citation::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--border);
+  transform-origin: left;
+}
+.at-figure figcaption::before {
+  background: linear-gradient(to right, var(--primary) 36px, var(--border) 36px);
+}
+.at-figure figcaption strong {
+  color: var(--primary-ink);
+}
+.at-citation a {
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+}
+.at-citation a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+.at-process li:last-child {
+  background: linear-gradient(
+    135deg,
+    var(--primary-soft),
+    color-mix(in oklab, var(--primary) 5%, var(--raised))
+  );
+}
+.at-process strong::before {
+  display: inline-block;
+  vertical-align: 2px;
+}
+.at-process-view {
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .at-terms > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .at-insight {
+    padding: 16px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.at-process, .at-terms, .at-steps, .at-metrics, .demo-kpis) > :nth-child(2) {
+    --at-beat: var(--lumen-stagger);
+  }
+  :is(.at-process, .at-terms, .at-steps, .at-metrics, .demo-kpis) > :nth-child(3) {
+    --at-beat: calc(2 * var(--lumen-stagger));
+  }
+  :is(.at-process, .at-terms, .at-steps, .at-metrics, .demo-kpis) > :nth-child(n + 4) {
+    --at-beat: calc(3 * var(--lumen-stagger));
+  }
+  .at-steps[data-at-seen] > li::before,
+  .at-process li[data-at-seen] > strong::before,
+  .at-insight[data-at-seen] > svg,
+  .at-citation[data-at-seen] > span,
+  .at-detail[data-at-seen] summary::after {
+    animation: at-stamp min(540ms, var(--lumen-dur)) var(--lumen-spring) var(--at-beat, 0s)
+      backwards;
+  }
+  .at-steps[data-at-seen] > li::after {
+    animation: at-connect min(540ms, var(--lumen-dur)) var(--lumen-ease)
+      calc(80ms + var(--at-beat, 0s)) backwards;
+  }
+  .at-terms[data-at-seen] > div::before,
+  .at-figure figcaption[data-at-seen]::before,
+  .at-citation[data-at-seen]::before {
+    animation: at-rule var(--lumen-dur) var(--lumen-ease) var(--at-beat, 0s) backwards;
+  }
+  .at-terms[data-at-seen] dt,
+  .at-figure figcaption[data-at-seen] strong {
+    animation: at-ink var(--lumen-dur) ease-out var(--at-beat, 0s) backwards;
+  }
+  .at-process li[data-at-seen] > .at-process-view {
+    animation: at-sketch var(--lumen-dur) var(--lumen-ease) calc(2 * var(--at-beat, 0s)) backwards;
+  }
+  .at-process li[data-at-seen]::after {
+    animation: at-pass min(480ms, var(--lumen-dur)) var(--lumen-ease)
+      calc(140ms + 2 * var(--at-beat, 0s)) backwards;
+  }
+  .at-insight[data-at-seen] > svg :is(path, circle) {
+    animation: at-outline var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+  .at-citation a,
+  .at-detail summary {
+    transition:
+      color 180ms,
+      text-decoration-color 180ms;
+  }
+}
+@keyframes at-stamp {
+  from {
+    scale: 0.62;
+    opacity: 0.4;
+  }
+  58% {
+    scale: 1.09;
+  }
+}
+@keyframes at-connect {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes at-rule {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes at-ink {
+  from {
+    color: var(--primary-ink);
+    text-shadow: 0 0 16px color-mix(in oklab, var(--primary) 38%, transparent);
+  }
+}
+@keyframes at-sketch {
+  from {
+    clip-path: inset(-16px 100% -16px -16px);
+  }
+  to {
+    clip-path: inset(-16px);
+  }
+}
+@keyframes at-pass {
+  from {
+    transform: translateX(-6px);
+    opacity: 0.12;
+  }
+  65% {
+    transform: translateX(2px);
+  }
+}
+@keyframes at-outline {
+  from {
+    stroke-dasharray: 0 100;
+  }
+  to {
+    stroke-dasharray: 100 100;
+  }
+}

@@ -1,6 +1,13 @@
 {
   "version": "0.1.0",
   "families": {
+    "composition": {
+      "entry": "composition.jsx",
+      "adapters": ["composition"],
+      "profile": "portable",
+      "use": "Compose panels, tiles, disclosures, navigation, overlays and storytelling blocks",
+      "native": "render(block, slot) returns a tree. Return mounted handles from slot callbacks."
+    },
     "channels": {
       "entry": "channel-row.jsx",
       "adapters": ["channel-row"],

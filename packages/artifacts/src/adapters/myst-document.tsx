@@ -3,7 +3,8 @@ import javascript from "highlight.js/lib/languages/javascript"
 import json from "highlight.js/lib/languages/json"
 import python from "highlight.js/lib/languages/python"
 import katex from "katex"
-import { createElement, Fragment, type ReactNode, useId, useState } from "react"
+import { createElement, Fragment, type ReactNode, useEffect, useId, useState } from "react"
+import { MotionIcon } from "../../../kit/src/blocks/motion-icon"
 import type { MystNode as Node } from "./myst-worker"
 import "katex/dist/katex.min.css"
 
@@ -21,13 +22,19 @@ const safeUrl = (value = "") => (/^(https?:|mailto:|#|\/|\.\/|\.\.\/)/i.test(val
 function CodeBlock({ value = "", lang = "" }: { value?: string; lang?: string }) {
   const [copied, setCopied] = useState(false)
   const [failure, setFailure] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 1600)
+    return () => clearTimeout(timer)
+  }, [copied])
   return (
     <div className="myst-code">
       <div>
         <span>{lang || "Text"}</span>
         <button
           type="button"
-          className="at-button"
+          className="at-button at-copy"
+          aria-live="polite"
           onClick={() => {
             void navigator.clipboard
               .writeText(value)
@@ -38,7 +45,7 @@ function CodeBlock({ value = "", lang = "" }: { value?: string; lang?: string })
               .catch(() => setFailure(true))
           }}
         >
-          {copied ? <span>✓</span> : <span>Copy</span>}
+          <MotionIcon kind="copy" on={copied} />
           {copied ? "Copied" : failure ? "Copy failed" : "Copy code"}
         </button>
       </div>
@@ -297,7 +304,7 @@ export function Document({
         )
       case "details":
         return (
-          <details className="myst-details" key={key} {...props}>
+          <details className="myst-details at-detail" key={key} {...props}>
             {children}
           </details>
         )
@@ -364,17 +371,19 @@ export function Document({
   return (
     <article className="at-prose myst-document">
       {render(tree, "document")}
-      <section className="myst-references">
-        <h2>References</h2>
-        {Object.entries(references).map(([id, reference]) => (
-          <div id={`cite-${id}`} key={id}>
-            <strong>
-              {reference.label}. {reference.title}.
-            </strong>
-            <p>{reference.note}</p>
-          </div>
-        ))}
-      </section>
+      {Object.keys(references).length > 0 && (
+        <section className="myst-references">
+          <h2>References</h2>
+          {Object.entries(references).map(([id, reference]) => (
+            <div id={`cite-${id}`} key={id}>
+              <strong>
+                {reference.label}. {reference.title}.
+              </strong>
+              <p>{reference.note}</p>
+            </div>
+          ))}
+        </section>
+      )}
     </article>
   )
 }

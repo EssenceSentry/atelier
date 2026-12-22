@@ -2,16 +2,25 @@
 
 [Hosted gallery](https://essencesentry.github.io/atelier/) · [Interactive notebook](https://essencesentry.github.io/atelier/playground.html?view=notebook)
 
-Open `/gallery.html` for a visual index of the six screens and the component
-studies. Each screen preview opens in the theme shown. The preview bar lets
-you change the screen, theme and mode. The four starter screens (monitor,
+Open the root or `/gallery.html` for standalone artifacts, screen variants and
+component studies. The Pages workflow builds the examples in `dist/recipes/`
+from the artifact recipe index. Local development links to the hosted recipes.
+Open [Motion playground](https://essencesentry.github.io/atelier/motion.html)
+to try the nine transitions and the Three.js and D3 particle study.
+
+The preview bar lets you change the screen, its layout where it has
+more than one, the mode, and the theme's colour, type, shape, motion and
+backdrop. The four starter screens (monitor,
 review, lab, report) and shared blocks live in `packages/kit`. States and
 Channel evidence demonstrate the feedback and review blocks in isolation. The
-examples page (`?s=examples`) pairs the starters with Aside and Probability Lab.
+hub (`?s=hub`, source in `src/hub/`) browses datasets and models saved in a bucket: a
+dataset viewer with per-column distributions and a row inspector, and a model
+card with a live threshold. Its data comes from the mock in `src/hub/source.ts`.
+The examples page (`?s=examples`) pairs the starters with Aside and Probability Lab.
 
 ```bash
-npm run dev:board   # every direction; ?d=, ?m= and ?s= pick direction, mode, screen
-npm run dev         # the direction set in app.config.json, instrument by default
+npm run dev:board   # port 5188; ?s=, ?v= and ?m= pick screen, layout and mode
+npm run dev         # the same theme as a generated project builds
 ```
 
 ## Checks
@@ -71,8 +80,8 @@ This is session state, not durable notebook storage. Media and neural training
 pause when their owning page is hidden. Canvas-only tabs retain their own view.
 The shell and study inventory remain internal playground code, not a public API.
 
-Use the top-right controls to compare Instrument, Editorial and Console in
-light, dark or system mode. The URL preserves the selected view and theme.
+Use the top-right controls to change mode and the theme's colour, type, shape,
+motion and backdrop. The URL preserves the selected view and choices.
 
 The SandDance study (`?view=sanddance`) uses the actual core Viewer, with animated
 scatterplot, stacks, grid and treemap layouts, dimension assignments, selection

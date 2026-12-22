@@ -258,17 +258,43 @@ const cellStatus: Record<(typeof cells)[number]["state"], Status> = {
   queued: "queued",
 }
 
+export const MONITOR_VARIANTS = ["overview", "triage"] as const
+export type MonitorVariant = (typeof MONITOR_VARIANTS)[number]
+
+// Where each block sits on a wide window. Overview leads with the run's
+// summary; triage leads with what needs a person and the log that explains it.
+const PLACES: Record<MonitorVariant, Record<"lead" | "attention" | "chart" | "log", string>> = {
+  overview: {
+    lead: "lg:order-1 lg:col-span-7",
+    attention: "lg:order-2 lg:col-span-5",
+    chart: "lg:order-4 lg:col-span-7",
+    log: "lg:order-5 lg:col-span-5",
+  },
+  triage: {
+    lead: "lg:order-5 lg:col-span-5",
+    attention: "max-lg:order-first lg:order-1 lg:col-span-7",
+    chart: "lg:order-4 lg:col-span-7",
+    log: "lg:order-2 lg:col-span-5",
+  },
+}
+
 export function MonitorScreen({
   product = "Runline",
   icon,
   status = "example",
+  variant = "overview",
+  notebookHref,
 }: {
+  /** Where "Open notebook" goes; without it the button says it is not built. */
+  notebookHref?: string
+  variant?: MonitorVariant
   product?: string
   icon?: ReactNode
   /** From `useLiveState`; the default marks the figures as examples. */
   status?: LiveStatus
 }) {
   const build = useCallback(throughputChart, [])
+  const place = PLACES[variant]
   const [paused, setPaused] = useState(false)
   const [released, setReleased] = useState(false)
   // Once the undo window closes the release is final and the notice goes.
@@ -284,9 +310,21 @@ export function MonitorScreen({
         right={
           <>
             <LiveIndicator status={status} className="mr-2 hidden md:inline-flex" />
-            <NotBuiltButton variant="outline" size="sm" className="hidden sm:inline-flex">
-              <NotebookPen /> Open notebook
-            </NotBuiltButton>
+            {notebookHref ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="hidden sm:inline-flex"
+                nativeButton={false}
+                render={<a href={notebookHref} />}
+              >
+                <NotebookPen /> Open notebook
+              </Button>
+            ) : (
+              <NotBuiltButton variant="outline" size="sm" className="hidden sm:inline-flex">
+                <NotebookPen /> Open notebook
+              </NotBuiltButton>
+            )}
             <Button variant="outline" size="sm" onClick={() => setPaused((p) => !p)}>
               {paused ? <Play /> : <Pause />} {paused ? "Resume" : "Pause"}
             </Button>
@@ -294,9 +332,16 @@ export function MonitorScreen({
         }
       />
 
-      {/* Phones put what needs attention straight after the summary. */}
-      <main className="atelier-enter mx-auto grid max-w-[1360px] grid-cols-12 gap-4 p-4 md:gap-5 md:p-6 max-lg:[&>*:not(:first-child,#needs-attention)]:order-2">
-        <section className="panel atelier-lead col-span-12 flex flex-col gap-7 p-5 md:p-7 lg:col-span-7">
+      {/* What needs a person comes first: beside the summary on a wide window,
+          straight after it on a phone. The figures follow as one row, then the
+          chart with the log beside it, then the cells. */}
+      <main className="atelier-enter atelier-scroll mx-auto grid max-w-[1360px] grid-cols-12 gap-4 p-4 md:gap-5 md:p-6 max-lg:[&>*:not(:first-child,#needs-attention)]:order-2">
+        <section
+          className={cn(
+            "panel atelier-lead col-span-12 flex flex-col gap-7 p-5 md:p-7",
+            place.lead
+          )}
+        >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <StatusBadge status={paused ? "paused" : "running"} />
@@ -347,9 +392,9 @@ export function MonitorScreen({
           </div>
         </section>
 
-        <section className="panel col-span-12 grid grid-cols-2 overflow-hidden lg:col-span-5">
+        <section className="panel col-span-12 grid grid-cols-2 overflow-hidden lg:order-3 lg:grid-cols-4">
           <StatTile
-            className="border-r border-b p-5"
+            className="border-r border-b p-5 lg:border-b-0"
             label="Throughput"
             value={String(Math.round(now.value))}
             unit="rows/s"
@@ -359,7 +404,7 @@ export function MonitorScreen({
             }
           />
           <StatTile
-            className="border-b p-5"
+            className="border-b p-5 lg:border-r lg:border-b-0"
             label="GPU utilisation"
             value={`${last(gpuUtilisation)}%`}
             trend={gpuUtilisation}
@@ -392,7 +437,7 @@ export function MonitorScreen({
           />
         </section>
 
-        <section className="panel col-span-12 flex flex-col gap-4 p-5 lg:col-span-7">
+        <section className={cn("panel col-span-12 flex flex-col gap-4 p-5", place.chart)}>
           <SectionHeader
             title="Rows per second, last hour"
             meta={
@@ -412,7 +457,10 @@ export function MonitorScreen({
           />
         </section>
 
-        <section id="needs-attention" className="panel col-span-12 overflow-hidden lg:col-span-5">
+        <section
+          id="needs-attention"
+          className={cn("panel col-span-12 overflow-hidden", place.attention)}
+        >
           {releaseFinal ? null : released ? (
             <div className="border-b p-4">
               <UndoNotice
@@ -478,7 +526,7 @@ export function MonitorScreen({
           </div>
         </section>
 
-        <section className="panel col-span-12 p-5 lg:col-span-7">
+        <section className="panel col-span-12 p-5 lg:order-6">
           <SectionHeader
             title="Recent cells"
             meta={<span className="label-mono">8 of {TOTAL_CELLS}</span>}
@@ -514,7 +562,7 @@ export function MonitorScreen({
           </div>
         </section>
 
-        <section id="log-tail" className="panel col-span-12 flex flex-col p-5 lg:col-span-5">
+        <section id="log-tail" className={cn("panel col-span-12 flex flex-col p-5", place.log)}>
           <SectionHeader
             title="Log tail"
             actions={

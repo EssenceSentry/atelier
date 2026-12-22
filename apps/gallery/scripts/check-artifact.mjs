@@ -38,12 +38,18 @@ async function open(viewport, colorScheme) {
   return page
 }
 
-// The preview bar's pickers are selects named Screen, Theme and Mode; choose a
-// value in whichever one offers it.
+// The preview bar's pickers are dropdowns named Screen, Mode and the theme's
+// choices; pick a value in whichever one offers it. The option is clicked in
+// the page, since a closed list is not on screen.
 const choose = (page, value) =>
-  page
-    .locator(`nav[aria-label="Gallery preview"] select:has(option[value="${value}"])`)
-    .selectOption(value)
+  page.evaluate((wanted) => {
+    const options = document.querySelectorAll(
+      'nav[aria-label="Gallery preview"] .toolbar-select [role="option"]'
+    )
+    const option = [...options].find((item) => item.textContent.trim() === wanted)
+    if (!option) throw new Error(`No toolbar option named ${wanted}`)
+    option.click()
+  }, value)
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
 // The viewer's theme: system setting, overridden by data-theme on <html>.
@@ -69,8 +75,7 @@ for (const [key, { want, bg }] of Object.entries(seen))
 
 // Every direction and screen through the page's own controls, in system dark.
 const page = await open({ width: 1440, height: 900 }, "dark")
-for (const d of ["instrument", "editorial", "console"]) {
-  await choose(page, d)
+for (const d of ["lumen"]) {
   for (const s of ["monitor", "review", "lab", "report", "states", "examples"]) {
     await choose(page, s)
     await page.waitForTimeout(150)

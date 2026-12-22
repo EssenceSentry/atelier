@@ -1,0 +1,10 @@
+{
+  "title": "Atelier · Composition studio",
+  "theme": "lumen",
+  "mode": "light",
+  "profile": "portable",
+  "families": ["composition", "table"],
+  "source": "main.js",
+  "css": "style.css",
+  "sources": ["Illustrative recording log and procedural landscapes for a component demonstration."]
+}

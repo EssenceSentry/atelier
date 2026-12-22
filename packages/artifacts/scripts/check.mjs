@@ -53,12 +53,12 @@ for (const input of inputs) {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
   const url = `http://127.0.0.1:${server.address().port}/${path.basename(file)}`
   const matrix = args.includes("--matrix")
-    ? ["instrument", "editorial", "console"].flatMap((direction) =>
+    ? ["lumen"].flatMap((direction) =>
         ["light", "dark"].flatMap((mode) =>
           [1440, 390].map((width) => ({ direction, mode, width }))
         )
       )
-    : [{ direction: "instrument", mode: "light", width: 1440 }]
+    : [{ direction: "lumen", mode: "light", width: 1440 }]
   for (const variant of matrix) {
     const label = `${path.basename(file, ".html")}-${variant.direction}-${variant.mode}-${variant.width}`
     const context = await browser.newContext({

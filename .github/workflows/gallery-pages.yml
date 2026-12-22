@@ -28,6 +28,10 @@ jobs:
       - run: npm run build --workspace @atelier/gallery -- --mode pages --base=/atelier/
         env:
           THEME: all
+      - name: Build standalone artifact examples
+        run: |
+          npm run build --workspace @atelier/artifacts
+          node packages/artifacts/scripts/pack-recipes.mjs apps/gallery/dist/recipes
       - run: npx playwright install --with-deps chromium
       - name: check the published gallery and notebook routes
         working-directory: apps/gallery

@@ -96,7 +96,10 @@ export function PlotFigure({
   fill = false,
   narrowNote,
   className,
+  onChart,
 }: {
+  /** Called with each drawn chart, whose `scale("x")` converts pixels to data. */
+  onChart?: (chart: ReturnType<typeof Plot.plot>) => void
   build: Build
   /** Chart height in pixels; with `fill`, the minimum height. */
   height: number
@@ -113,6 +116,9 @@ export function PlotFigure({
   // When the chart was first drawn; redraws within the entrance keep its timing.
   const entered = useRef<number | null>(null)
   const tokens = useVizTokens()
+  // Kept in a ref so a new callback never redraws the chart.
+  const onChartRef = useRef(onChart)
+  onChartRef.current = onChart
   const [size, setSize] = useState({ width: 0, height: 0 })
   // Redraw once web fonts arrive, so margins measured from labels fit them.
   const [fontsReady, setFontsReady] = useState(false)
@@ -167,6 +173,7 @@ export function PlotFigure({
     }
     el.dataset.state = "ok"
     el.replaceChildren(chart)
+    onChartRef.current?.(chart)
     // The theme draws the chart in on data-enter. A redraw during the
     // entrance (web fonts arriving, a resize) carries on from the same moment
     // instead of starting again; afterwards redraws are instant.

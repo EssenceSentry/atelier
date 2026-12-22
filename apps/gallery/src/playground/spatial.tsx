@@ -3,6 +3,7 @@ import { LineLayer, ScatterplotLayer } from "@deck.gl/layers"
 import { DeckGL } from "@deck.gl/react"
 import { Crosshair, RotateCcw } from "lucide-react"
 import { useMemo, useState } from "react"
+import { Inspector, PanelHeader } from "@/blocks/composition"
 import { useVizTokens } from "@/blocks/use-viz-tokens"
 import { CanvasTab, canvasState } from "./canvas-tab"
 import { groups, type Sample, samples } from "./data"
@@ -138,7 +139,7 @@ export default function Spatial() {
       </div>
       <div className="spatial-workspace">
         <section className="demo-panel">
-          <div className="demo-panel-head">
+          <PanelHeader className="demo-panel-head">
             <div>
               <h2>Illustrative site survey</h2>
               <p>{visible.length} observations · coordinates in meters</p>
@@ -153,7 +154,7 @@ export default function Spatial() {
                 <RotateCcw size={12} /> Reset camera
               </button>
             </div>
-          </div>
+          </PanelHeader>
           <div className="spatial-canvas" data-testid="spatial-canvas">
             {tokens && (
               <DeckGL
@@ -192,11 +193,11 @@ export default function Spatial() {
             </div>
           </div>
         </section>
-        <aside className="demo-panel spatial-inspector">
-          <div className="demo-panel-head">
+        <Inspector className="demo-panel spatial-inspector">
+          <PanelHeader className="demo-panel-head">
             <h2>Observation</h2>
             <Crosshair size={15} />
-          </div>
+          </PanelHeader>
           <div className="demo-panel-body">
             {selected ? (
               <>
@@ -246,7 +247,7 @@ export default function Spatial() {
             Synthetic coordinates illustrate spatial interaction. They do not represent a geographic
             survey.
           </div>
-        </aside>
+        </Inspector>
       </div>
       {error && (
         <p role="alert" className="status-message error">

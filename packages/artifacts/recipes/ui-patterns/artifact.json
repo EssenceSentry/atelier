@@ -1,7 +1,7 @@
 {
   "title": "Shared UI patterns",
   "release": "0.1.0",
-  "theme": "instrument",
+  "theme": "lumen",
   "mode": "light",
   "profile": "portable",
   "families": ["table", "markdown"],

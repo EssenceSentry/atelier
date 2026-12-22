@@ -1,4 +1,2 @@
-/* Every direction without bundled fonts, for the gallery as an artifact. */
-@import "./instrument.css";
-@import "./editorial.css";
-@import "./console.css";
+/* Lumen without bundled fonts, for the gallery as an artifact. */
+@import "./lumen.css";

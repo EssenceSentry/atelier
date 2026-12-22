@@ -1,17 +1,33 @@
 # @atelier/theme
 
-Three visual directions as design tokens. Components read tokens only, so a
-project changes direction without touching component code.
+One visual direction, **Lumen**, as design tokens. Components read tokens only,
+so a project restyles without touching component code.
 
-| Direction | Character | Fonts | Accent |
-|---|---|---|---|
-| `instrument` (default) | Cool white, hairline frames, dense | Instrument Sans, JetBrains Mono | Cobalt |
-| `editorial` | Warm paper, serif headlines, printed rules | Newsreader, Hanken Grotesk | Ink blue |
-| `console` | Graphite, plain panels, monospace labels | Chivo, Chivo Mono | Violet |
+Lumen sets translucent panels over a soft field of colour. Five choices vary it
+independently, each an attribute on `<html>`:
 
-Each direction has light and dark tokens. Status hues (good, warning,
-serious, critical) are the same across directions, with darker light-mode
-steps where a hue would be hard to read on a light surface.
+| Attribute | Options | Changes |
+|---|---|---|
+| `data-color` | `lumen` (default), `mist`, `ember`, `opal`, `prism` | Accent, neutrals, the page's field of colour, chart palette |
+| `data-font` | `grotesque` (default), `grotesque-bold`, `geist`, `hanken` | Reading, heading and mono faces, heading weight |
+| `data-shape` | `pill` (default), `rounded`, `crisp` | Corner radii of controls and panels |
+| `data-motion` | `fluid` (default), `silk`, `spring`, `bounce`, `snap`, `cinematic` | Easing, duration and stagger of entrances |
+| `data-bg` | `field` (default), `plain` | The field of colour behind the page, or none |
+
+The kit's `Backdrop` block paints one of eight drawn backgrounds (contours,
+embedding, flow, ridgeline, network, matrix, regression, series) from the
+active tokens; the gallery offers them as further backdrop choices.
+
+The default faces are DM Sans and DM Mono, with Bricolage Grotesque for large
+headings. Small text such as labels, menus and table headings always uses the
+plain sans at regular weight or heavier.
+
+Each colouring has light and dark tokens. Status hues (good, warning, serious,
+critical) are the same across colourings, with darker light-mode steps where a
+hue would be hard to read on a light surface.
+
+`lumen.css` is generated: edit `scripts/lumen/tokens.source` and run
+`python3 scripts/lumen/generate.py`.
 
 ## Use
 
@@ -35,18 +51,12 @@ import "@atelier/theme/direction.css"
 @import "@atelier/theme/tailwind.css";
 ```
 
-## Choosing a direction
+## Choosing the theme
 
-Set `theme` in the project's `app.config.json`:
-
-```json
-{ "theme": "editorial" }
-```
-
-`THEME=<name>` overrides it for one run. Without either, the direction is
-`instrument`. `all` bundles every direction so `data-direction` on `<html>` can
-switch at runtime; the gallery uses it. A build bundles only the chosen
-direction's fonts and tokens, and an unknown name fails the build.
+`lumen` is the only direction, so `theme` in `app.config.json` and `THEME=<name>`
+accept `lumen` or `all` (the same tokens; the gallery uses it) and an unknown
+name fails the build. Set the five choices above as attributes on `<html>`, in
+`index.html` or at runtime.
 
 Light or dark follows the viewer's system setting. `data-theme="light"` or
 `data-theme="dark"` on `<html>` overrides it either way. Each colour token is a
@@ -77,18 +87,14 @@ Depth is a token too, so a direction decides how much of it there is:
 | `--elevation-overlay` | `shadow-overlay` | Menus, popovers and tooltips; includes a hairline |
 | `--lead-fill`, `--lead-mode`, `--lead-rule` | `.atelier-lead` | The one panel a screen leads with |
 | `--masthead-fill`, `--masthead-shadow` | `.atelier-masthead` | The app bar |
-| `--page-texture` | `body` | An optional image behind the page; no direction sets one, and it never repeats |
+| `--page-texture` | `body` | The field of colour behind the page; fixed to the window, never repeats, and `data-bg="plain"` removes it |
 
-Each direction declares a panel's depth once. Instrument draws panels with a
-hairline and only a contact shadow. Console floats them on a soft shadow with
-no outline in light, and edges them with light in dark, where a shadow cannot
-show. Editorial keeps panels flat under printed rules and gives only overlays
-a shadow. Instrument's lead panel is dark in both modes; Console's and
-Editorial's follow the page.
+Only `.panel` and the app bar are glass: a translucent fill with a backdrop blur
+and a lit edge. `card`, `raised` and `sunken` are opaque, so content never shows
+through a sticky bar or a menu. The lead panel follows the page's mode.
 
 A direction also sets how words and icons are drawn: `--status-font` and
-`--status-size` for status words (`.label-status`), which are the sans except
-in Console, where mono labels are the voice; `--icon-stroke` for the weight of
+`--status-size` for status words (`.label-status`), which are the sans; `--icon-stroke` for the weight of
 every lucide icon; and `--figure-tracking` for large figures, kept loose
 enough that a decimal point never touches its neighbours.
 
@@ -101,8 +107,12 @@ Gradients are tokens too, so a direction decides whether it has any.
 quantity or mark the active item; `--action-fill` lights the top of the
 primary button; `--masthead-glow` lights the app bar's lower edge; and
 `--lead-fill` may carry the accent's light across a corner of the lead panel.
-Instrument stays inside its cobalt, Console runs violet into fuchsia, and
-Editorial sets all of them to `none`.
+Each colouring supplies its own pair of accents.
+
+Scroll-driven motion is opt-in, by class: `scroll-rise` brings a block in as it
+enters the window, `scroll-parallax` drifts a backdrop slower than the page,
+`scroll-progress` draws the reader's place as a bar, and `atelier-scroll` beside
+`atelier-enter` lets a screen's lower blocks arrive on scroll instead of on load.
 
 Motion is in the shared layer and each kind happens once: `.atelier-enter`
 raises a container's children into place in order on load;
@@ -129,10 +139,10 @@ document), with fonts from Google Fonts and all CSS and JavaScript inlined.
 ## Contrast
 
 `node scripts/contrast.mjs` computes every text token against every surface,
-per direction and mode, and lists pairs below 4.5:1 (3:1 for `faint`, which
+per mode, and lists pairs below 4.5:1 (3:1 for `faint`, which
 is for decoration and large figures only). The lead panel and the app bar
 count as surfaces: text is measured on each colour stop of their fills, in
-the mode the direction gives them. atelier apps are personal tools,
+the mode the theme gives them. Lumen's translucent fills make the figures approximate. atelier apps are personal tools,
 so this is a legibility reference for reviews, not a compliance gate.
 
 ## Charts
@@ -140,6 +150,6 @@ so this is a legibility reference for reviews, not a compliance gate.
 `@atelier/theme/viz` resolves chart colours from the active tokens:
 `readVizTokens()` returns them and `observeTheme(callback)` reports direction or
 mode changes. Categorical slots passed the dataviz validator (adjacent pairs on
-every slot, all pairs on the first three, both modes). Instrument has six slots,
-Console five and Editorial four; past the last slot, fold series into "Other"
+every slot, all pairs on the first three, both modes). There are six slots;
+past the last, fold series into "Other"
 or facet instead of cycling.

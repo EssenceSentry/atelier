@@ -16,6 +16,7 @@ export default defineConfig({
           : {
               gallery: resolve(import.meta.dirname, "index.html"),
               catalog: resolve(import.meta.dirname, "gallery.html"),
+              motion: resolve(import.meta.dirname, "motion.html"),
               playground: resolve(import.meta.dirname, "playground.html"),
             },
     },

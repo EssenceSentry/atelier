@@ -5,6 +5,7 @@ const book = Atelier.notebook({
 const cell = book.cell({ id: "construction", title: "Triangle construction", controls: true })
 let scale = 1
 let points
+let triangle
 const scene = Atelier.mount("geometry", cell.view, {
   board: { axis: false, boundingbox: [-5, 4, 5, -4] },
   setup(board, t) {
@@ -21,11 +22,19 @@ const scene = Atelier.mount("geometry", cell.view, {
         label: { strokeColor: t.ink },
       })
     )
-    board.create("polygon", points, {
+    triangle = board.create("polygon", points, {
       fillColor: t.series[0],
       fillOpacity: 0.12,
       borders: { strokeColor: t.primary },
     })
+  },
+  update(_board, t) {
+    for (const point of points) {
+      point.setAttribute({ fillColor: t.series[0], strokeColor: t.ink })
+      point.label.setAttribute({ strokeColor: t.ink })
+    }
+    triangle.setAttribute({ fillColor: t.series[0] })
+    for (const edge of triangle.borders) edge.setAttribute({ strokeColor: t.primary })
   },
 })
 await scene.ready

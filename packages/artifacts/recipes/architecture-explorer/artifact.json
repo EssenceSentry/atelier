@@ -1,7 +1,7 @@
 {
   "title": "Architecture investigation notebook",
   "release": "0.1.0",
-  "theme": "console",
+  "theme": "lumen",
   "mode": "light",
   "profile": "browser",
   "families": [

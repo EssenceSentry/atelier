@@ -1,5 +1,6 @@
 import { Download, RotateCcw } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
+import { PanelHeader } from "@/blocks/composition"
 import { useVizTokens } from "@/blocks/use-viz-tokens"
 import { CanvasTab, canvasOnly, canvasState } from "./canvas-tab"
 
@@ -156,7 +157,7 @@ export default function Science() {
   return (
     <div className="demo-two-col science-layout">
       <section className="demo-panel">
-        <div className="demo-panel-head">
+        <PanelHeader className="demo-panel-head">
           <div>
             <h2>Damped radial wave</h2>
             <p>f(x, y) = cos(ω√(x² + y²)) · exp(−(x² + y²) / 18)</p>
@@ -193,7 +194,7 @@ export default function Science() {
               <Download size={12} /> PNG
             </button>
           </div>
-        </div>
+        </PanelHeader>
         <div ref={host} data-testid="surface" data-ready={ready} className="science-surface" />
         {error && (
           <p role="alert" className="demo-panel-note">
@@ -206,10 +207,10 @@ export default function Science() {
       </section>
       <div className="demo-stack science-controls">
         <section className="demo-panel">
-          <div className="demo-panel-head">
+          <PanelHeader className="demo-panel-head">
             <h2>Surface parameters</h2>
             <span className="demo-meta">Analytic function</span>
-          </div>
+          </PanelHeader>
           <div className="demo-panel-body input-form">
             <label className="demo-field">
               <span className="range-label">
@@ -247,10 +248,10 @@ export default function Science() {
           </div>
         </section>
         <section className="demo-panel">
-          <div className="demo-panel-head">
+          <PanelHeader className="demo-panel-head">
             <h2>Slice at y = {position.toFixed(1)}</h2>
             <span className="demo-meta">Same function</span>
-          </div>
+          </PanelHeader>
           <div ref={slice} className="science-slice" />
         </section>
       </div>

@@ -1,0 +1,9 @@
+{
+  "title": "Atelier • Explainer showcase",
+  "theme": "lumen",
+  "mode": "light",
+  "profile": "portable",
+  "families": ["markdown", "code", "table"],
+  "source": "main.js",
+  "sources": ["A deterministic simulation of repeated measurements, generated in this file."]
+}

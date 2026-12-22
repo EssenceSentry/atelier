@@ -1,0 +1,384 @@
+.at-dashboard.at-notebook :is(.at-nav, .at-menu) {
+  display: none;
+}
+.at-dashboard.at-notebook .at-main,
+.at-dashboard.at-notebook .at-top {
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: var(--at-pad);
+}
+.at-dashboard.at-notebook .at-top {
+  position: static;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  color: inherit;
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  padding-bottom: 0;
+}
+.at-dashboard.at-notebook .at-top h1 {
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+}
+.at-dashboard .at-intro {
+  margin: 0;
+  grid-column: 1;
+}
+.at-dashboard .at-top > .at-toolbar {
+  grid-area: 1 / 2 / 3 / 3;
+  margin: 0;
+  align-self: center;
+}
+.at-dashboard.at-notebook .at-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(15px, 1.5vw, 22px);
+}
+.at-dashboard .at-cell {
+  margin: 0;
+  border-radius: var(--at-radius);
+  scroll-margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.at-dashboard .at-cell[data-span="wide"] {
+  grid-column: 1;
+}
+.at-dashboard .at-cell[data-span="narrow"] {
+  grid-column: 2;
+}
+.at-dashboard .at-cell[data-span="full"] {
+  grid-column: 1 / -1;
+}
+.at-dashboard .at-cell[data-tall] {
+  grid-row: span 2;
+}
+.at-dashboard .at-cell-head {
+  padding: var(--at-pad) var(--at-pad) 0;
+}
+.at-dashboard .at-cell-head h2 {
+  font-size: clamp(18px, 1.65vw, 24px);
+  letter-spacing: -0.035em;
+}
+.at-dashboard .at-cell-body {
+  padding: var(--at-pad);
+  flex: 1;
+}
+.at-dashboard .at-cell-body:not(.at-with-controls) {
+  display: flex;
+  align-items: center;
+}
+.at-dashboard
+  .at-cell:not(:has(> .at-cell-head > :is(p, .at-toolbar))):has(
+    > .at-cell-body:not(.at-with-controls)
+      > .at-view
+      > .at-metrics:only-child
+      > .at-feature:only-child
+  )
+  .at-cell-head {
+  position: absolute;
+  clip-path: inset(50%);
+  padding: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.at-dashboard
+  .at-cell:not(:has(> .at-cell-head > :is(p, .at-toolbar))):has(
+    > .at-cell-body:not(.at-with-controls)
+      > .at-view
+      > .at-metrics:only-child
+      > .at-feature:only-child
+  )
+  :is(.at-cell-body, .at-view, .at-metrics) {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  align-items: stretch;
+}
+.at-feature.at-metric {
+  padding: var(--at-pad, 24px);
+  background: var(--at-feature-fill);
+  border-radius: var(--at-radius, var(--radius));
+  grid-template-columns: minmax(0, 1fr) 35%;
+  grid-template-rows: auto 1fr;
+  align-content: stretch;
+  min-height: 194px;
+  gap: 14px 8px;
+}
+.at-feature.at-metric dt {
+  grid-area: 2 / 1;
+  align-self: end;
+  font: 450 clamp(18px, 1.9vw, 28px) / 1.15 var(--ff-sans);
+  letter-spacing: -0.035em;
+  color: var(--foreground);
+}
+.at-notebook .at-feature .at-metric-value {
+  grid-area: 1 / 1 / 2 / -1;
+  font-size: clamp(38px, 4.6vw, 68px);
+  letter-spacing: -0.043em;
+}
+.at-feature .at-metric-figure {
+  grid-area: 2 / 2;
+  align-self: end;
+  width: 100%;
+  color: var(--primary-ink);
+}
+.at-gauge {
+  position: relative;
+  width: min(100%, 550px);
+  margin: auto;
+  container-type: inline-size;
+}
+.at-gauge svg {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 500;
+}
+.at-gauge-key {
+  display: flex;
+  gap: 4cqw;
+  justify-content: center;
+  position: absolute;
+  inset: auto 18% 2%;
+}
+.at-reading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.at-reading strong,
+.at-donut-value strong {
+  display: block;
+  font: var(--figure-weight) 7.8cqw / 1.15 var(--ff-figure);
+  letter-spacing: -0.043em;
+}
+.at-reading span {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  margin-top: 1.6cqw;
+  color: var(--ink-2);
+  font-size: clamp(11px, 3.4cqw, 16px);
+}
+.at-reading span::before,
+.at-donut-key button::before {
+  content: "";
+  width: 0.8em;
+  height: 0.8em;
+  flex: none;
+  border-radius: 50%;
+  background: var(--swatch, var(--primary));
+}
+.at-reading:nth-child(2) {
+  --swatch: var(--series-2);
+}
+.at-ranking {
+  container-type: inline-size;
+  display: grid;
+  gap: 12px;
+}
+.at-rank,
+.at-rank-fill {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 16px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.at-rank {
+  position: relative;
+  background: var(--at-rail);
+}
+.at-rank-value {
+  flex: none;
+  max-width: 50%;
+}
+.at-rank-fill {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--share)) 0 0 round 24px);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.at-rank:nth-child(1) .at-rank-fill {
+  background: var(--series-4);
+}
+.at-rank:nth-child(3) .at-rank-fill {
+  background: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+}
+.at-rank:nth-child(4) .at-rank-fill {
+  background: var(--series-2);
+  color: light-dark(var(--foreground), var(--primary-foreground));
+}
+.at-donut {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+}
+.at-donut-chart {
+  position: relative;
+  flex: 1 1 175px;
+  max-width: 245px;
+  container-type: inline-size;
+}
+.at-donut-chart svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.at-donut-chart circle {
+  stroke-width: 21;
+  cursor: pointer;
+}
+.at-donut-chart circle[data-current] {
+  stroke-width: 44;
+  filter: drop-shadow(0 4px 6px color-mix(in oklab, var(--foreground) 14%, transparent));
+}
+.at-donut-value {
+  position: absolute;
+  inset: 25%;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.at-donut-value strong {
+  font-size: 16cqw;
+}
+.at-donut-value span {
+  font-size: clamp(11px, 6.5cqw, 15px);
+  color: var(--ink-2);
+}
+.at-donut-key {
+  flex: 1 1 144px;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.at-donut-key button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 13px;
+  background: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.at-donut-key strong {
+  margin-left: auto;
+  font-weight: 550;
+}
+.at-donut-key button[data-current] {
+  background: color-mix(in oklab, var(--swatch) 12%, transparent);
+}
+@media (max-width: 900px) {
+  .at-dashboard.at-notebook .at-main {
+    display: flex;
+    flex-direction: column;
+  }
+  .at-dashboard.at-notebook .at-top {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .at-dashboard .at-top > .at-toolbar {
+    margin-top: 8px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .at-donut-chart circle {
+    transition: stroke-width 320ms var(--lumen-spring);
+  }
+  .at-donut-key button {
+    transition: background-color 150ms;
+  }
+  .at-rank-fill {
+    transition: clip-path 380ms var(--lumen-ease);
+  }
+  .at-ranking[data-at-seen] .at-rank-fill {
+    animation: at-fill var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+  .at-progress {
+    transition: stroke-dashoffset 450ms var(--lumen-ease);
+  }
+  .at-gauge[data-at-seen] .at-progress {
+    animation: at-sweep var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+}
+@keyframes at-fill {
+  from {
+    clip-path: inset(0 100% 0 0 round 24px);
+  }
+}
+@keyframes at-sweep {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.at-notebook .at-button[data-variant="ghost"][aria-pressed="true"],
+.at-notebook .at-button[data-variant="ghost"][aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--raised);
+  border-color: var(--primary);
+  font-weight: 550;
+}
+.at-feature {
+  position: relative;
+}
+.at-feature:has(.at-emblem) .at-metric-value {
+  padding-right: clamp(58px, 7vw, 94px);
+}
+.at-emblem {
+  position: absolute;
+  right: 6%;
+  top: 0;
+  width: clamp(60px, 6.5vw, 92px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--at-ground, var(--raised));
+  border-radius: 50%;
+  translate: 0 -15%;
+}
+.at-emblem svg {
+  width: 76%;
+  background: color-mix(in oklab, var(--series-2) 10%, var(--raised));
+  border-radius: 50%;
+  padding: 17%;
+}
+@container (max-width: 500px) {
+  .at-rank {
+    padding: 0 0 14px;
+    background: none;
+  }
+  .at-rank::before,
+  .at-rank-fill {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 8px;
+    border-radius: 8px;
+    background: var(--at-rail);
+    padding: 0;
+  }
+  .at-rank-fill {
+    background: var(--primary);
+  }
+  .at-rank-fill > * {
+    display: none;
+  }
+}

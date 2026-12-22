@@ -40,9 +40,9 @@ every change, and keeps the screenshots as a downloadable run artifact.
 
 ## Theme
 
-`theme` in `app.config.json` picks the direction: `instrument`, `editorial` or
-`console`. `THEME=<name> npm run dev` tries another one without changing the
-file. Light or dark follows the system setting; `data-theme="light"` or
+`theme` in `app.config.json` names the direction, and `lumen` is the only one.
+Its colour, type, shape, motion and backdrop are attributes on `<html>`:
+`data-color`, `data-font`, `data-shape`, `data-motion` and `data-bg`. Light or dark follows the system setting; `data-theme="light"` or
 `"dark"` on `<html>` overrides it.
 
 The theme package lives in `theme/` and comes from atelier; don't edit it

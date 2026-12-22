@@ -1,0 +1,493 @@
+/* ==========================================================================
+   Token contract + four themes.
+   A theme is a [data-ds="name"] scope. Every component reads only these tokens,
+   so a theme can be applied to the page root or to any subtree.
+   Colours use light-dark(), which follows `color-scheme` on the root:
+   system by default, forced by data-theme="light|dark".
+   ========================================================================== */
+
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* ---------- shared scales (not theme-specific) ---------- */
+:root {
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px;
+  --text-xs: 11.5px; --text-sm: 13px; --text-md: 14.5px; --text-lg: 17px;
+  /* springs as linear() so overshoot is a real settle, not a bezier bump */
+  --spring-soft: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001);
+  --spring-lively: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  --ease-out-quart: cubic-bezier(.25, 1, .5, 1);
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
+
+/* ==========================================================================
+   1. PORCELAIN — layered trays and cards, soft depth, quiet springs.
+   ========================================================================== */
+:root, [data-ds="porcelain"] {
+  --bg: light-dark(#F3F4F7, #0D0E12);
+  --bg-sunken: light-dark(#E9EBF0, #08090C);
+  --surface: light-dark(#FFFFFF, #16181E);
+  --surface-2: light-dark(#F7F8FA, #1C1F27);
+  --raise: light-dark(#FFFFFF, #2A2E39);
+  --field: light-dark(#FFFFFF, #101217);
+  --hover: light-dark(rgb(20 24 40 / .05), rgb(255 255 255 / .06));
+  --line: light-dark(rgb(20 24 40 / .08), rgb(255 255 255 / .075));
+  --line-strong: light-dark(rgb(20 24 40 / .16), rgb(255 255 255 / .16));
+  --edge: light-dark(rgb(20 24 40 / .09), rgb(255 255 255 / .09));
+  --fg: light-dark(#13151C, #EDEFF3);
+  --fg-2: light-dark(#596072, #A1A8B6);
+  --fg-3: light-dark(#8D94A3, #6A7180);
+  --accent: light-dark(#5548E0, #9D92FF);
+  --accent-ink: light-dark(#4338CA, #B3AAFF);
+  --accent-fg: light-dark(#FFFFFF, #0E0B26);
+  --ok: light-dark(#17874F, #4CCB8C); --warn: light-dark(#B86E00, #F0B34A);
+  --bad: light-dark(#CF3636, #FF7C7C); --info: light-dark(#1D74C9, #6BB4F5);
+  --c1: var(--accent); --c2: light-dark(#E39A2D, #F2B85C); --c3: light-dark(#DB4C77, #F286A6);
+  --c4: light-dark(#2F9AD6, #6CC1F0); --c5: light-dark(#9199AA, #7B8395);
+  --backdrop: light-dark(rgb(20 22 34 / .28), rgb(0 0 0 / .6));
+
+  --font-display: "Geist", "Inter", system-ui, sans-serif;
+  --font-ui: "Geist", "Inter", system-ui, sans-serif;
+  --font-prose: "Geist", "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-label: var(--font-ui);
+  --display-w: 600; --display-track: -0.032em; --display-lh: 1.06; --display-style: normal;
+  --head-w: 600; --head-track: -0.018em;
+  --ui-w: 500; --ui-track: -0.005em;
+  --label-case: none; --label-track: 0; --label-size: 12.5px; --label-w: 500;
+  --num-font: var(--font-ui); --num-w: 600; --num-track: -0.035em;
+
+  --r-xs: 5px; --r-sm: 7px; --r-ctl: 9px; --r-md: 12px; --r-lg: 16px; --r-xl: 22px; --r-switch: 999px;
+  --bw: 1px;
+  --ctl-h: 36px; --ctl-h-sm: 30px; --row-h: 44px; --pad: 20px; --gap: 16px;
+
+  --shadow-1: 0 1px 1px light-dark(rgb(20 24 40 / .04), rgb(0 0 0 / .4)), 0 2px 4px -1px light-dark(rgb(20 24 40 / .05), rgb(0 0 0 / .35));
+  --shadow-2: 0 1px 1px light-dark(rgb(20 24 40 / .04), rgb(0 0 0 / .4)), 0 6px 14px -4px light-dark(rgb(20 24 40 / .10), rgb(0 0 0 / .5)), 0 14px 32px -12px light-dark(rgb(20 24 40 / .10), rgb(0 0 0 / .5));
+  --shadow-3: 0 2px 4px light-dark(rgb(20 24 40 / .05), rgb(0 0 0 / .5)), 0 18px 40px -8px light-dark(rgb(20 24 40 / .18), rgb(0 0 0 / .7)), 0 44px 80px -24px light-dark(rgb(20 24 40 / .22), rgb(0 0 0 / .7));
+  --highlight: inset 0 1px 0 light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .06));
+  --shadow-knob: 0 1px 2px light-dark(rgb(20 24 40 / .25), rgb(0 0 0 / .6)), 0 0 0 .5px light-dark(rgb(20 24 40 / .08), rgb(255 255 255 / .1));
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(0 0 0 / .12), 0 1px 2px light-dark(rgb(40 30 140 / .35), rgb(0 0 0 / .5));
+  --btn2-shadow: var(--shadow-1), var(--highlight);
+  --glass: none; --page-fx: none;
+
+  --ease: var(--ease-out-quart); --spring: var(--spring-soft);
+  --dur-1: 140ms; --dur-2: 260ms; --dur-3: 420ms; --stagger: 40ms;
+  --press: .97; --lift: -2px; --enter-y: 8px; --enter-scale: .97; --enter-blur: 0px;
+}
+
+/* ==========================================================================
+   2. QUIRE — flat paper, ruled regions, serif display, calm wipes.
+   ========================================================================== */
+[data-ds="quire"] {
+  --bg: light-dark(#F5F4F1, #141316);
+  --bg-sunken: light-dark(#ECEAE5, #0E0D10);
+  --surface: light-dark(#FAF9F7, #1A181C);
+  --surface-2: light-dark(#F0EEEA, #211F24);
+  --raise: light-dark(#FFFFFF, #322F36);
+  --field: light-dark(#FAF9F7, #141316);
+  --hover: light-dark(rgb(28 24 32 / .055), rgb(255 248 252 / .06));
+  --line: light-dark(rgb(28 24 32 / .13), rgb(255 248 252 / .12));
+  --line-strong: light-dark(rgb(28 24 32 / .42), rgb(255 248 252 / .34));
+  --edge: light-dark(rgb(28 24 32 / .13), rgb(255 248 252 / .12));
+  --fg: light-dark(#1B191F, #EEEAEF);
+  --fg-2: light-dark(#5B5661, #ABA5AF);
+  --fg-3: light-dark(#8E8993, #6D6872);
+  --accent: light-dark(#8C1D4A, #F090B3);
+  --accent-ink: light-dark(#8C1D4A, #F4A4C1);
+  --accent-fg: light-dark(#FFFFFF, #2B0A18);
+  --ok: light-dark(#2B7350, #6FC79B); --warn: light-dark(#9A5F00, #E3B15A);
+  --bad: light-dark(#B42B2B, #F08585); --info: light-dark(#2A5D9F, #86B4EA);
+  --c1: var(--accent); --c2: light-dark(#27456F, #8DB0E3); --c3: light-dark(#B98021, #E5BA6A);
+  --c4: light-dark(#6E5A8E, #B6A3D6); --c5: light-dark(#9A949E, #77727B);
+  --backdrop: light-dark(rgb(245 244 241 / .78), rgb(14 13 16 / .8));
+
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-prose: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font-label: var(--font-ui);
+  --display-w: 400; --display-track: -0.012em; --display-lh: 1.02; --display-style: normal;
+  --head-w: 400; --head-track: -0.008em;
+  --ui-w: 500; --ui-track: 0;
+  --label-case: uppercase; --label-track: .09em; --label-size: 10.5px; --label-w: 600;
+  --num-font: var(--font-display); --num-w: 400; --num-track: -0.01em;
+
+  --r-xs: 2px; --r-sm: 2px; --r-ctl: 3px; --r-md: 3px; --r-lg: 4px; --r-xl: 4px; --r-switch: 3px;
+  --bw: 1px;
+  --ctl-h: 36px; --ctl-h-sm: 30px; --row-h: 46px; --pad: 22px; --gap: 18px;
+
+  --shadow-1: none; --shadow-2: 0 10px 30px -18px light-dark(rgb(28 24 32 / .35), rgb(0 0 0 / .8));
+  --shadow-3: 0 0 0 1px var(--line-strong), 0 30px 60px -30px light-dark(rgb(28 24 32 / .45), rgb(0 0 0 / .9));
+  --highlight: 0 0 #0000; --shadow-knob: 0 0 0 1px light-dark(rgb(28 24 32 / .5), rgb(255 248 252 / .4));
+  --btn-shadow: none; --btn2-shadow: none;
+  --glass: none; --page-fx: none;
+
+  --ease: var(--ease-out-expo); --spring: var(--ease-out-expo);
+  --dur-1: 160ms; --dur-2: 340ms; --dur-3: 620ms; --stagger: 70ms;
+  --press: 1; --lift: 0px; --enter-y: 14px; --enter-scale: 1; --enter-blur: 0px;
+}
+
+/* ==========================================================================
+   3. OBSIDIAN — dense instrument panels, mono labels, lit edges, snap motion.
+   ========================================================================== */
+[data-ds="obsidian"] {
+  --bg: light-dark(#E4E7EC, #090B0F);
+  --bg-sunken: light-dark(#D7DBE2, #050608);
+  --surface: light-dark(#F3F5F8, #10131A);
+  --surface-2: light-dark(#FFFFFF, #161A23);
+  --raise: light-dark(#FFFFFF, #2B3140);
+  --field: light-dark(#FFFFFF, #0B0D12);
+  --hover: light-dark(rgb(14 20 32 / .06), rgb(170 190 230 / .08));
+  --line: light-dark(rgb(14 20 32 / .11), rgb(170 190 230 / .10));
+  --line-strong: light-dark(rgb(14 20 32 / .24), rgb(170 190 230 / .22));
+  --edge: light-dark(rgb(14 20 32 / .16), rgb(170 190 230 / .13));
+  --fg: light-dark(#0F1219, #E3E8F1);
+  --fg-2: light-dark(#485060, #8C96A8);
+  --fg-3: light-dark(#7A8393, #586172);
+  --accent: light-dark(#B84A00, #FFB224);
+  --accent-ink: light-dark(#A84300, #FFC24D);
+  --accent-fg: light-dark(#FFFFFF, #1C1200);
+  --ok: light-dark(#137A4B, #46D08A); --warn: light-dark(#A66300, #FFB224);
+  --bad: light-dark(#C92F2F, #FF6B6B); --info: light-dark(#1466B8, #62B6FF);
+  --c1: var(--accent); --c2: light-dark(#1466B8, #62B6FF); --c3: light-dark(#B0338A, #F07FCB);
+  --c4: light-dark(#5C54C9, #9C95FF); --c5: light-dark(#7F8898, #5E6779);
+  --backdrop: light-dark(rgb(15 18 25 / .4), rgb(0 0 0 / .68));
+
+  --font-display: "Hanken Grotesk", "Inter", system-ui, sans-serif;
+  --font-ui: "Hanken Grotesk", "Inter", system-ui, sans-serif;
+  --font-prose: "Hanken Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font-label: var(--font-mono);
+  --display-w: 700; --display-track: -0.03em; --display-lh: 1.04; --display-style: normal;
+  --head-w: 650; --head-track: -0.012em;
+  --ui-w: 500; --ui-track: 0;
+  --label-case: uppercase; --label-track: .07em; --label-size: 10.5px; --label-w: 500;
+  --num-font: var(--font-mono); --num-w: 500; --num-track: -0.04em;
+
+  --r-xs: 2px; --r-sm: 3px; --r-ctl: 5px; --r-md: 6px; --r-lg: 8px; --r-xl: 10px; --r-switch: 4px;
+  --bw: 1px;
+  --ctl-h: 32px; --ctl-h-sm: 26px; --row-h: 34px; --pad: 14px; --gap: 10px;
+
+  --shadow-1: 0 1px 0 light-dark(rgb(14 20 32 / .05), rgb(0 0 0 / .5));
+  --shadow-2: 0 8px 24px -8px light-dark(rgb(14 20 32 / .25), rgb(0 0 0 / .8));
+  --shadow-3: 0 0 0 1px light-dark(rgb(14 20 32 / .2), rgb(170 190 230 / .16)), 0 24px 60px -12px light-dark(rgb(14 20 32 / .4), rgb(0 0 0 / .9));
+  --highlight: inset 0 1px 0 light-dark(rgb(255 255 255 / .8), rgb(190 210 255 / .07));
+  --shadow-knob: 0 1px 2px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .25);
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 0 0 1px light-dark(rgb(120 50 0 / .6), rgb(255 178 36 / .0)), 0 0 18px -4px light-dark(rgb(184 74 0 / 0), rgb(255 178 36 / .55));
+  --btn2-shadow: var(--highlight);
+  --glass: none; --page-fx: none;
+
+  --ease: cubic-bezier(.2, .9, .3, 1); --spring: cubic-bezier(.2, .9, .3, 1);
+  --dur-1: 90ms; --dur-2: 150ms; --dur-3: 240ms; --stagger: 22ms;
+  --press: .985; --lift: 0px; --enter-y: 4px; --enter-scale: .985; --enter-blur: 0px;
+}
+
+/* ==========================================================================
+   4. LUMEN — frosted panes over a field of light, large radii, fluid springs.
+   ========================================================================== */
+[data-ds^="lumen"] {
+  --bg: light-dark(#F4EFF1, #110D14);
+  --bg-sunken: light-dark(rgb(90 60 90 / .07), rgb(0 0 0 / .32));
+  --surface: light-dark(rgb(255 255 255 / .58), rgb(255 255 255 / .055));
+  --surface-2: light-dark(rgb(255 255 255 / .8), rgb(255 255 255 / .09));
+  --raise: light-dark(#FFFFFF, #3A3340);
+  --field: light-dark(rgb(255 255 255 / .7), rgb(0 0 0 / .25));
+  --hover: light-dark(rgb(60 30 70 / .06), rgb(255 255 255 / .08));
+  --line: light-dark(rgb(60 30 70 / .10), rgb(255 255 255 / .10));
+  --line-strong: light-dark(rgb(60 30 70 / .20), rgb(255 255 255 / .22));
+  --edge: light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .13));
+  --fg: light-dark(#1D1620, #F4EEF4);
+  --fg-2: light-dark(#63566A, #B6AAB9);
+  --fg-3: light-dark(#85788B, #7B6F80);
+  --accent: light-dark(#1362EE, #6BA8FF);
+  --accent-ink: light-dark(#0D55D6, #8DBCFF);
+  --accent-fg: light-dark(#FFFFFF, #06162E);
+  --ok: light-dark(#17874F, #5AD79A); --warn: light-dark(#B86E00, #F5BD5C);
+  --bad: light-dark(#D4344F, #FF8098); --info: light-dark(#1362EE, #6BA8FF);
+  --c1: var(--accent); --c2: light-dark(#F0774A, #FF9C78); --c3: light-dark(#E0468A, #FF86B6);
+  --c4: light-dark(#8A5CE6, #B79AFF); --c5: light-dark(#A396A8, #7F7385);
+  --backdrop: light-dark(rgb(60 40 70 / .22), rgb(8 4 12 / .55));
+
+  --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+  --font-ui: "DM Sans", system-ui, sans-serif;
+  --font-prose: "DM Sans", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --font-label: var(--font-ui);
+  --display-w: 600; --display-track: -0.035em; --display-lh: 1; --display-style: normal;
+  --head-w: 600; --head-track: -0.02em;
+  --ui-w: 500; --ui-track: -0.005em;
+  --label-case: none; --label-track: 0; --label-size: 12.5px; --label-w: 500;
+  --num-font: var(--font-display); --num-w: 500; --num-track: -0.04em;
+
+  --r-xs: 7px; --r-sm: 10px; --r-ctl: 999px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; --r-switch: 999px;
+  --bw: 1px;
+  --ctl-h: 38px; --ctl-h-sm: 32px; --row-h: 48px; --pad: 24px; --gap: 18px;
+
+  --shadow-1: 0 1px 2px light-dark(rgb(70 40 80 / .05), rgb(0 0 0 / .3)), 0 8px 24px -10px light-dark(rgb(70 40 80 / .14), rgb(0 0 0 / .5));
+  --shadow-2: 0 2px 4px light-dark(rgb(70 40 80 / .05), rgb(0 0 0 / .3)), 0 20px 44px -16px light-dark(rgb(70 40 80 / .24), rgb(0 0 0 / .65));
+  --shadow-3: 0 2px 6px light-dark(rgb(70 40 80 / .06), rgb(0 0 0 / .4)), 0 40px 90px -24px light-dark(rgb(70 40 80 / .38), rgb(0 0 0 / .8));
+  --highlight: inset 0 1px 0 light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .12));
+  --shadow-knob: 0 2px 5px light-dark(rgb(40 20 60 / .25), rgb(0 0 0 / .6));
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 4px rgb(0 0 0 / .12), 0 6px 16px -6px light-dark(rgb(19 98 238 / .6), rgb(107 168 255 / .45));
+  --btn2-shadow: var(--shadow-1), var(--highlight);
+  --btn-fill: linear-gradient(to bottom, color-mix(in oklab, var(--accent) 86%, white), var(--accent)); --btn-ink: var(--accent-fg);
+  --edge-fx: none; --spot-c: light-dark(rgb(255 255 255 / .95), rgb(255 255 255 / .14));
+  --glass: blur(22px) saturate(1.5);
+  --page-fx:
+    radial-gradient(60vmax 46vmax at 8% -6%, light-dark(rgb(255 196 160 / .65), rgb(214 92 60 / .22)), transparent 60%),
+    radial-gradient(52vmax 44vmax at 96% 4%, light-dark(rgb(176 208 255 / .75), rgb(48 96 220 / .26)), transparent 62%),
+    radial-gradient(60vmax 50vmax at 60% 108%, light-dark(rgb(255 190 214 / .6), rgb(170 50 120 / .2)), transparent 60%);
+
+  --ease: var(--ease-out-expo); --spring: var(--spring-lively);
+  --dur-1: 180ms; --dur-2: 420ms; --dur-3: 700ms; --stagger: 60ms;
+  --press: .95; --lift: -3px; --enter-y: 18px; --enter-scale: .94; --enter-blur: 8px;
+}
+
+/* ==========================================================================
+   LUMEN AXES — colour, type and shape are chosen independently.
+   The base block above is colour "lumen", type "grotesque", shape "pill".
+   ========================================================================== */
+
+/* Colour · Mist: near-neutral field, ink buttons, indigo for selection. */
+[data-color="mist"] {
+  --bg: light-dark(#F0F1F4, #0C0D11);
+  --bg-sunken: light-dark(rgb(40 50 80 / .06), rgb(0 0 0 / .32));
+  --hover: light-dark(rgb(30 36 60 / .055), rgb(255 255 255 / .07));
+  --line: light-dark(rgb(30 36 60 / .09), rgb(255 255 255 / .09));
+  --line-strong: light-dark(rgb(30 36 60 / .18), rgb(255 255 255 / .2));
+  --fg: light-dark(#14161B, #EEF0F4);
+  --fg-2: light-dark(#5A606E, #A6ACB9);
+  --fg-3: light-dark(#787E8C, #6B717F);
+  --accent: light-dark(#3944D6, #8E99FF);
+  --accent-ink: light-dark(#2F39C2, #A6AEFF);
+  --accent-fg: light-dark(#FFFFFF, #0A0D2E);
+  --info: var(--accent);
+  --c2: light-dark(#D98A2B, #F0B866);
+  --c3: light-dark(#D0487C, #F28AAE);
+  --c4: light-dark(#2D98C9, #72C4EC);
+  --c5: light-dark(#9399A8, #767C8B);
+  --backdrop: light-dark(rgb(30 34 50 / .24), rgb(4 5 8 / .58));
+  --shadow-1: 0 1px 2px light-dark(rgb(30 36 60 / .05), rgb(0 0 0 / .3)), 0 6px 18px -8px light-dark(rgb(30 36 60 / .12), rgb(0 0 0 / .5));
+  --shadow-2: 0 2px 4px light-dark(rgb(30 36 60 / .05), rgb(0 0 0 / .3)), 0 16px 36px -14px light-dark(rgb(30 36 60 / .2), rgb(0 0 0 / .65));
+  --shadow-3: 0 2px 6px light-dark(rgb(30 36 60 / .06), rgb(0 0 0 / .4)), 0 36px 80px -24px light-dark(rgb(30 36 60 / .34), rgb(0 0 0 / .8));
+  --btn-fill: linear-gradient(to bottom, light-dark(#30333D, #FFFFFF), light-dark(#14161B, #DCDFE8));
+  --btn-ink: light-dark(#FFFFFF, #101216);
+  --btn-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / .16), rgb(255 255 255 / .9)), 0 4px 12px -4px light-dark(rgb(20 22 30 / .5), rgb(0 0 0 / .6));
+  --glass: blur(18px) saturate(1.2);
+  --page-fx:
+    radial-gradient(70vmax 50vmax at 6% -10%, light-dark(rgb(206 216 240 / .95), rgb(60 80 150 / .24)), transparent 60%),
+    radial-gradient(60vmax 48vmax at 100% 0%, light-dark(rgb(232 224 240 / .85), rgb(110 80 150 / .16)), transparent 60%),
+    radial-gradient(70vmax 50vmax at 50% 112%, light-dark(rgb(255 255 255 / .95), rgb(40 60 100 / .2)), transparent 60%);
+}
+
+/* Colour · Ember: apricot, gold and rose light with a flame accent. */
+[data-color="ember"] {
+  --bg: light-dark(#F7EFE9, #140D0B);
+  --bg-sunken: light-dark(rgb(110 60 30 / .07), rgb(0 0 0 / .34));
+  --hover: light-dark(rgb(90 45 20 / .06), rgb(255 240 230 / .08));
+  --line: light-dark(rgb(90 45 20 / .10), rgb(255 240 230 / .10));
+  --line-strong: light-dark(rgb(90 45 20 / .22), rgb(255 240 230 / .22));
+  --fg: light-dark(#231711, #F8EEE7);
+  --fg-2: light-dark(#6F5A4F, #C0ACA1);
+  --fg-3: light-dark(#8E7A6F, #836F65);
+  --accent: light-dark(#DE4517, #FF8459);
+  --accent-ink: light-dark(#C23A10, #FF9E7C);
+  --accent-fg: light-dark(#FFFFFF, #2B0C02);
+  --info: light-dark(#2A6FD0, #7DB0FF);
+  --c2: light-dark(#C48A12, #F2C05A);
+  --c3: light-dark(#CF3F78, #FF87B1);
+  --c4: light-dark(#7657D2, #B59DFF);
+  --c5: light-dark(#A99A90, #84756C);
+  --backdrop: light-dark(rgb(70 40 25 / .24), rgb(10 5 3 / .58));
+  --shadow-1: 0 1px 2px light-dark(rgb(90 45 20 / .05), rgb(0 0 0 / .3)), 0 8px 24px -10px light-dark(rgb(90 45 20 / .16), rgb(0 0 0 / .5));
+  --shadow-2: 0 2px 4px light-dark(rgb(90 45 20 / .05), rgb(0 0 0 / .3)), 0 20px 44px -16px light-dark(rgb(90 45 20 / .26), rgb(0 0 0 / .65));
+  --shadow-3: 0 2px 6px light-dark(rgb(90 45 20 / .06), rgb(0 0 0 / .4)), 0 40px 90px -24px light-dark(rgb(90 45 20 / .4), rgb(0 0 0 / .8));
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 4px rgb(0 0 0 / .12), 0 6px 16px -6px light-dark(rgb(222 69 23 / .6), rgb(255 132 89 / .45));
+  --page-fx:
+    radial-gradient(60vmax 46vmax at 6% -8%, light-dark(rgb(255 196 138 / .75), rgb(220 96 36 / .30)), transparent 60%),
+    radial-gradient(54vmax 44vmax at 98% 2%, light-dark(rgb(255 220 156 / .7), rgb(196 140 40 / .18)), transparent 62%),
+    radial-gradient(60vmax 50vmax at 56% 110%, light-dark(rgb(250 176 188 / .6), rgb(176 48 84 / .24)), transparent 60%);
+}
+
+/* Colour · Opal: milky blue and lilac, more opaque panes, midnight accent. */
+[data-color="opal"] {
+  --bg: light-dark(#EEEFF2, #0E0F13);
+  --surface: light-dark(rgb(255 255 255 / .76), rgb(255 255 255 / .065));
+  --surface-2: light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .1));
+  --bg-sunken: light-dark(rgb(40 50 90 / .06), rgb(0 0 0 / .3));
+  --hover: light-dark(rgb(30 40 80 / .055), rgb(255 255 255 / .07));
+  --line: light-dark(rgb(30 40 80 / .10), rgb(255 255 255 / .10));
+  --line-strong: light-dark(rgb(30 40 80 / .22), rgb(255 255 255 / .22));
+  --fg: light-dark(#161820, #EFEFF4);
+  --fg-2: light-dark(#5A5E6E, #A9ACBA);
+  --fg-3: light-dark(#797D8D, #6E7180);
+  --accent: light-dark(#1F3A93, #9DB4FF);
+  --accent-ink: light-dark(#1F3A93, #B4C6FF);
+  --accent-fg: light-dark(#FFFFFF, #07102E);
+  --info: var(--accent);
+  --c2: light-dark(#B5822A, #E6BE72);
+  --c3: light-dark(#A83E6C, #EE94B8);
+  --c4: light-dark(#5F58B8, #ABA4F2);
+  --c5: light-dark(#989BAA, #74778A);
+  --backdrop: light-dark(rgb(238 239 242 / .7), rgb(8 9 12 / .68));
+  --btn-fill: linear-gradient(to bottom, color-mix(in oklab, var(--accent) 90%, white), var(--accent));
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / .25), 0 4px 12px -5px light-dark(rgb(31 58 147 / .55), rgb(0 0 0 / .6));
+  --glass: blur(30px) saturate(1.1);
+  --page-fx:
+    radial-gradient(64vmax 48vmax at 4% -8%, light-dark(rgb(198 214 246 / .9), rgb(50 80 170 / .22)), transparent 60%),
+    radial-gradient(54vmax 44vmax at 100% 6%, light-dark(rgb(240 214 232 / .8), rgb(130 60 110 / .16)), transparent 62%),
+    radial-gradient(60vmax 50vmax at 50% 112%, light-dark(rgb(255 238 216 / .8), rgb(120 90 40 / .14)), transparent 60%);
+}
+
+/* Colour · Prism: saturated field, iridescent edges, gradient buttons. */
+[data-color="prism"] {
+  --bg: light-dark(#F4EEF6, #0D0A12);
+  --surface: light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .05));
+  --hover: light-dark(rgb(80 20 90 / .06), rgb(255 255 255 / .08));
+  --line: light-dark(rgb(80 20 90 / .10), rgb(255 255 255 / .10));
+  --line-strong: light-dark(rgb(80 20 90 / .22), rgb(255 255 255 / .22));
+  --edge: light-dark(rgb(255 255 255 / .5), rgb(255 255 255 / .06));
+  --fg: light-dark(#1E1424, #F6EEF8);
+  --fg-2: light-dark(#66566E, #B9A9C0);
+  --fg-3: light-dark(#857590, #7D6E86);
+  --accent: light-dark(#D21E96, #FF6CC9);
+  --accent-ink: light-dark(#BC1484, #FF8AD5);
+  --accent-fg: #FFFFFF;
+  --info: light-dark(#1E7FD6, #6CC3FF);
+  --c2: light-dark(#F0762E, #FF9E5E);
+  --c3: light-dark(#1E9AD6, #6CC8FF);
+  --c4: light-dark(#8450E0, #B694FF);
+  --c5: light-dark(#A596AC, #80728A);
+  --backdrop: light-dark(rgb(60 20 70 / .26), rgb(8 4 12 / .6));
+  --btn-fill: linear-gradient(100deg, light-dark(#D21E96, #F0409F), light-dark(#F26A2E, #FF8A4A));
+  --btn-ink: #FFFFFF;
+  --btn-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 8px 22px -8px light-dark(rgb(226 60 110 / .7), rgb(255 100 160 / .55));
+  --edge-fx: linear-gradient(135deg, light-dark(rgb(255 255 255 / .95), rgb(255 255 255 / .4)) 0%, light-dark(rgb(255 120 196 / .8), rgb(255 110 200 / .55)) 28%, light-dark(rgb(255 178 100 / .7), rgb(255 160 90 / .4)) 52%, light-dark(rgb(110 200 255 / .8), rgb(100 190 255 / .5)) 78%, light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .2)) 100%);
+  --glass: blur(28px) saturate(1.8);
+  --page-fx:
+    radial-gradient(56vmax 44vmax at 4% -6%, light-dark(rgb(255 126 196 / .55), rgb(214 40 150 / .34)), transparent 60%),
+    radial-gradient(52vmax 44vmax at 98% 4%, light-dark(rgb(112 204 255 / .6), rgb(30 120 220 / .3)), transparent 62%),
+    radial-gradient(60vmax 50vmax at 58% 110%, light-dark(rgb(255 176 96 / .6), rgb(230 110 40 / .26)), transparent 60%);
+}
+
+/* Type · Bricolage Bold: the base pairing with a heavier, tighter display. */
+[data-font="grotesque-bold"] {
+  --display-w: 700;
+  --display-track: -0.042em;
+}
+
+/* Type · Geist: one neutral grotesque for everything, mono for data. */
+[data-font="geist"] {
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-ui: "Geist", system-ui, sans-serif;
+  --font-prose: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --display-w: 600;
+  --display-track: -0.034em;
+  --display-lh: 1.04;
+  --num-font: var(--font-ui);
+  --num-w: 600;
+  --num-track: -0.035em;
+}
+
+/* Type · Hanken Light: light display weights, wide uppercase labels. */
+[data-font="hanken"] {
+  --font-display: "Hanken Grotesk", system-ui, sans-serif;
+  --font-ui: "Hanken Grotesk", system-ui, sans-serif;
+  --font-prose: "Hanken Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --display-w: 300;
+  --display-track: -0.035em;
+  --display-lh: 1.04;
+  --head-w: 450;
+  --head-track: -0.02em;
+  --ui-w: 500;
+  --label-case: uppercase;
+  --label-track: .07em;
+  --label-size: 11px;
+  --label-w: 600;
+  --num-font: var(--font-ui);
+  --num-w: 350;
+  --num-track: -0.04em;
+}
+
+/* Shape · Rounded: 11px controls, 20px panes. */
+[data-shape="rounded"] {
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-ctl: 11px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --ctl-h: 36px;
+  --ctl-h-sm: 30px;
+  --row-h: 44px;
+  --pad: 22px;
+  --gap: 16px;
+}
+
+/* Shape · Crisp: 8px controls, 16px panes. */
+[data-shape="crisp"] {
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-ctl: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-switch: 999px;
+  --ctl-h: 36px;
+  --ctl-h-sm: 30px;
+}
+
+/* Background · the page backdrop. "field" is the colour field above; drawings are painted by backgrounds.js into .page-bg. */
+[data-bg="plain"] { --page-fx: none; }
+
+/* ==========================================================================
+   MOTION STYLES — a second axis, independent of the theme.
+   data-motion on the root (or on any subtree) replaces the theme's own motion tokens there.
+   --m-bounce / --m-dur feed the Motion library springs used from ds.js.
+   ========================================================================== */
+:root, [data-ds] { --m-bounce: .18; --m-dur: .4; --word-rise: 105%; --roll-ms: 900ms; }
+[data-ds^="lumen"] { --m-bounce: .3; --m-dur: .5; }
+[data-ds="quire"] { --m-bounce: 0; --m-dur: .5; }
+[data-ds="obsidian"] { --m-bounce: 0; --m-dur: .18; }
+
+/* Silk: long ease-out curves, no overshoot, things arrive from a short distance with a soft focus pull. */
+[data-motion="silk"], [data-motion="silk"] [data-ds] {
+  --ease: var(--ease-out-expo); --spring: var(--ease-out-expo); --dur-1: 180ms; --dur-2: 420ms; --dur-3: 720ms; --stagger: 70ms;
+  --press: .985; --lift: -1px; --enter-y: 10px; --enter-scale: 1; --enter-blur: 6px; --m-bounce: 0; --m-dur: .55; --roll-ms: 1100ms;
+}
+/* Spring: settles like a well-damped spring. A hint of overshoot, never a wobble. */
+[data-motion="spring"], [data-motion="spring"] [data-ds] {
+  --ease: var(--ease-out-quart); --spring: var(--spring-soft); --dur-1: 140ms; --dur-2: 320ms; --dur-3: 520ms; --stagger: 45ms;
+  --press: .965; --lift: -2px; --enter-y: 12px; --enter-scale: .97; --enter-blur: 0px; --m-bounce: .2; --m-dur: .4; --roll-ms: 800ms;
+}
+/* Bounce: playful. Visible overshoot, bigger travel, deeper press. */
+[data-motion="bounce"], [data-motion="bounce"] [data-ds] {
+  --ease: var(--ease-out-quart); --spring: var(--spring-lively); --dur-1: 170ms; --dur-2: 520ms; --dur-3: 780ms; --stagger: 60ms;
+  --press: .92; --lift: -5px; --enter-y: 26px; --enter-scale: .88; --enter-blur: 0px; --m-bounce: .45; --m-dur: .55; --roll-ms: 1000ms;
+}
+/* Snap: for tools used all day. Under 160ms, no overshoot, barely any travel. */
+[data-motion="snap"], [data-motion="snap"] [data-ds] {
+  --ease: cubic-bezier(.2, .9, .3, 1); --spring: cubic-bezier(.2, .9, .3, 1); --dur-1: 80ms; --dur-2: 140ms; --dur-3: 220ms; --stagger: 18ms;
+  --press: .985; --lift: 0px; --enter-y: 4px; --enter-scale: .99; --enter-blur: 0px; --m-bounce: 0; --m-dur: .16; --roll-ms: 350ms;
+}
+/* Cinematic: slow and staged. Deep blur, long travel, wide stagger. For showpieces, not tools. */
+[data-motion="cinematic"], [data-motion="cinematic"] [data-ds] {
+  --ease: var(--ease-out-expo); --spring: var(--ease-out-expo); --dur-1: 220ms; --dur-2: 640ms; --dur-3: 1100ms; --stagger: 110ms;
+  --press: .97; --lift: -3px; --enter-y: 36px; --enter-scale: .96; --enter-blur: 14px; --m-bounce: .1; --m-dur: .8; --roll-ms: 1500ms;
+}
+
+/* derived tokens: recomputed in every scope so nested themes resolve their own accent */
+:root, [data-ds] {
+  --accent-soft: color-mix(in oklab, var(--accent) 13%, transparent);
+  --accent-line: color-mix(in oklab, var(--accent) 38%, transparent);
+  --ring: color-mix(in oklab, var(--accent) 55%, transparent);
+  --ok-soft: color-mix(in oklab, var(--ok) 14%, transparent);
+  --warn-soft: color-mix(in oklab, var(--warn) 16%, transparent);
+  --bad-soft: color-mix(in oklab, var(--bad) 13%, transparent);
+  --info-soft: color-mix(in oklab, var(--info) 13%, transparent);
+  --spot: var(--spot-c, color-mix(in oklab, var(--accent) 11%, transparent));
+}

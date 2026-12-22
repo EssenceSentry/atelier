@@ -1,10 +1,15 @@
+import { enterOnce } from "@atelier/theme/motion"
 import { CircleAlert, CircleCheck, CircleDashed, CirclePause, TriangleAlert } from "lucide-react"
 import { Fragment, type ReactNode, useId } from "react"
 
 import { cn } from "@/lib/utils"
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("eyebrow", className)}>{children}</div>
+  return (
+    <div ref={enterOnce} className={cn("eyebrow", className)}>
+      {children}
+    </div>
+  )
 }
 
 /**
@@ -25,7 +30,7 @@ export function Meta({
     // Each separator hangs in the gap before its item; the one starting a new
     // line falls in the clipped margin, so no line begins with "·".
     return (
-      <span className={cn("block overflow-hidden", className)}>
+      <span ref={enterOnce} className={cn("at-meta block overflow-hidden", className)}>
         <span className="-ml-[1em] flex flex-wrap">
           {items.map((item) => (
             <span
@@ -39,7 +44,7 @@ export function Meta({
       </span>
     )
   return (
-    <span className={className}>
+    <span ref={enterOnce} className={cn("at-meta", className)}>
       {items.map((item, position) => (
         <span key={item}>
           {position > 0 && (
@@ -73,7 +78,7 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-baseline-last justify-between gap-x-4 gap-y-2",
+        "at-section-heading flex flex-wrap items-baseline-last justify-between gap-x-4 gap-y-2",
         className
       )}
     >
@@ -182,7 +187,9 @@ export function StatusBadge({
 
 export function StatusIcon({ status, className }: { status: Status; className?: string }) {
   return (
-    <span className={cn("inline-flex [&_svg]:size-4", className)}>{statusMeta[status].icon}</span>
+    <span className={cn("at-status-icon inline-flex [&_svg]:size-4", className)}>
+      {statusMeta[status].icon}
+    </span>
   )
 }
 
@@ -320,7 +327,7 @@ export function Delta({
       <span className="num inline-flex items-center gap-1 font-medium text-foreground">
         {/* A drawn triangle, not the ▲ ▼ characters: it sits on the figures'
             optical centre in every face. */}
-        <svg viewBox="0 0 8 7" aria-hidden className={cn("h-[7px] w-2 shrink-0", tone)}>
+        <svg viewBox="0 0 8 7" aria-hidden className={cn("at-delta h-[7px] w-2 shrink-0", tone)}>
           <path
             d={value >= 0 ? "M4 0.5 7.5 6.5H0.5Z" : "M4 6.5 0.5 0.5H7.5Z"}
             fill="currentColor"
@@ -347,13 +354,15 @@ export function FigureRow({
   return (
     <div
       className={cn(
-        "grid items-baseline gap-x-12 max-sm:grid-cols-1 sm:auto-cols-max sm:grid-flow-col sm:grid-rows-[auto_auto] sm:justify-start sm:gap-y-2 max-sm:[&>*:nth-child(even)]:mb-4",
+        "at-figures grid items-baseline gap-x-12 max-sm:grid-cols-1 sm:auto-cols-max sm:grid-flow-col sm:grid-rows-[auto_auto] sm:justify-start sm:gap-y-2 max-sm:[&>*:nth-child(even)]:mb-4",
         className
       )}
     >
       {items.map((item) => (
         <Fragment key={item.id}>
-          <div className={cn("figure", item.size ?? "text-[40px]")}>{item.value}</div>
+          <div ref={enterOnce} className={cn("figure", item.size ?? "text-[40px]")}>
+            {item.value}
+          </div>
           <div className="text-sm text-muted-foreground">{item.caption}</div>
         </Fragment>
       ))}
@@ -379,7 +388,7 @@ export function StatTile({
   className?: string
 }) {
   return (
-    <div className={cn("flex h-full min-w-0 flex-col gap-3", className)}>
+    <div ref={enterOnce} className={cn("at-stat flex h-full min-w-0 flex-col gap-3", className)}>
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="figure text-[28px] text-foreground">
         {value}
@@ -509,7 +518,7 @@ export function Thumb({
   }
   const id = `s${h.toString(36)}`
   return (
-    <div className={cn("relative overflow-hidden bg-muted", className)}>
+    <div className={cn("at-thumb relative overflow-hidden bg-muted", className)}>
       <svg
         viewBox="0 0 160 90"
         preserveAspectRatio="xMidYMid slice"
@@ -560,13 +569,57 @@ export function Thumb({
 
 // check-colours: on
 
+/**
+ * The default app mark: a tile in the accent gradient holding a ring with one
+ * point on it. Every colour is a token, so it follows the direction and mode.
+ */
 export function BrandMark({ className }: { className?: string }) {
+  const id = useId()
   return (
-    <svg viewBox="0 0 20 20" className={cn("size-5", className)} aria-hidden>
-      <rect x="1" y="1" width="8" height="8" rx="2" fill="var(--primary)" />
-      <rect x="11" y="1" width="8" height="8" rx="4" fill="var(--primary)" opacity="0.45" />
-      <rect x="1" y="11" width="8" height="8" rx="4" fill="var(--primary)" opacity="0.45" />
-      <rect x="11" y="11" width="8" height="8" rx="2" fill="var(--foreground)" opacity="0.85" />
+    <svg viewBox="0 0 24 24" className={cn("at-brand size-6", className)} aria-hidden>
+      <defs>
+        <linearGradient
+          id={`${id}-fill`}
+          x1="3"
+          y1="2"
+          x2="21"
+          y2="22"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" style={{ stopColor: "var(--accent-2, var(--primary))" }} />
+          <stop offset="1" style={{ stopColor: "var(--primary)" }} />
+        </linearGradient>
+        <linearGradient
+          id={`${id}-light`}
+          x1="12"
+          y1="1"
+          x2="12"
+          y2="13"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0" style={{ stopColor: "var(--primary-foreground)", stopOpacity: 0.32 }} />
+          <stop offset="1" style={{ stopColor: "var(--primary-foreground)", stopOpacity: 0 }} />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="22" height="22" rx="6.5" fill={`url(#${id}-fill)`} />
+      <rect x="1" y="1" width="22" height="22" rx="6.5" fill={`url(#${id}-light)`} />
+      <circle
+        cx="11.4"
+        cy="12.6"
+        r="4.9"
+        fill="none"
+        stroke="var(--primary-foreground)"
+        strokeWidth="1.9"
+        opacity="0.92"
+      />
+      <circle
+        cx="15.6"
+        cy="8.4"
+        r="2.5"
+        fill="var(--primary-foreground)"
+        stroke={`url(#${id}-fill)`}
+        strokeWidth="1.5"
+      />
     </svg>
   )
 }

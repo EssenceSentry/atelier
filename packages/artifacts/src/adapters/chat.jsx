@@ -5,6 +5,7 @@ import {
   ThreadPrimitive,
   useLocalRuntime,
 } from "@assistant-ui/react"
+import { MessageSquareText } from "lucide-react"
 
 const A = globalThis.Atelier
 function UserMessage() {
@@ -31,7 +32,10 @@ function Chat({ options }) {
       <ThreadPrimitive.Root className="at-chat">
         <ThreadPrimitive.Viewport className="at-chat-viewport">
           <ThreadPrimitive.Empty>
-            <p>{options.emptyMessage ?? "Start a conversation."}</p>
+            <div className="at-chat-empty">
+              <MessageSquareText aria-hidden="true" />
+              <p>{options.emptyMessage ?? "Start a conversation."}</p>
+            </div>
           </ThreadPrimitive.Empty>
           <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
         </ThreadPrimitive.Viewport>

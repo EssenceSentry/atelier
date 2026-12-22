@@ -8,7 +8,7 @@ import { layoutProblems } from "../../../template/scripts/layout-checks.mjs"
 
 const base = process.argv[2] ?? "http://localhost:5188"
 const out = process.argv[3] ?? "captures"
-const directions = ["instrument", "editorial", "console"]
+const directions = ["lumen"]
 const modes = ["light", "dark"]
 const screens = ["monitor", "review", "lab", "report", "states", "channels", "examples"]
 const viewports = [

@@ -1,9 +1,31 @@
+import {
+  enterOnce,
+  isDark,
+  motionIcon,
+  observeDetails,
+  parallax,
+  revealTheme,
+} from "@atelier/theme/motion"
 import { observeTheme, readVizTokens } from "@atelier/theme/viz"
 import * as React from "react"
 import * as JSX from "react/jsx-runtime"
 import * as ReactDOM from "react-dom"
 import * as ReactClient from "react-dom/client"
+import { metricFigure } from "./figures.js"
 import "./style.css"
+
+export { bars, donut, gauge, ranking } from "./figures.js"
+export {
+  detail,
+  figure,
+  insight,
+  pair,
+  processDiagram,
+  references,
+  steps,
+  terms,
+} from "./reading.js"
+export { motionIcon, parallax, revealTheme }
 
 const factories = new Map()
 const handles = new Set()
@@ -87,7 +109,15 @@ export function field(
   else input.value = value ?? ""
   const output = type === "range" ? element("output", "at-field-value") : null
   const showValue = (next) => {
-    if (output) output.textContent = format ? format(next) : String(next ?? "")
+    if (output) {
+      output.textContent = format ? format(next) : String(next ?? "")
+      const min = Number(input.min || 0)
+      const max = Number(input.max || 100)
+      input.style.setProperty(
+        "--at-fill",
+        `${max > min ? (100 * (input.valueAsNumber - min)) / (max - min) : 0}%`
+      )
+    }
   }
   if (output) {
     caption.append(output)
@@ -142,13 +172,27 @@ export function metrics(parent, items) {
   const root = element("dl", "at-metrics")
   parent.append(root)
   const update = (next) => {
-    root.replaceChildren()
-    for (const item of next) {
+    const initial = !root.childElementCount
+    const cards = next.map((item) => {
       const card = element("div", "at-metric")
+      if (item.featured) card.classList.add("at-feature")
       card.append(element("dt", "", item.label), element("dd", "at-metric-value", item.value))
       if (item.note) card.append(element("dd", "at-note", item.note))
-      root.append(card)
-    }
+      if (item.figure) {
+        const figure = element("dd", "at-metric-figure")
+        figure.append(metricFigure(item.figure))
+        card.append(figure)
+      }
+      if (item.featured && item.emblem) {
+        const badge = element("dd", "at-emblem")
+        badge.setAttribute("aria-hidden", "true")
+        badge.append(item.emblem)
+        card.append(badge)
+      }
+      if (initial) card.classList.add("at-draw")
+      return card
+    })
+    root.replaceChildren(...cards)
   }
   update(items)
   return { root, update, destroy: () => root.remove() }
@@ -217,6 +261,8 @@ export function tabs(parent, { label = "Views", items, value = items?.[0]?.id, o
   list.setAttribute("role", "tablist")
   list.setAttribute("aria-label", label)
   root.append(list)
+  const marker = element("span", "at-marker")
+  marker.setAttribute("aria-hidden", "true")
   const entries = new Map()
   let current
   for (const item of items) {
@@ -257,6 +303,23 @@ export function tabs(parent, { label = "Views", items, value = items?.[0]?.id, o
   async function select(id) {
     const entry = entries.get(id)
     if (!entry) throw new Error(`Unknown tab: ${id}`)
+    // Move the same marker between tabs. Its box always follows the label,
+    // even after a font swap, a resize or an interrupted animation.
+    if (current !== id) {
+      const from = marker.getBoundingClientRect()
+      for (const motion of marker.getAnimations()) motion.cancel()
+      entry.tab.append(marker)
+      const to = marker.getBoundingClientRect()
+      if (from.width && to.width && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        marker.animate(
+          [
+            { transform: `translateX(${from.left - to.left}px) scaleX(${from.width / to.width})` },
+            { transform: "none" },
+          ],
+          { duration: 280, easing: getComputedStyle(root).getPropertyValue("--lumen-ease").trim() }
+        )
+      }
+    }
     current = id
     for (const [key, view] of entries) {
       const active = key === id
@@ -314,9 +377,8 @@ export function download(name, content, type = "application/json") {
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
-export function theme(direction = "instrument", mode = "light") {
-  if (!["instrument", "editorial", "console"].includes(direction))
-    throw new Error(`Unknown direction: ${direction}`)
+export function theme(direction = "lumen", mode = "light") {
+  if (direction !== "lumen") throw new Error(`Unknown direction: ${direction}`)
   if (!["light", "dark", "system"].includes(mode)) throw new Error(`Unknown mode: ${mode}`)
   document.documentElement.dataset.direction = direction
   if (mode === "system") delete document.documentElement.dataset.theme
@@ -353,7 +415,7 @@ export function mount(name, target, initialOptions = {}) {
     console.error(error)
   }
   const ctx = {
-    tokens,
+    tokens: () => tokens(host.closest(".at-dashboard, .at-explainer") ?? document.documentElement),
     fit: Boolean(host.closest(".at-workspace") || host.classList.contains("at-canvas-only")),
     size: () => {
       const style = getComputedStyle(host)
@@ -386,6 +448,8 @@ export function mount(name, target, initialOptions = {}) {
       await adapter?.resize?.()
     }
     host.dataset.atState = "ready"
+    const stop = enterOnce(host)
+    if (stop) cleanups.push(stop)
   })
   const aborted = new Promise((_resolve, reject) =>
     controller.signal.addEventListener(
@@ -438,6 +502,7 @@ export function mount(name, target, initialOptions = {}) {
       failures.delete(handle)
       host.replaceChildren()
       delete host.dataset.atMounted
+      delete host.dataset.atSeen
       delete host.dataset.atState
       if (slot) host.remove()
     },
@@ -485,37 +550,123 @@ export function notebook({
   description = "",
   root = document.body,
   navigation = "sidebar",
+  layout = "notebook",
 }) {
   const shell = element("div", "at-notebook")
+  const dashboard = layout === "dashboard"
+  const explainer = layout === "explainer"
+  if (explainer) shell.classList.add("at-explainer")
+  if (dashboard) shell.classList.add("at-dashboard")
+  if (explainer) navigation = "top"
   shell.dataset.navigation = navigation
   const top = element("header", "at-top")
+  const menuIcon = motionIcon("menu")
   const menu = button(
     "Sections",
     () => {
-      nav.classList.toggle("is-open")
+      menuIcon.set(nav.classList.toggle("is-open"))
       menu.setAttribute("aria-expanded", String(nav.classList.contains("is-open")))
     },
     top
   )
   menu.setAttribute("aria-expanded", "false")
   menu.classList.add("at-menu")
+  menu.prepend(menuIcon.svg)
   top.append(element("h1", "", title))
   const nav = element("nav", "at-nav")
   nav.setAttribute("aria-label", "Notebook sections")
   const main = element("main", "at-main")
-  if (description) main.append(element("p", "at-intro", description))
+  if (description) (dashboard ? top : main).append(element("p", "at-intro", description))
   shell.append(top, nav, main)
   root.append(shell)
   const links = new Map()
   const sections = []
+  const cleanups = [
+    observeDetails(
+      shell,
+      [
+        ".at-steps",
+        ".at-terms",
+        ".at-insight",
+        ".at-detail",
+        ".at-citation",
+        ".at-process > li",
+        ".at-figure figcaption",
+        ".at-metrics",
+        ".at-ranking",
+        ".at-snippet",
+        ".at-notice",
+        ".at-table",
+        ".at-prose table",
+        ".at-prose blockquote",
+        ".at-prose .katex-display",
+        ".myst-admonition",
+        ".myst-code",
+        ".myst-references",
+        ".at-cell-head",
+        ".at-workspace-panel-head",
+        ".at-slide",
+        ".at-empty",
+        ".at-figure-body",
+        ".at-prose ol",
+        ".at-canvas",
+        ".at-chat-empty",
+        ".at-gauge",
+        ".at-donut",
+        ".at-bars",
+        ".at-legend",
+      ].join(",")
+    ),
+  ]
+  // Each notebook owns its observers and decorative layers.
+  const depth = (host, layers) => {
+    cleanups.push(parallax(host, layers))
+  }
+  const themeToggle = (parent = top) => {
+    const icon = motionIcon("theme", isDark())
+    const label = element("span")
+    const toggle = button(
+      "",
+      () =>
+        revealTheme(toggle, () => {
+          theme("lumen", isDark() ? "light" : "dark")
+          sync()
+        }),
+      parent
+    )
+    const sync = () => {
+      const dark = isDark()
+      const word = dark ? "Light mode" : "Dark mode"
+      label.textContent = word
+      icon.set(dark)
+      toggle.title = word
+      toggle.setAttribute("aria-label", word)
+    }
+    toggle.classList.add("at-mode-toggle")
+    toggle.append(icon.svg, label)
+    const observer = new MutationObserver(sync)
+    const scheme = matchMedia("(prefers-color-scheme: dark)")
+    scheme.addEventListener("change", sync)
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    })
+    cleanups.push(() => {
+      observer.disconnect()
+      scheme.removeEventListener("change", sync)
+    })
+    sync()
+    return toggle
+  }
   const go = (id, record = true) => {
     const section = sections.find((node) => node.id === id)
     if (!section) return
     if (record) history.pushState(null, "", `#${encodeURIComponent(id)}`)
     section.scrollIntoView({ block: "start", behavior: "instant" })
     section.querySelector("h2")?.focus({ preventScroll: true })
-    if (innerWidth < 800) {
+    if (innerWidth <= 800) {
       nav.classList.remove("is-open")
+      menuIcon.set(false)
       menu.setAttribute("aria-expanded", "false")
     }
     mark(id)
@@ -533,10 +684,12 @@ export function notebook({
       36
     const visible =
       sections.filter((node) => node.getBoundingClientRect().top <= offset).at(-1) ?? sections[0]
-    if (visible) mark(visible.id)
+    const atEnd =
+      scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight
+    if (visible) mark(atEnd ? sections.at(-1).id : visible.id)
   }
   const onHistory = () => go(decodeURIComponent(location.hash.slice(1)), false)
-  window.addEventListener("scroll", onScroll, { passive: true })
+  if (!dashboard) window.addEventListener("scroll", onScroll, { passive: true })
   window.addEventListener("popstate", onHistory)
   const resize = new ResizeObserver(() => {
     shell.style.setProperty("--at-top", `${top.offsetHeight}px`)
@@ -550,15 +703,34 @@ export function notebook({
   return {
     root: shell,
     main,
+    header: top,
+    themeToggle,
+    depth,
     go,
-    cell({ id, title: heading, description: note = "", controls = false }) {
+    cell({
+      id,
+      title: heading,
+      navLabel = heading,
+      eyebrow,
+      cover = false,
+      description: note = "",
+      controls = false,
+      span = "full",
+      tall = false,
+    }) {
       if (!/^[a-zA-Z][\w-]*$/.test(id) || links.has(id))
         throw new Error(`Use a unique simple cell id: ${id}`)
       const section = element("section", "at-cell")
       section.id = id
+      if (cover) section.classList.add("at-cover")
+      if (dashboard) {
+        section.dataset.span = span
+        if (tall) section.dataset.tall = ""
+      }
       const head = element("header", "at-cell-head")
       const h2 = element("h2", "", heading)
       h2.tabIndex = -1
+      if (eyebrow) head.append(element("span", "at-kicker", eyebrow))
       head.append(h2)
       if (note) head.append(element("p", "", note))
       const body = element("div", controls ? "at-cell-body at-with-controls" : "at-cell-body")
@@ -571,7 +743,7 @@ export function notebook({
       body.append(view)
       section.append(head, body)
       main.append(section)
-      const link = element("a", "", heading)
+      const link = element("a", "", navLabel)
       link.href = `#${id}`
       link.addEventListener("click", (event) => {
         event.preventDefault()
@@ -579,7 +751,9 @@ export function notebook({
       })
       nav.append(link)
       links.set(id, link)
+      section.style.setProperty("--enter-index", Math.min(sections.length, 3))
       sections.push(section)
+      if (sections.length === 1) mark(id)
       if (location.hash === `#${id}`) setTimeout(() => go(id, false), 0)
       return { section, view, controls: panel, header: head }
     },
@@ -587,6 +761,7 @@ export function notebook({
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("popstate", onHistory)
       resize.disconnect()
+      for (const cleanup of cleanups) cleanup()
       shell.remove()
     },
   }

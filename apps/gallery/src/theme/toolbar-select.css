@@ -1,0 +1,255 @@
+/* The toolbar's dropdown. Its label sits inside the trigger, so a control is
+   named at every width. */
+.toolbar-select {
+  --toolbar-spring: linear(
+    0,
+    0.006,
+    0.025 2.8%,
+    0.101 6.1%,
+    0.539 18.9%,
+    0.721 25.3%,
+    0.849 31.5%,
+    0.937 38.1%,
+    0.968 41.8%,
+    0.991 45.7%,
+    1.006 50.1%,
+    1.015 55%,
+    1.017 63.9%,
+    1.001
+  );
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+.toolbar-select > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  min-block-size: 2rem;
+  padding: 0 0.35rem 0 0.7rem;
+  border: 1px solid var(--input);
+  border-radius: min(calc(var(--radius) * 1.2), 999px);
+  background: var(--raised);
+  color: var(--foreground);
+  font: inherit;
+  white-space: nowrap;
+  box-shadow: var(--elevation-control);
+  transition:
+    border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.toolbar-select > button:hover {
+  border-color: var(--muted-foreground);
+}
+.toolbar-select [data-part="label"] {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.toolbar-select [data-part="value"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+}
+.toolbar-select [data-part="chevron"] {
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  transition:
+    transform 420ms var(--toolbar-spring),
+    background-color 140ms,
+    color 140ms;
+}
+.toolbar-select[data-open] > button {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 16%, transparent);
+}
+.toolbar-select[data-open] [data-part="chevron"] {
+  transform: rotate(180deg);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  color: var(--primary-ink);
+}
+.toolbar-select [data-part="list"] {
+  position: absolute;
+  z-index: 50;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline-start: 0;
+  min-width: max(100%, 12rem);
+  padding: 0.3rem;
+  border-radius: min(calc(var(--radius) * 1.2), 1rem);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  color-scheme: var(--page-scheme, inherit);
+  box-shadow: var(--elevation-overlay);
+  transform-origin: 1.5rem -0.4rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.95);
+  transition:
+    opacity 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 120ms;
+}
+.toolbar-select[data-end] [data-part="list"] {
+  inset-inline: auto 0;
+  transform-origin: calc(100% - 1.5rem) -0.4rem;
+}
+.toolbar-select[data-open] [data-part="list"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms var(--toolbar-spring),
+    visibility 0s;
+}
+.toolbar-select [data-part="highlight"] {
+  position: absolute;
+  inset-inline: 0.3rem;
+  inset-block-start: 0;
+  border-radius: min(var(--radius), 0.7rem);
+  background: color-mix(in oklab, var(--popover-foreground) 7%, transparent);
+  pointer-events: none;
+  transition:
+    transform 260ms var(--toolbar-spring),
+    height 260ms var(--toolbar-spring);
+}
+.toolbar-select [role="option"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.42rem 0.6rem;
+  border: 0;
+  border-radius: min(var(--radius), 0.7rem);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-transform: capitalize;
+}
+.toolbar-select [role="option"] svg {
+  color: var(--primary-ink);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 140ms,
+    transform 300ms var(--toolbar-spring);
+}
+.toolbar-select [role="option"][aria-selected="true"] {
+  font-weight: 650;
+}
+.toolbar-select [role="option"][aria-selected="true"] svg {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toolbar-select *,
+  .toolbar-select [data-part="list"] {
+    transition: none;
+  }
+}
+
+/* The theme panel: one trigger for the five choices, every option visible. */
+.theme-panel [data-part="swatch"] {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-2, var(--primary)), var(--primary));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary-foreground) 35%, transparent);
+}
+.theme-panel [data-part="panel"] {
+  position: absolute;
+  z-index: 50;
+  inset-block-start: calc(100% + 0.4rem);
+  inset-inline-start: 0;
+  display: grid;
+  gap: 0.85rem;
+  width: min(21rem, calc(100vw - 1.5rem));
+  padding: 0.9rem;
+  border-radius: min(calc(var(--radius) * 1.3), 1.1rem);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  color-scheme: var(--page-scheme, inherit);
+  box-shadow: var(--elevation-overlay);
+  transform-origin: 1.5rem -0.4rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.96);
+  transition:
+    opacity 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s 120ms;
+}
+.theme-panel[data-end] [data-part="panel"] {
+  inset-inline: auto 0;
+  transform-origin: calc(100% - 1.5rem) -0.4rem;
+}
+.theme-panel[data-open] [data-part="panel"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms var(--toolbar-spring),
+    visibility 0s;
+}
+.theme-panel fieldset {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.theme-panel legend {
+  padding: 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.theme-panel [data-part="options"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.theme-panel [data-part="options"] button {
+  min-block-size: 1.85rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: min(var(--radius), 999px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+  text-transform: capitalize;
+  transition:
+    background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.theme-panel [data-part="options"] button:hover {
+  background: color-mix(in oklab, var(--popover-foreground) 7%, transparent);
+}
+.theme-panel [data-part="options"] button:active {
+  transform: scale(0.96);
+}
+.theme-panel [data-part="options"] button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  color: var(--primary-ink);
+  font-weight: 650;
+}
+
+/* A closed list still takes layout space. Parked against the trigger's far
+   edge it can only reach back into the page, never past the window's edge. */
+.toolbar-select:not([data-open]) :is([data-part="list"], [data-part="panel"]) {
+  inset-inline: auto 0;
+}

@@ -1,7 +1,7 @@
 # Prebuilt notebook artifacts
 
 This experimental distribution combines the selected native libraries with
-atelier's three themes, a small notebook runtime, adapters and working recipes.
+atelier's Lumen theme, a small notebook runtime, adapters and working recipes.
 Authoring an artifact uses plain JavaScript and precompiled assets. It creates no
 repository, runs no compiler and installs no dependencies in the artifact folder.
 
@@ -21,11 +21,11 @@ node packages/artifacts/scripts/serve.mjs /tmp/artifact-recipes 5191
 
 The authoring skill is [atelier-artifacts](../../skills/atelier-artifacts/SKILL.md).
 [catalog.json](catalog.json) records each family's native interface, dependencies
-and delivery capabilities. [recipes/index.json](recipes/index.json) lists 20 complete
+and delivery capabilities. [recipes/index.json](recipes/index.json) lists complete
 examples, including a gallery of 26 plot specifications. Read the relevant recipe
 instead of learning all underlying libraries at once.
 
-The notebook is full-width cards from top to bottom, with sidebar anchor links or
+The default notebook is full-width cards from top to bottom, with sidebar anchor links or
 top navigation. Markdown spans the whole card. A controlled visualization uses
 `cell({controls:true})`: controls on the left, visualization on the right, one
 element in the notebook flow. On narrow screens they stack within that cell.
@@ -37,10 +37,19 @@ windows; records/details scroll locally and compact windows stack. The
 `linked-workspace`, `complex-review`, `architecture-explorer` and dropdown-first
 `recommend` recipes show this workflow. Independent outputs remain normal cells.
 
+For a worked example, start from `explainer`. It combines an illustrated cover,
+captioned figures, process diagrams, glossary, derivation, comparisons, code
+and source notes. See the [reading blocks](../../skills/atelier-artifacts/references/composition.md#illustrated-explainers).
+
+For a compact overview, start from `listening-report`. Its dashboard layout
+pairs a wide comparison with a headline metric and a breakdown. It stacks in
+reading order on phones. The [composition guide](../../skills/atelier-artifacts/references/composition.md)
+covers the figures and their inputs.
+
 ## Contract
 
-`Atelier.notebook({title,description,root?,navigation?})` returns `cell`, `go`, `main`
-and `destroy`. `cell({id,title,description?,controls?})` returns `section`, `header`,
+`Atelier.notebook({title,description,root?,navigation?,layout?})` returns `cell`, `go`, `header`, `main`
+and `destroy`. `cell({id,title,description?,controls?,span?,tall?})` returns `section`, `header`,
 `view` and optional `controls`. Section ids must be unique simple identifiers.
 
 `Atelier.mount(name,host,options)` returns `ready`, `update(fullOptions)`, `resize`,
@@ -136,6 +145,12 @@ checks. The checker detects render errors, broken section targets, overflow and
 unexpected network requests. `node scripts/check-interactions.mjs` exercises
 filtering, native geometry, canvas tabs, SQL, exports, chat, neural training,
 weight reload/disposal, trained-state resizing and touch target sizes.
+`node scripts/check-explainer.mjs` checks the illustrated example, including
+the simulation, comparison, math, code, mobile navigation, theme transitions and reduced motion.
+
+`node scripts/check-dashboard.mjs` exercises period changes, chart values,
+keyboard input, resizing and reduced motion on a packed report.
+
 `node scripts/check-composition.mjs` tests shared UI state, lazy tabs, stable table
 updates, code syntax, media controls, readable diagram layout, camera preservation,
 canvas snapshots, empty recovery and populated responsive states. Domain
@@ -144,7 +159,7 @@ visual review.
 
 `node scripts/check-workspaces.mjs` checks the bounded linked layouts, native
 canvas height changes, retained state and dropdown/recommendation synchronization
-across the three themes and desktop/mobile sizes. Standard artifact checks also
+across light and dark and desktop/mobile sizes. Standard artifact checks also
 detect panels escaping their workspace. The workbench prototype has a matching
 `apps/gallery/scripts/check-recommend-workspace.mjs` check for dropdown-first use.
 

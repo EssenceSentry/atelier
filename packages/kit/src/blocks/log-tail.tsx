@@ -22,7 +22,7 @@ export function LogTail({
   return (
     <div
       className={cn(
-        "well space-y-2 p-3 font-mono text-[12px] leading-snug sm:text-[13px]",
+        "at-log well space-y-2 p-3 font-mono text-[12px] leading-snug sm:text-[13px]",
         fill &&
           "min-h-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]",
         className

@@ -4,6 +4,9 @@
  * Vite plugin, so this file is the same for every project.
  */
 @import "./status.css";
+@import "./reading.css";
+@import "./motion.css";
+@import "./composition.css";
 @import "./modes.css";
 @import "./native-select.css" layer(base);
 
@@ -336,6 +339,54 @@
   }
 }
 
+/* Scroll: tied to position, not time, and only where the browser can do it
+   without script. Elsewhere, and with reduced motion, everything is at rest.
+   scroll-rise resolves a block as it enters, scroll-parallax drifts a layer
+   against the page, scroll-progress fills a bar with the reader's position,
+   and atelier-scroll gives a long screen both: its opening blocks arrive on
+   load and the rest as they are reached. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-rise,
+    .atelier-enter.atelier-scroll > :nth-child(n + 3) {
+      animation: atelier-scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+      animation-delay: 0s;
+    }
+    .scroll-parallax {
+      animation: atelier-parallax linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    .scroll-progress {
+      transform-origin: left;
+      animation: atelier-fill linear both;
+      animation-timeline: scroll(nearest block);
+    }
+  }
+}
+@supports not (animation-timeline: view()) {
+  .scroll-progress {
+    display: none;
+  }
+}
+@keyframes atelier-scroll-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--scroll-rise, 28px)) scale(var(--lumen-enter-scale, 1));
+    filter: blur(var(--lumen-enter-blur, 0px));
+  }
+}
+@keyframes atelier-parallax {
+  from {
+    transform: translateY(var(--parallax, 32px));
+  }
+  to {
+    transform: translateY(calc(var(--parallax, 32px) * -1));
+  }
+}
+
 @keyframes live-pulse {
   0% {
     transform: scale(0.6);
@@ -427,4 +478,122 @@ figure.plot-figure [aria-label="tip"] text > tspan:first-child:not(:last-child) 
 }
 figure.plot-figure [aria-label="tip"] text > tspan:last-child {
   font-weight: 600;
+}
+
+/* Keep component states aligned without changing the geometry of dense screens. */
+@layer components {
+  [data-slot="card-title"],
+  .atelier-section-title {
+    font-family: var(--ff-sans);
+    font-weight: max(550, var(--heading-weight));
+    letter-spacing: -0.023em;
+    text-wrap: balance;
+  }
+  [data-slot="card-description"],
+  [data-slot="table-caption"] {
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  [data-slot="table"] {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="table-head"] {
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+  [data-slot="table-row"]:focus-within {
+    background: var(--hover);
+  }
+  [data-slot="table-row"][data-state="selected"] {
+    box-shadow: inset 3px 0 var(--primary);
+  }
+  [data-slot="avatar-fallback"] {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  [data-slot="badge"] {
+    font-variant-numeric: tabular-nums;
+  }
+  [data-slot="kbd"] {
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  [data-slot="progress-track"],
+  [data-slot="slider-track"] {
+    box-shadow: var(--well-shadow);
+  }
+  [data-slot="progress-indicator"] {
+    transition-property: width, translate;
+  }
+  [data-slot="switch-thumb"] {
+    box-shadow: var(--elevation-control);
+  }
+  [data-slot="tooltip-content"] {
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  [data-slot="scroll-area-scrollbar"]:hover [data-slot="scroll-area-thumb"] {
+    background-color: var(--muted-foreground);
+  }
+  .meter-fill {
+    border-radius: inherit;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="select-item"],
+    [data-slot="scroll-area-thumb"] {
+      transition: background-color 140ms var(--lumen-ease);
+    }
+    [data-slot="tabs-content"]:not([hidden]) {
+      animation: reading-open 175ms var(--lumen-ease);
+    }
+    :is([data-slot="button"], [data-slot="toggle"], [data-slot="toggle-group-item"]):active:not(
+        :disabled,
+        [aria-haspopup]
+      ) {
+      scale: 0.97;
+    }
+    [data-slot="switch"]:active [data-slot="switch-thumb"] {
+      scale: 1.08 0.96;
+    }
+    [data-slot="slider-thumb"]:active {
+      scale: 1.14;
+    }
+    [data-slot="input"]:focus-visible,
+    [data-slot="textarea"]:focus-visible {
+      box-shadow: var(--elevation-control);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-slot="button"], [data-slot="toggle"], [data-slot="toggle-group-item"]) {
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms,
+      box-shadow 150ms,
+      translate 150ms,
+      scale 240ms var(--lumen-spring);
+  }
+  [data-slot="switch-thumb"] {
+    transition:
+      translate 210ms var(--lumen-spring),
+      scale 150ms var(--lumen-ease);
+  }
+  [data-slot="slider-thumb"] {
+    transition:
+      box-shadow 150ms,
+      scale 200ms var(--lumen-spring);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    [data-slot="switch-thumb"],
+    [data-slot="slider-thumb"],
+    [data-slot="progress-indicator"],
+    [data-slot="tooltip-content"],
+    [data-slot="select-content"]
+  ) {
+    transition: none;
+    animation: none;
+  }
 }

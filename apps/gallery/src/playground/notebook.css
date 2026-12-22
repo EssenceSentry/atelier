@@ -283,31 +283,52 @@
   padding-top: 24px;
   border-top: 1px solid var(--border);
 }
+/* One line each: the direction as a quiet label, then the page it leads to. */
 .notebook-page-ending button {
-  background: var(--card);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  padding: 16px 20px;
-  border-radius: 7px;
   display: flex;
-  gap: 12px;
   align-items: center;
-  text-align: left;
+  gap: 10px;
+  min-width: 0;
   max-width: 48%;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--input);
+  border-radius: min(calc(var(--radius) * 1.2), 999px);
+  background: var(--raised);
+  color: var(--foreground);
+  box-shadow: var(--elevation-control);
+  text-align: left;
+  transition:
+    border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.notebook-page-ending button:hover {
+  border-color: var(--muted-foreground);
 }
 .notebook-page-ending button:last-child {
   margin-left: auto;
-  text-align: right;
+}
+.notebook-page-ending button > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
 }
 .notebook-page-ending small {
-  display: block;
-  font: 11px var(--ff-mono);
+  flex: none;
   color: var(--muted-foreground);
-  margin-bottom: 7px;
+  font: 400 12px var(--ff-sans);
 }
 .notebook-page-ending strong {
+  overflow: hidden;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notebook-page-ending svg {
+  flex: none;
+  color: var(--muted-foreground);
 }
 .notebook-nav-backdrop {
   display: none;
@@ -384,11 +405,12 @@
     z-index: 45;
   }
   .notebook-page-ending button {
-    padding: 14px 12px;
+    padding: 0 12px;
     gap: 8px;
   }
-  .notebook-page-ending strong {
-    font-size: 12px;
+  /* A phone has room for the page's name or the direction, not both. */
+  .notebook-page-ending small {
+    display: none;
   }
 }
 @media (pointer: coarse) {
@@ -418,6 +440,12 @@
 .notebook-workbench .notebook-page .notebook-family-heading h2 {
   font-size: 23px;
   font-family: var(--ff-heading);
+}
+.notebook-workbench .experiment-heading p {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 60ch;
+  text-wrap: pretty;
 }
 .notebook-workbench .notebook-page .notebook-family-heading p {
   font-family: var(--ff-sans);
@@ -461,5 +489,99 @@
   }
   .notebook-workbench .notebook-page .notebook-family-heading h2 {
     font-size: 21px;
+  }
+}
+
+.notebook-workbench .mode-picker {
+  background: var(--sunken);
+  border: 0;
+  border-radius: 20px;
+}
+.notebook-workbench .mode-picker button {
+  border-radius: 50%;
+}
+.notebook-workbench .mode-picker [aria-pressed="true"] {
+  color: var(--primary-ink);
+  background: var(--raised);
+  box-shadow: var(--elevation-control);
+}
+.notebook-workbench .library-pill {
+  background: color-mix(in oklab, var(--raised) 75%, transparent);
+  border-radius: 6px;
+  border: none;
+  padding: 4px 8px;
+}
+.notebook-workbench .library-strip :is(.library-label, .sample-label) {
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .library-strip[data-at-seen] .library-pill,
+  .diagram-choice[data-at-seen] > strong,
+  .icon-library-strip[data-at-seen] .icon-library-card > strong {
+    animation: at-resolve min(var(--lumen-dur), 490ms) var(--lumen-ease) backwards;
+  }
+  .library-strip[data-at-seen] .library-pill:nth-child(3) {
+    animation-delay: var(--lumen-stagger);
+  }
+  .library-strip[data-at-seen] .library-pill:nth-child(n + 4) {
+    animation-delay: calc(2 * var(--lumen-stagger));
+  }
+  .workbench
+    :is(
+      .demo-button,
+      .icon-library-card,
+      .diagram-choice,
+      .icon-card,
+      .chat-suggestion,
+      .catalog-card,
+      .dimension-chip
+    ) {
+    transition:
+      scale 230ms var(--lumen-spring),
+      color 150ms,
+      border-color 150ms,
+      background-color 150ms,
+      box-shadow 150ms;
+  }
+  .workbench :is(.demo-button, .icon-card, .chat-suggestion):active:not(:disabled) {
+    scale: 0.966;
+  }
+  .workbench
+    :is(
+      .demo-button,
+      .chat-suggestion,
+      .notebook-page-ending button,
+      .icon-card,
+      .notebook-page-button
+    )
+    svg {
+    transition:
+      translate 240ms var(--lumen-ease),
+      scale 300ms var(--lumen-spring);
+  }
+  .workbench .chat-suggestion:hover svg,
+  .workbench .notebook-page-ending button:hover .lucide-arrow-right {
+    translate: 3px;
+  }
+  .workbench .notebook-page-ending button:hover .lucide-arrow-left {
+    translate: -3px;
+  }
+  .workbench .mode-picker [aria-pressed="true"] .system-mode,
+  .workbench .icon-inspector .inspector-symbol > svg {
+    animation: at-stamp 420ms var(--lumen-spring);
+  }
+  .workbench
+    :is(.demo-button, .icon-card, .notebook-page-button):is(:hover, :focus-visible):not(:disabled)
+    > svg {
+    scale: 1.1;
+  }
+  .workbench .evidence-slide[data-at-seen] :is(h3, p),
+  .workbench .input-form[data-at-seen] .demo-field > span,
+  .workbench .program-canvas-panel[data-at-seen] .program-symbol,
+  .workbench :is(.json-source, .sql-editor)[data-at-seen] .cm-gutters {
+    animation: at-ink var(--lumen-dur) ease-out;
+  }
+  .workbench .data-grid-host[data-at-seen] canvas {
+    animation: at-tone 380ms ease-out;
   }
 }

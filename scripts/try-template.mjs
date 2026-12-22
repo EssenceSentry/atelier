@@ -1,5 +1,5 @@
 // Generate a project from this template and run every gate it ships with.
-//   node scripts/try-template.mjs --kind review --theme editorial [--no-artifact] [--keep DIR]
+//   node scripts/try-template.mjs --kind review [--no-artifact] [--keep DIR]
 // The project is generated with Copier's setup tasks, committed through its
 // own hooks (a failing gate fails the commit), and then put through the push
 // gates: build, screenshots and, when enabled, the artifact check.
@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, "..")
 const { values } = parseArgs({
   options: {
     kind: { type: "string", default: "monitor" },
-    theme: { type: "string", default: "instrument" },
+    theme: { type: "string", default: "lumen" },
     "no-artifact": { type: "boolean", default: false },
     visibility: { type: "string", default: "private" },
     keep: { type: "string" },

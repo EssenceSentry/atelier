@@ -1,0 +1,21 @@
+@import "../../../theme/src/composition.css";
+/* Portable pages don't include the app's utility layer. */
+[data-at-mounted="composition"] [data-slot="card"] {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+}
+[data-at-mounted="composition"] [data-slot="card-title"] {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+[data-at-mounted="composition"] [data-slot="card-description"] {
+  color: var(--ink-2);
+}
+.ac-slot {
+  min-width: 0;
+}

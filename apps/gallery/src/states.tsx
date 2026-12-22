@@ -1,5 +1,5 @@
 import { CalendarSearch, Play, RotateCw } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { AppBar } from "@/blocks/app-bar"
 import { SectionHeader, type Status, StatusBadge } from "@/blocks/primitives"
@@ -78,29 +78,99 @@ function RetryExample() {
   )
 }
 
+const tiles = [
+  { key: "throughput", label: "Throughput", value: "412 /s", line: [5, 6, 5, 7, 8, 7, 9, 8, 9] },
+  { key: "gpu", label: "GPU", value: "87%", line: [7, 8, 8, 7, 9, 8, 8, 9, 8] },
+  { key: "memory", label: "Memory", value: "21.4 GiB", line: [3, 4, 4, 5, 6, 6, 7, 8, 8] },
+  { key: "spend", label: "Spend", value: "$38.20", line: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+]
+const series = [22, 30, 28, 41, 38, 52, 49, 61, 58, 66, 71, 69, 78, 83, 80, 88]
+
+/** A line through evenly spaced values, drawn to fill whatever box holds it. */
+function Line({
+  values,
+  area,
+  className,
+}: {
+  values: number[]
+  area?: boolean
+  className?: string
+}) {
+  const top = Math.max(...values) * 1.1
+  const at = values.map((v, i) => `${(i / (values.length - 1)) * 100},${100 - (v / top) * 100}`)
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={className} aria-hidden="true">
+      {area && <polygon points={`0,100 ${at.join(" ")} 100,100`} className="fill-primary-soft" />}
+      <polyline
+        points={at.join(" ")}
+        fill="none"
+        className="stroke-primary"
+        strokeWidth={1.75}
+        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** Skeletons give way to content of the same shape; the demo can be replayed. */
+function LoadingExample() {
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    if (!loading) return
+    const timer = setTimeout(() => setLoading(false), 2200)
+    return () => clearTimeout(timer)
+  }, [loading])
+  return (
+    <section className="panel col-span-12 flex flex-col gap-5 p-5 lg:col-span-7">
+      <SectionHeader
+        title="Loading"
+        meta={<span>skeletons shaped like what they replace</span>}
+        actions={
+          <Button size="sm" variant="outline" disabled={loading} onClick={() => setLoading(true)}>
+            <RotateCw /> {loading ? "Loading…" : "Replay"}
+          </Button>
+        }
+      />
+      <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+        {tiles.map((tile) =>
+          loading ? (
+            <div key={tile.key} className="space-y-3">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-7 w-24" />
+              <Skeleton className="h-9 w-full" />
+            </div>
+          ) : (
+            <div key={tile.key} className="atelier-enter space-y-3">
+              <div className="h-3 text-xs leading-3 text-muted-foreground">{tile.label}</div>
+              <div className="figure h-7 text-2xl leading-7">{tile.value}</div>
+              <Line values={tile.line} className="h-9 w-full" />
+            </div>
+          )
+        )}
+      </div>
+      {loading ? (
+        <Skeleton className="min-h-52 w-full flex-1" />
+      ) : (
+        <figure className="atelier-enter flex min-h-52 flex-1 flex-col gap-2">
+          <Line values={series} area className="min-h-0 w-full flex-1" />
+          <figcaption className="text-xs text-muted-foreground">
+            The chart takes the space its skeleton held, so nothing moves.
+          </figcaption>
+        </figure>
+      )}
+    </section>
+  )
+}
+
 /** The blocks an app shows before, without and instead of its content. */
 export function StatesScreen() {
   return (
     <div className="min-h-svh">
       <AppBar product="Atelier" crumbs={["States"]} innerClassName="mx-auto max-w-[1360px]" />
 
-      <main className="atelier-enter mx-auto grid max-w-[1360px] grid-cols-12 gap-4 p-4 md:gap-5 md:p-6">
-        <section className="panel col-span-12 flex flex-col gap-5 p-5 lg:col-span-7">
-          <SectionHeader
-            title="Loading"
-            meta={<span>skeletons shaped like what they replace</span>}
-          />
-          <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
-            {["throughput", "gpu", "memory", "spend"].map((tile) => (
-              <div key={tile} className="space-y-3">
-                <Skeleton className="h-3 w-20" />
-                <Skeleton className="h-7 w-24" />
-                <Skeleton className="h-9 w-full" />
-              </div>
-            ))}
-          </div>
-          <Skeleton className="min-h-52 w-full flex-1" />
-        </section>
+      <main className="atelier-enter atelier-scroll mx-auto grid max-w-[1360px] grid-cols-12 gap-4 p-4 md:gap-5 md:p-6">
+        <LoadingExample />
 
         <div className="col-span-12 flex flex-col gap-4 md:gap-5 lg:col-span-5">
           <section className="panel space-y-5 p-5">

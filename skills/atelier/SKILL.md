@@ -26,7 +26,7 @@ Answer from the request instead of asking, and say which answers you chose:
 | Question | How to choose |
 |---|---|
 | `kind` | `monitor` for live status of a job or system; `review` for queues of items to judge or label; `lab` for exploring data through linked charts and controls; `report` for an analysis people read |
-| `theme` | `instrument` unless the user asks otherwise; `editorial` suits reports and narrative labs, `console` suits monitors |
+| `theme` | `lumen`, the only direction. Its look is tuned with attributes on `<html>`: `data-color` (lumen, mist, ember, opal, prism), `data-font` (grotesque, grotesque-bold, geist, hanken), `data-shape` (pill, rounded, crisp), `data-motion` (fluid, silk, spring, bounce, snap, cinematic) and `data-bg` (field, plain) |
 | `artifact` | yes (default) unless the app can only work against a local service |
 | `visibility`, `pages` | private and no Pages unless the user says it is public |
 
@@ -54,10 +54,23 @@ Do these before showing the app to anyone:
 2. **Icon.** Design an icon for this app, not a generic one: a simple
    geometric mark tied to what the app does, legible at 16 px, on the accent
    colour. Put it in `src/app-icon.tsx` (uses `var(--primary)`, so it follows
-   the theme) and `public/favicon.svg` (needs a literal colour: `#3665e4`
-   instrument, `#2863ab` editorial, `#7552db` console). Both start as an
+   the theme) and `public/favicon.svg` (needs a literal colour: `#1362ee`,
+   lumen's accent). Both start as an
    initials placeholder.
 3. **Copy.** Rename the screen's sections and labels in the users' terms.
+
+## Give the page its own illustration
+
+For every new or redesigned page, include one original, animated 3D artwork
+by default, even when its purpose is purely aesthetic. Read the
+[3D artwork guide](../atelier-artifacts/references/3d-artwork.md) before composing the page.
+Choose a silhouette and movement specific to the subject. Recoloring a
+previous sculpture or repeating the ribbon across topics misses the point.
+Place it beside the opening claim or use a compact version in a dense
+workspace. Keep controls and evidence readable. Follow explicit user
+preferences, provide a matching still and check both versions in the page.
+Never add pause, play or replay buttons to decorative motion. Respect
+reduced motion and suspend animation automatically when out of view.
 
 ## Build
 
@@ -65,6 +78,18 @@ Do these before showing the app to anyone:
   `src/blocks` (app bar, stat tiles, figure rows, status badges, sparklines,
   meters, chart frame, log tail, keyboard help, states) and
   `src/components/ui`; add components with `npx shadcn add <name>`.
+- Import compositional blocks from `@/blocks/composition`. For a chart with
+  context, use `Workspace` with a plot as children, a `ControlPanel` in
+  `controls`, an `Inspector` in `side`, and a `BottomPanel` in `bottom`.
+  All three supporting regions are optional. For an explainer, put `Tile`
+  children in a `BentoGrid` and use `span={2}` for the lead tile.
+  `Accordion`, `Tabs`, `Stepper`, `Carousel` and `MasterDetail` take
+  `items` with stable `id`, `title` and React `content`. Supply a `label`
+  for the navigation controls. The composition Tabs API accepts items.
+  The lower-level `@/components/ui/tabs` API accepts compound children.
+  Hidden panels retain input state. Use a stable key for stateful content.
+  Default entrances and transitions honor reduced motion. Avoid adding
+  duplicate animation wrappers. See the gallery’s Composition example.
 - Keyboard shortcuts go through `useKeys` in `src/lib/keys.ts`, which stays
   quiet while the person types, and `ShortcutsHelp` lists them on click or
   "?". Hide key hints on touch screens with `pointer-coarse:hidden`.
@@ -115,8 +140,8 @@ Do these before showing the app to anyone:
   control `shadow-action`, and anything that floats (menus, popovers,
   notices over the page) `shadow-overlay`, which draws its own hairline, so
   it needs no border, and returns the panel to the page's light or dark
-  mode when it opens from a dark app bar or lead panel. A direction with printed rules,
-  such as editorial, turns the same classes flat. In dark, a surface is
+  mode when it opens from a dark app bar or lead panel. Only `panel` is
+  translucent; the other surfaces are opaque. In dark, a surface is
   lighter than the one it sits on: `bg-sunken` below a card, `bg-raised` or
   `bg-muted` on it, `bg-popover` above it.
 - Motion is the theme's, and each kind happens once. A screen's main
@@ -131,7 +156,7 @@ Do these before showing the app to anyone:
   `bg-(image:--accent-gradient)` over `bg-primary` for a fill that shows a
   quantity or marks the active item (meters, progress, the tab marker), the
   lead panel's fill, the primary button's lit top and the app bar's lower
-  edge. Editorial sets them all flat, as print would. No gradient text, and
+  edge. No gradient text, and
   no gradient behind running text.
 - State shows on every surface in both modes through two tints mixed from
   the text colour: `hover:bg-hover` (and `focus:bg-hover` in menus) for what
@@ -167,6 +192,18 @@ Do these before showing the app to anyone:
   (`text-faint` is for decoration and large figures), controls comfortable to
   hit on phone layouts, keyboard paths for frequent actions, and status never
   carried by colour alone.
+- Use `MotionIcon` from `@/blocks/motion-icon` with `kind` and `on` for
+  theme, menu, play, copy, bookmark and expand state changes. For a theme
+  switch call `revealTheme(anchor, change)` from `@atelier/theme/motion`.
+  Restrict `parallax(host, layers)` to decorative art and return its cleanup
+  from the effect. Respect reduced motion and keep media playback opt-in.
+- For explanations, import `CaptionedFigure`, `Insight`, `ProcessDiagram`,
+  `Steps`, `Terms`, `Detail` and `References` from `@/blocks/reading`.
+  Keep the finding visible and reserve disclosures for optional details.
+  The blocks animate their internal details once as they enter view.
+  Use a grid or flex container with a gap for adjacent blocks.
+  Open the component showcase and choose Reading components, then Replay
+  motion to inspect the sequence. Reduced motion hides replay.
 - Every view has its states: loading shows something at once, empty states
   invite the next action, and errors say what happened and how to fix it.
   `src/blocks/states.tsx` has `Skeleton`, `EmptyState`, `ErrorState` and

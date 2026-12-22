@@ -59,6 +59,7 @@ function Table({ options, state }) {
       options.columnDefs ??
       options.columns.map((column) => ({
         accessorKey: column.key,
+        meta: { numeric: column.numeric ?? column.type === "meter" },
         enableSorting: column.type !== "button" && column.type !== "image",
         id: column.key,
         header: column.title ?? column.key,
@@ -105,7 +106,20 @@ function Table({ options, state }) {
                 {String(value ?? "—")}
               </span>
             )
-          return column.format ? column.format(value, row.original) : String(value ?? "—")
+          const text = column.format ? column.format(value, row.original) : String(value ?? "—")
+          if (column.type === "meter" && Number.isFinite(value)) {
+            const max = column.max ?? 1
+            if (Number.isFinite(max) && max > 0 && value >= 0 && value <= max)
+              return (
+                <span className="at-table-meter">
+                  <span aria-hidden="true">
+                    <span style={{ width: `${(100 * value) / max}%` }} />
+                  </span>
+                  {text}
+                </span>
+              )
+          }
+          return text
         },
       })),
     [options, rows]
@@ -156,19 +170,34 @@ function Table({ options, state }) {
             {table.getHeaderGroups().map((group) => (
               <tr key={group.id}>
                 {group.headers.map((header) => (
-                  <th key={header.id}>
+                  <th
+                    key={header.id}
+                    data-numeric={header.column.columnDef.meta?.numeric}
+                    aria-sort={
+                      { asc: "ascending", desc: "descending" }[header.column.getIsSorted()]
+                    }
+                  >
                     {header.column.getCanSort() ? (
                       <button
                         type="button"
                         className="at-button"
                         onClick={header.column.getToggleSortingHandler()}
                       >
-                        {flexRender(header.column.columnDef.header, header.getContext())}{" "}
-                        {header.column.getIsSorted() === "asc"
-                          ? "↑"
-                          : header.column.getIsSorted() === "desc"
-                            ? "↓"
-                            : ""}
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        <svg
+                          aria-hidden="true"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 16 16"
+                          className="at-sort"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M4 7L8 3L12 7M8 3V13" />
+                        </svg>
                       </button>
                     ) : (
                       <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
@@ -182,7 +211,9 @@ function Table({ options, state }) {
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id}>
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                  <td key={cell.id} data-numeric={cell.column.columnDef.meta?.numeric}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
                 ))}
               </tr>
             ))}

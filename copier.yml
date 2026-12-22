@@ -68,12 +68,11 @@ kind:
 
 theme:
   type: str
-  help: Visual direction (change later in app.config.json)
+  help: Visual direction. Lumen is the only one; colour, type, shape and motion are chosen with data attributes on <html>.
   choices:
-    "Instrument: cool, precise, dense": instrument
-    "Editorial: warm paper, serif headlines": editorial
-    "Console: dark-first, luminous, monospace figures": console
-  default: instrument
+    "Lumen: translucent panes over a field of light": lumen
+  default: lumen
+  when: false
 
 artifact:
   type: bool

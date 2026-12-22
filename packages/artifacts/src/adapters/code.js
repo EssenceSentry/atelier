@@ -19,13 +19,42 @@ A.register("editor", (host, options) => {
 
 // The family name is also the natural widget name for a read-only code example.
 A.register("code", (host, options, ctx) => {
+  const frame = ctx.element("div", "at-snippet")
+  const header = ctx.element("header")
+  const title = ctx.element("span")
+  header.append(title)
+  let reset
+  const icon = A.motionIcon("copy")
+  const label = ctx.element("span", "", "Copy code")
+  const copy = ctx.button(
+    "Copy code",
+    async () => {
+      if (!navigator.clipboard?.writeText)
+        throw new Error("Clipboard unavailable. Select the code to copy it.")
+      await navigator.clipboard.writeText(current.source)
+      clearTimeout(reset)
+      icon.set(true)
+      label.textContent = "Copied"
+      reset = setTimeout(() => {
+        icon.set(false)
+        label.textContent = "Copy code"
+      }, 1600)
+    },
+    header,
+    { variant: "ghost" }
+  )
+  copy.replaceChildren(icon.svg, label)
+  copy.classList.add("at-copy")
+  copy.setAttribute("aria-live", "polite")
   const pre = ctx.element("pre", "at-code-block")
   const code = ctx.element("code")
   pre.append(code)
-  host.append(pre)
+  frame.append(header, pre)
+  host.append(frame)
   let current
   const render = (next) => {
     current = next
+    title.textContent = next.title || next.language || "Code"
     if (next.language && hljs.getLanguage(next.language))
       code.innerHTML = hljs.highlight(next.source, { language: next.language }).value
     else code.textContent = next.source
@@ -33,6 +62,7 @@ A.register("code", (host, options, ctx) => {
   render(options)
   return {
     update: render,
+    destroy: () => clearTimeout(reset),
     theme() {},
     api: {
       get source() {

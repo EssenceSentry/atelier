@@ -1,3 +1,4 @@
+import { enterOnce } from "@atelier/theme/motion"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import "./channel-row.css"
@@ -155,7 +156,13 @@ export function ChannelRow({ channel }: { channel: ChannelEvidence }) {
     videos,
   } = channel
   return (
-    <article key={channel.id} data-channel={channel.id} aria-label={name} className="channel-row">
+    <article
+      ref={enterOnce}
+      key={channel.id}
+      data-channel={channel.id}
+      aria-label={name}
+      className="channel-row"
+    >
       <div className="channel-row-layout">
         <div className="channel-row-summary">
           {badges && badges.length > 0 && (

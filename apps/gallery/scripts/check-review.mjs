@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { chromium } from "playwright"
 
-const url = process.argv[2] ?? "http://localhost:5188/?s=review&chrome=0"
+const url = process.argv[2] ?? "http://localhost:5188/?s=review&v=station&chrome=0"
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({

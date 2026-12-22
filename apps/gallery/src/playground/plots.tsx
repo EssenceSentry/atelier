@@ -2,6 +2,7 @@ import { vegaConfig } from "@atelier/theme/vega"
 import { Check, Copy, Download, Search } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import embed, { type VisualizationSpec } from "vega-embed"
+import { PanelHeader, PreviewTile, TileGrid } from "@/blocks/composition"
 import { useVizTokens } from "@/blocks/use-viz-tokens"
 import { CanvasTab, canvasOnly, canvasState } from "./canvas-tab"
 import { download, groups, samples } from "./data"
@@ -155,7 +156,7 @@ export default function Plots() {
   return (
     <div className="demo-stack plot-catalog">
       <section className="demo-panel" ref={detail}>
-        <div className="demo-panel-head">
+        <PanelHeader className="demo-panel-head">
           <div>
             <span className="eyebrow">
               {recipe.family} / {recipe.engine === "vega" ? "Vega" : "Vega-Lite"}
@@ -180,7 +181,7 @@ export default function Plots() {
               <Download size={12} /> Spec
             </button>
           </div>
-        </div>
+        </PanelHeader>
         <div className="demo-panel-body catalog-parameters">
           <label className="demo-field">
             <span>Measurement</span>
@@ -284,10 +285,9 @@ export default function Plots() {
         </span>
       </div>
       {filtered.length ? (
-        <div className="catalog-grid">
+        <TileGrid className="catalog-grid">
           {filtered.slice(0, limit).map((item) => (
-            <button
-              type="button"
+            <PreviewTile
               className="catalog-card"
               aria-label={`Inspect ${item.title}`}
               aria-pressed={selected === item.id}
@@ -304,9 +304,9 @@ export default function Plots() {
               </div>
               <Plot recipe={item} measure={measure} region={region} small />
               <p>{item.note}</p>
-            </button>
+            </PreviewTile>
           ))}
-        </div>
+        </TileGrid>
       ) : (
         <section className="demo-panel demo-panel-body">
           <p>No recipes match this search.</p>
@@ -332,12 +332,12 @@ export default function Plots() {
         </button>
       )}
       <section className="demo-panel">
-        <div className="demo-panel-head">
+        <PanelHeader className="demo-panel-head">
           <div>
             <h2>Beyond statistical charts</h2>
             <p>Specialized renderers have their own working studies.</p>
           </div>
-        </div>
+        </PanelHeader>
         <div className="catalog-links">
           {[
             ["program", "Probabilistic diagrams"],

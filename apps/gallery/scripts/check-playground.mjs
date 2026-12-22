@@ -43,7 +43,7 @@ let browser = await chromium.launch(launchOptions)
 const findings = []
 await mkdir(out, { recursive: true })
 
-async function open(view, direction = "instrument", mode = "light", width = 1440) {
+async function open(view, direction = "lumen", mode = "light", width = 1440) {
   const page = await browser.newPage({
     viewport: { width, height: width < 700 ? 844 : 1000 },
     deviceScaleFactor: 1,
@@ -144,8 +144,9 @@ async function interact(page, view) {
     await page.waitForTimeout(300)
     const brushed = await count()
     assert.ok(brushed > 0 && brushed < 240, `Brush should select a subset, got ${brushed}`)
-    for (const direction of ["editorial", "console", "instrument"]) {
-      await page.getByRole("combobox", { name: "Visual direction" }).selectOption(direction)
+    // With one direction, a change of mode is what must leave the state intact.
+    for (const direction of ["dark", "system", "light"]) {
+      await page.getByRole("button", { name: `${direction} mode` }).click()
       await page.waitForTimeout(300)
       assert.equal(
         await count(),
@@ -236,8 +237,9 @@ async function interact(page, view) {
     assert.ok((await page.locator(".sql-editor .code-comment").count()) > 0)
     assert.ok((await page.locator(".sql-editor .code-string").count()) > 0)
     assert.ok((await page.locator(".sql-editor .code-literal").count()) > 0)
-    for (const direction of ["editorial", "console", "instrument"]) {
-      await page.getByRole("combobox", { name: "Visual direction" }).selectOption(direction)
+    // With one direction, a change of mode is what must leave the state intact.
+    for (const direction of ["dark", "system", "light"]) {
+      await page.getByRole("button", { name: `${direction} mode` }).click()
       assert.ok((await page.locator(".sql-editor .cm-content").innerText()).includes("example"))
       assert.ok((await page.locator(".sql-editor .code-keyword").count()) > 0)
     }
@@ -291,8 +293,7 @@ async function interact(page, view) {
   if (view === "writing") {
     assert.ok((await page.locator(".katex").count()) >= 3)
     await page.getByRole("combobox", { name: "Diagram example" }).selectOption("sequence")
-    await page.waitForTimeout(500)
-    assert.ok((await page.locator(".mermaid-host").innerText()).includes("Reader"))
+    await page.locator(".mermaid-host svg").filter({ hasText: "Reader" }).waitFor()
     const svg = await saveDownload(
       page,
       () => page.getByRole("button", { name: "SVG", exact: true }).click(),
@@ -847,8 +848,9 @@ async function interact(page, view) {
     })
     await page.getByRole("status").filter({ hasText: "Graph up to date" }).waitFor()
     await page.locator(".json-inspector pre").filter({ hasText: '"value": 23' }).waitFor()
-    for (const direction of ["editorial", "console", "instrument"]) {
-      await page.getByRole("combobox", { name: "Visual direction" }).selectOption(direction)
+    // With one direction, a change of mode is what must leave the state intact.
+    for (const direction of ["dark", "system", "light"]) {
+      await page.getByRole("button", { name: `${direction} mode` }).click()
       assert.ok((await page.locator(".json-source .cm-content").innerText()).includes("imported"))
     }
     await page.getByRole("button", { name: "Collapse branches", exact: true }).click()
@@ -962,7 +964,7 @@ for (const view of selectedViews) {
 
 if (full)
   for (const width of [1440, 390])
-    for (const direction of ["instrument", "editorial", "console"])
+    for (const direction of ["lumen"])
       for (const mode of ["light", "dark"])
         for (const view of selectedViews) {
           if (view === selectedViews[0]) {

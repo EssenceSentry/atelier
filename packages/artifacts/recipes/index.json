@@ -1,5 +1,23 @@
 [
   {
+    "id": "explainer",
+    "profile": "portable",
+    "families": ["markdown", "code", "table"],
+    "path": "explainer/artifact.json"
+  },
+  {
+    "id": "composition",
+    "profile": "portable",
+    "families": ["composition", "table"],
+    "path": "composition/artifact.json"
+  },
+  {
+    "id": "listening-report",
+    "profile": "portable",
+    "families": ["table"],
+    "path": "listening-report/artifact.json"
+  },
+  {
     "id": "channel-rows",
     "profile": "portable",
     "families": ["channels"],

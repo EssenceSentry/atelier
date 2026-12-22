@@ -233,3 +233,61 @@
     scroll-behavior: smooth;
   }
 }
+
+.channel-row summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.channel-row summary::-webkit-details-marker {
+  display: none;
+}
+.channel-row summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: -45deg;
+}
+.channel-row details[open] summary::before {
+  rotate: 45deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .channel-row summary::before {
+    transition: rotate 210ms var(--lumen-ease);
+  }
+  .channel-row details[open] > :not(summary) {
+    animation: reading-open 250ms var(--lumen-ease);
+  }
+  .channel-row[data-at-seen] .channel-row-strip img {
+    animation: at-bloom min(500ms, var(--lumen-dur)) var(--lumen-ease) backwards;
+    transition: translate 220ms var(--lumen-ease);
+  }
+  .channel-row[data-at-seen] li:nth-child(2) img {
+    animation-delay: var(--lumen-stagger);
+  }
+  .channel-row[data-at-seen] li:nth-child(n + 3) img {
+    animation-delay: calc(2 * var(--lumen-stagger));
+  }
+  .channel-row .channel-row-strip a:is(:hover, :focus-visible) img {
+    translate: 0 -2px;
+  }
+  .channel-row[data-at-seen] .channel-row-badges span {
+    animation: at-resolve min(400ms, var(--lumen-dur)) var(--lumen-ease);
+  }
+  .channel-row-arrows button {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      scale 200ms var(--lumen-spring);
+  }
+  .channel-row-arrows button[aria-disabled="false"]:hover {
+    color: var(--primary-ink);
+    background-color: var(--primary-soft);
+  }
+  .channel-row-arrows button[aria-disabled="false"]:active {
+    scale: 0.93;
+  }
+}

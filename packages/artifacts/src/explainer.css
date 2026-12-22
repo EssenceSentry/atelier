@@ -1,0 +1,472 @@
+/* Explainers use the dashboard palette with a lighter reading surface. */
+.at-explainer.at-notebook {
+  --at-paper: color-mix(in oklab, var(--at-ground) 52%, var(--raised));
+  --at-pad: clamp(20px, 3vw, 42px);
+  --at-width: 1176px;
+  --at-edge: max(4vw, (100% - var(--at-width)) / 2);
+  --at-radius: clamp(22px, 2.2vw, 30px);
+  background: var(--at-paper);
+}
+.at-explainer.at-notebook .at-top {
+  color: var(--foreground);
+  padding: 16px var(--at-edge) 10px;
+  border: 0;
+  background: var(--at-paper);
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+.at-explainer.at-notebook .at-top h1 {
+  font: 600 clamp(16px, 2vw, 22px) / 1.2 var(--ff-heading);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:where(.at-explainer .at-top) h1 svg {
+  width: 32px;
+  flex: none;
+}
+.at-explainer .at-top > .at-toolbar {
+  margin: 0;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.at-explainer .at-top .at-button:not(.at-menu) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 40px;
+  min-width: 38px;
+  padding: 8px 13px;
+  font-weight: 500;
+  font-size: 13px;
+  white-space: nowrap;
+  border-color: var(--border);
+}
+:where(.at-explainer .at-top) .at-button svg {
+  width: 17px;
+  height: 17px;
+}
+.at-explainer .at-mode-toggle .at-motion-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--primary-ink);
+}
+@media (min-width: 801px) {
+  .at-explainer .at-top .at-mode-toggle {
+    width: 132px;
+  }
+}
+.at-explainer.at-notebook[data-navigation="top"] .at-nav {
+  padding: 4px var(--at-edge) 13px;
+  border: 0;
+  background: var(--at-paper);
+  gap: 6px;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+}
+.at-explainer .at-nav a {
+  flex: none;
+  border-radius: 50px;
+  font-size: 13px;
+  padding: 8px 13px;
+  gap: 7px;
+}
+.at-explainer.at-notebook .at-nav a[aria-current] {
+  color: var(--raised);
+  background: var(--foreground);
+  font-weight: 500;
+}
+.at-explainer .at-nav a::before {
+  font-size: 11px;
+}
+.at-explainer.at-notebook[data-navigation="top"] .at-main {
+  margin: 0;
+  padding: 12px var(--at-edge) 72px;
+}
+.at-explainer .at-main > * + * {
+  margin-top: 18px;
+}
+.at-explainer .at-cell {
+  border-radius: var(--at-radius);
+  scroll-margin-top: calc(var(--at-top) + var(--at-nav, 0px) + 12px);
+}
+.at-explainer .at-cell-head {
+  padding: var(--at-pad) var(--at-pad) 0;
+}
+.at-explainer .at-cell-body {
+  padding: 26px var(--at-pad) var(--at-pad);
+}
+.at-explainer.at-notebook .at-cell-head h2 {
+  font-size: clamp(25px, 2.5vw, 36px);
+  line-height: 1.13;
+  letter-spacing: -0.045em;
+  font-weight: 550;
+  text-wrap: balance;
+}
+.at-kicker {
+  display: block;
+  color: var(--primary-ink);
+  font: 550 13px / 1.4 var(--ff-sans);
+  margin-bottom: 12px;
+}
+.at-cell-head:has(.at-toolbar) .at-kicker {
+  flex-basis: 100%;
+  margin: 0;
+}
+.at-explainer .at-cell-head p {
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.at-explainer .at-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  overflow: hidden;
+  background: var(--raised);
+  position: relative;
+  isolation: isolate;
+}
+.at-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--at-feature-fill);
+  mask-image: linear-gradient(105deg, transparent 18%, black 97%);
+}
+.at-explainer .at-cover .at-cell-head {
+  padding: clamp(32px, 4vw, 64px) 0 clamp(32px, 4vw, 64px) var(--at-pad);
+  position: relative;
+  z-index: 1;
+}
+.at-explainer.at-notebook .at-cover h2 {
+  font-size: clamp(40px, 5.15vw, 70px);
+  font-weight: 550;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+}
+.at-explainer .at-cover .at-kicker {
+  margin-bottom: 24px;
+}
+.at-explainer .at-cover p {
+  margin-top: 20px;
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.at-explainer .at-cover .at-cell-body {
+  padding: 0;
+}
+.at-explainer .at-cover .at-view > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.at-explainer .at-prose {
+  font-size: 16px;
+  line-height: 1.68;
+}
+.at-explainer .at-prose h3 {
+  font-size: 21px;
+}
+.at-explainer .at-stack {
+  gap: 24px;
+  align-content: start;
+}
+.at-explainer .at-stack[data-spacing="compact"] {
+  gap: 12px;
+}
+.at-explainer .at-metric {
+  padding: 20px;
+  background: var(--at-quiet);
+}
+.at-explainer .at-metric-value {
+  font-size: clamp(26px, 3.2vw, 42px);
+}
+.at-explainer .at-tab-panel {
+  min-height: 0;
+}
+.at-explainer .at-button[data-variant="primary"] {
+  box-shadow: var(--elevation-control);
+}
+.at-explainer .at-tab-list {
+  gap: 0;
+}
+.at-explainer .at-field {
+  font-size: 14px;
+}
+.at-explainer :is(.at-steps, .at-terms, .at-insight, .at-detail, .at-citation) {
+  font-size: 15px;
+}
+.at-explainer .at-caption {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+.at-explainer .at-figure-body {
+  position: relative;
+  min-width: 0;
+}
+.at-explainer .at-figure .at-figure-body > svg {
+  display: block;
+  width: 100%;
+}
+.at-explainer .at-figure figcaption {
+  font-size: 14px;
+}
+.at-explainer .at-cell-head > .at-toolbar {
+  gap: 3px;
+  padding: 4px;
+  border-radius: 99px;
+  background: var(--at-quiet);
+}
+.at-explainer .at-cell-head .at-button {
+  border-radius: 99px;
+  font-size: 13px;
+  min-width: 46px;
+  padding-inline: 14px;
+}
+.at-explainer .at-cell-head .at-button[aria-pressed="true"] {
+  box-shadow: none;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--primary-ink);
+}
+.at-explainer .at-table {
+  font-size: 14px;
+}
+.at-explainer .at-table th {
+  font-size: 13px;
+}
+.at-explainer .at-table td {
+  padding-block: 15px;
+}
+.at-explainer .at-table tr:hover {
+  background: var(--primary-soft);
+}
+@media (max-width: 800px) {
+  .at-explainer.at-notebook[data-navigation="top"] .at-nav.is-open {
+    padding: 12px;
+    background: var(--raised);
+    box-shadow: var(--elevation-overlay);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    bottom: auto;
+    max-height: 65svh;
+  }
+  .at-explainer.at-notebook .at-top .at-menu {
+    order: -1;
+    padding: 7px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 25px;
+  }
+  .at-explainer .at-top h1 svg {
+    display: none;
+  }
+  .at-explainer .at-top .at-toolbar .at-button:has(svg) {
+    font-size: 0;
+    padding: 8px;
+    gap: 0;
+  }
+  .at-explainer .at-top .at-toolbar .at-button {
+    min-width: 36px;
+  }
+  .at-explainer .at-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-explainer .at-cover .at-cell-head {
+    padding: 26px var(--at-pad) 0;
+  }
+  .at-explainer .at-cover .at-kicker {
+    margin-bottom: 14px;
+  }
+  .at-explainer .at-cover p {
+    margin-top: 12px;
+  }
+  .at-explainer .at-cover .at-cell-body {
+    max-width: 470px;
+    width: 100%;
+    margin: auto;
+  }
+  .at-cover::before {
+    mask-image: linear-gradient(transparent 10%, black);
+  }
+  .at-explainer .at-cell-head > .at-toolbar {
+    margin-inline: 0 auto;
+  }
+  .at-explainer .at-cell-head .at-toolbar .at-button {
+    padding-inline: 10px;
+    min-width: 42px;
+  }
+}
+@media (max-width: 520px) {
+  .at-explainer.at-notebook {
+    --at-edge: 12px;
+  }
+  .at-explainer.at-notebook .at-top {
+    gap: 8px;
+  }
+  .at-explainer .at-cell-body {
+    padding-top: 18px;
+  }
+  .at-explainer .at-stack {
+    gap: 18px;
+  }
+  .at-explainer .at-metrics:has(.at-mini) {
+    grid-template-columns: 1fr;
+  }
+  .at-explainer .at-metric {
+    padding: 14px 16px;
+  }
+  .at-explainer .at-metric-figure {
+    width: 84px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .at-explainer .at-cover .at-view > svg {
+    animation: at-unfold var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+  .at-explainer .at-tab-panel:not([hidden]) {
+    animation: at-settle 220ms var(--lumen-ease);
+  }
+}
+@keyframes at-unfold {
+  from {
+    opacity: 0.3;
+    transform: translate3d(4%, 0, 0) scale(0.97);
+  }
+}
+.at-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0 0 20px;
+}
+.at-legend span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.at-figure + .at-stack {
+  margin-top: 22px;
+}
+
+@media (min-width: 801px) {
+  .at-explainer .at-cover .at-view > svg {
+    mask-image: linear-gradient(90deg, transparent 0%, black 24%);
+  }
+  .at-explainer.at-notebook[data-navigation="top"] .at-nav {
+    flex-wrap: wrap;
+  }
+}
+.at-explainer .at-stack > .at-button {
+  justify-self: start;
+}
+.at-explainer .at-cell .at-tab-panel .at-widget {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .at-explainer .at-table :is(th, td) {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .at-explainer .at-table th {
+    white-space: normal;
+  }
+  .at-explainer .at-table th .at-button {
+    text-align: inherit;
+    position: relative;
+    padding-inline-end: 0;
+  }
+  .at-explainer .at-table .at-sort {
+    margin-left: 1px;
+    width: 12px;
+  }
+  .at-explainer .at-table th:not([aria-sort]) .at-sort {
+    display: none;
+  }
+  .at-explainer .at-cell-head:has(.at-toolbar) {
+    row-gap: 10px;
+  }
+}
+.at-explainer .at-cover .at-view {
+  position: relative;
+  isolation: isolate;
+}
+.at-cover-halo {
+  position: absolute;
+  inset: -15%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 64% 47%,
+    color-mix(in oklab, var(--raised) 80%, transparent),
+    transparent 48%
+  );
+}
+.at-explainer .at-toolbar:has(.at-selection) {
+  isolation: isolate;
+  position: relative;
+  --choice: 46px;
+  flex-wrap: nowrap;
+}
+.at-explainer .at-cell-head .at-toolbar:has(.at-selection) .at-button {
+  width: var(--choice);
+  min-width: var(--choice);
+  padding-inline: 0;
+  box-shadow: none;
+  background-color: transparent;
+}
+.at-selection {
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: var(--choice);
+  translate: calc(var(--selected, 0) * (100% + 3px)) 0;
+  border-radius: inherit;
+  background: var(--raised);
+  box-shadow: var(--elevation-control);
+}
+@media (max-width: 800px) {
+  .at-explainer .at-toolbar:has(.at-selection) {
+    --choice: 42px;
+  }
+  .at-explainer .at-top .at-menu svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-ribbon polyline {
+    transform-origin: center;
+    animation: at-wave 5.6s ease-in-out var(--phase) infinite paused;
+  }
+  .at-ribbon.at-playing polyline {
+    animation-play-state: running;
+  }
+  .at-cover-halo,
+  .at-explainer .at-cover .at-view > svg {
+    transition: translate 400ms var(--lumen-ease);
+  }
+  .at-selection {
+    transition: translate min(400ms, var(--lumen-dur)) var(--lumen-spring);
+  }
+}
+@keyframes at-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-21px) skewY(-3deg);
+  }
+  75% {
+    transform: translateY(21px) skewY(3deg);
+  }
+}

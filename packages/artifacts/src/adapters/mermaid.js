@@ -1,3 +1,4 @@
+import { MERMAID_DEFAULT, mermaidConfig, polishMermaid } from "@atelier/theme/mermaid"
 import Panzoom from "@panzoom/panzoom"
 import mermaid from "mermaid"
 
@@ -46,34 +47,20 @@ A.register(
         .catch(() => {})
         .then(async () => {
           const t = ctx.tokens()
+          // Every diagram type is drawn from the page's tokens; `style` picks
+          // the fill, look and edges (see @atelier/theme/mermaid).
           mermaid.initialize({
             startOnLoad: false,
             securityLevel: "strict",
             suppressErrorRendering: true,
-            theme: "base",
-            fontFamily: t.font,
-            themeVariables: {
-              background: t.surface,
-              primaryColor: t.surface,
-              primaryTextColor: t.ink,
-              primaryBorderColor: t.primary,
-              lineColor: t.text,
-              secondaryColor: t.surface,
-              tertiaryColor: t.surface,
-              edgeLabelBackground: t.surface,
-              actorBkg: t.surface,
-              actorBorder: t.border,
-              actorTextColor: t.ink,
-              signalColor: t.ink,
-              signalTextColor: t.ink,
-            },
-            flowchart: { htmlLabels: false },
+            ...mermaidConfig(t, { ...MERMAID_DEFAULT, ...next.style }, { source: next.source }),
           })
           const result = await mermaid.render(`at-mermaid-${crypto.randomUUID()}`, next.source)
           if (ctx.signal.aborted) return
           pan?.destroy()
           // Mermaid emits sanitized SVG under strict security; source HTML is never inserted.
           drawing.innerHTML = result.svg
+          polishMermaid(drawing, t, { ...MERMAID_DEFAULT, ...next.style })
           const svg = drawing.querySelector("svg")
           svg.style.removeProperty("max-width")
           drawing.style.width = `${svg.viewBox.baseVal.width}px`

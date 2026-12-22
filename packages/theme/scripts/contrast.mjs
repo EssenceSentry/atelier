@@ -12,7 +12,9 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-const directions = ["instrument", "editorial", "console"]
+// Approximate for lumen: only hex light-dark() pairs are read, so tokens built
+// with color-mix() or gradients are not measured.
+const directions = ["lumen"]
 const texts = {
   foreground: 4.5,
   "ink-2": 4.5,

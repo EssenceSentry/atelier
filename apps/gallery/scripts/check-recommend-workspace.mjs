@@ -9,7 +9,7 @@ await mkdir(out, { recursive: true })
 const browser = await chromium.launch({ headless: true, args: ["--enable-unsafe-swiftshader"] })
 const results = []
 try {
-  for (const d of ["instrument", "editorial", "console"])
+  for (const d of ["lumen"])
     for (const m of ["light", "dark"])
       for (const [width, height] of [
         [1440, 900],
@@ -76,7 +76,7 @@ try {
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
         assert.deepEqual(errors, [])
         results.push({ d, m, width, height, pass: true })
-        if (d === "instrument" && m === "light")
+        if (d === "lumen" && m === "light")
           await p.screenshot({ path: path.join(out, `${width}.png`) })
         await p.close()
       }

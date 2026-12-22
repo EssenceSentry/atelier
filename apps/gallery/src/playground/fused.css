@@ -1,0 +1,120 @@
+/* A study whose controls, canvas and inspector work together is one widget, so
+   it is drawn as one: a single frame, with hairlines between its parts instead
+   of a separate floating card for each. Independent outputs (a gallery of
+   plots, two unrelated carousels) stay separate panels. */
+.workbench {
+  --fuse-gap: 20px;
+}
+.workbench.notebook-workbench {
+  --fuse-gap: 24px;
+}
+
+.workbench
+  .workbench-main
+  :is(
+    .sanddance-workspace,
+    .geometry-workspace,
+    .science-layout,
+    .recommend-study,
+    .demo-stack:has(> .program-controls),
+    .demo-stack:has(> .spatial-workspace),
+    .json-workspace,
+    .myst-workspace,
+    .writing-layout,
+    .chat-study,
+    .icon-workspace,
+    .diagram-workspace,
+    .demo-two-col:has(> .input-preview),
+    .demo-two-col:has(.sql-editor),
+    .demo-two-col:has(.annotation-frame),
+    .demo-stack:has(> .explore-plots),
+    .demo-stack:has(> .demo-kpis):has(.data-grid-host),
+    #nn-panel-playground > .demo-stack
+  ) {
+  gap: 1px;
+  align-items: stretch;
+  overflow: clip;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--panel-radius, var(--radius));
+  background: var(--card);
+  box-shadow: var(--panel-shadow);
+
+  /* Groups inside the frame keep their layout and lose their gutters. Each
+     draws its own outline into the 1px gap, which is what rules the parts. */
+  :is(
+      .demo-stack,
+      .demo-two-col,
+      .demo-equal-col,
+      .program-workspace,
+      .spatial-workspace,
+      .recommend-workspace,
+      .nn-playground-bottom,
+      .writing-right,
+      aside
+    ):not(.demo-panel) {
+    gap: 1px;
+    align-content: start;
+    outline: 1px solid var(--border);
+  }
+
+  /* Each part gives up its own card: no frame, corners, shadow or fill. */
+  :is(.demo-panel, .demo-kpis, .program-controls, .related-section),
+  > .demo-toolbar {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    outline: 1px solid var(--border);
+  }
+  > .demo-toolbar {
+    padding: 16px 21px;
+  }
+  /* Stretched to the frame's height, a column of controls still starts at the
+     top instead of spreading out to fill it. */
+  :is(.program-controls, .demo-toolbar) {
+    justify-content: flex-start;
+    align-content: start;
+  }
+  .program-controls > * {
+    flex: 0 0 auto;
+  }
+  /* Loose notes sit inside the frame's gutter like every other part. */
+  :is(.input-note, .demo-stack > p, .demo-stack > .demo-meta),
+  > :is(p, .demo-meta) {
+    margin: 0;
+    padding: 14px 21px;
+  }
+
+  /* Only the main part keeps a titled band. Controls and inspectors take a
+     plain label, so the widget has one heading and the rest read as its parts. */
+  :is(aside, .science-controls, .nn-config, .input-preview) .demo-panel-head {
+    min-height: 0;
+    padding: 16px 21px 0;
+    border-bottom: 0;
+    background: transparent;
+  }
+  :is(aside, .science-controls, .nn-config, .input-preview) .demo-panel-head h2 {
+    font-family: var(--ff-sans);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+}
+
+/* A results or detail panel that follows a fused pair belongs to it too: it
+   closes the gap and continues the same frame. */
+.workbench .workbench-main :is(.json-workspace, .demo-two-col:has(.sql-editor)):has(+ .demo-panel) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  box-shadow: none;
+}
+.workbench .workbench-main :is(.json-workspace, .demo-two-col:has(.sql-editor)) + .demo-panel {
+  margin-top: calc(-1 * var(--fuse-gap));
+  border-top: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  background: var(--card);
+}

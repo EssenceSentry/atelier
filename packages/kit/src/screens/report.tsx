@@ -4,6 +4,7 @@ import { Download } from "lucide-react"
 import type { ReactNode } from "react"
 import { useCallback } from "react"
 import { AppBar } from "@/blocks/app-bar"
+import { Backdrop } from "@/blocks/backdrop"
 import { Legend } from "@/blocks/legend"
 import { labelWidth, PlotFigure, tipStyle, whenWide } from "@/blocks/plot-figure"
 import { Delta, Eyebrow, Meta, SectionHeader } from "@/blocks/primitives"
@@ -128,14 +129,21 @@ const spendChart = (t: VizTokens, width: number) => {
   }
 }
 
+export const REPORT_VARIANTS = ["brief", "essay"] as const
+export type ReportVariant = (typeof REPORT_VARIANTS)[number]
+
 export function ReportScreen({
   product = "Reports",
   icon,
+  variant = "brief",
 }: {
+  /** Brief sets figures beside their text; essay is one reading column. */
+  variant?: ReportVariant
   product?: string
   icon?: ReactNode
 }) {
   const build = useCallback(spendChart, [])
+  const essay = variant === "essay"
   const maxCredits = Math.max(...topQueries.map((q) => q.credits))
   return (
     <div className="min-h-svh">
@@ -154,12 +162,35 @@ export function ReportScreen({
         }
       />
 
-      <article className="atelier-enter mx-auto max-w-[1200px] px-5 pt-7 pb-24 md:px-8 md:pt-10">
-        <header className="grid gap-x-10 gap-y-5 border-t-2 border-foreground pt-5 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:gap-y-6">
-          <Eyebrow className="md:col-span-2">
+      {/* The reader's place in the report, drawn along the app bar's lower edge. */}
+      <div className="sticky top-14 z-20 h-0">
+        <div className="scroll-progress h-0.5 bg-primary" />
+      </div>
+      <article
+        className={cn(
+          "atelier-enter atelier-scroll mx-auto px-5 pt-7 pb-24 md:px-8 md:pt-10",
+          essay ? "max-w-[820px]" : "max-w-[1200px]"
+        )}
+      >
+        <header
+          className={cn(
+            "relative isolate grid gap-x-10 gap-y-5 border-t-2 border-foreground pt-5 md:gap-y-6",
+            !essay && "md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]"
+          )}
+        >
+          <Backdrop
+            kind="contours"
+            className="scroll-parallax -inset-x-5 -top-6 -bottom-10 md:-inset-x-8 -z-10 opacity-60 [mask-image:linear-gradient(to_right,transparent_30%,black)]"
+          />
+          <Eyebrow className={cn(!essay && "md:col-span-2")}>
             <Meta items={["Cost review", "Snowflake"]} />
           </Eyebrow>
-          <h1 className="text-[32px] leading-[1.04] text-balance md:text-[48px] lg:text-[56px]">
+          <h1
+            className={cn(
+              "text-[32px] leading-[1.04] text-balance md:text-[48px]",
+              !essay && "lg:text-[56px]"
+            )}
+          >
             Compute spend fell {percent(change)} after the ingestion warehouse was resized
           </h1>
           <p className="measure self-end text-lg leading-relaxed text-pretty text-ink-2">
@@ -167,7 +198,12 @@ export function ReportScreen({
             before. Most of the drop came from one change, and ad hoc work is now the
             fastest‑growing line.
           </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground md:col-span-2">
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground",
+              !essay && "md:col-span-2"
+            )}
+          >
             <span className="text-foreground">Data science</span>
             <span className="text-faint">·</span>
             <span>24 October 2026</span>
@@ -215,7 +251,12 @@ export function ReportScreen({
           ))}
         </section>
 
-        <div className="mt-8 grid items-start gap-7 border-t-2 border-foreground pt-5 lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-10">
+        <div
+          className={cn(
+            "mt-8 grid items-start gap-7 border-t-2 border-foreground pt-5",
+            !essay && "lg:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)] lg:gap-10"
+          )}
+        >
           <figure className="min-w-0 space-y-4">
             <SectionHeader level="h2" eyebrow="Figure 1" title="Weekly spend by warehouse" />
             <Legend
@@ -231,7 +272,12 @@ export function ReportScreen({
               on-demand list prices.
             </figcaption>
           </figure>
-          <div className="measure space-y-4 text-base leading-relaxed text-ink-2 lg:border-l lg:pl-7">
+          <div
+            className={cn(
+              "measure space-y-4 leading-relaxed text-ink-2",
+              essay ? "text-[17px]" : "text-base lg:border-l lg:pl-7"
+            )}
+          >
             <p>
               The ingestion warehouse ran at size L for every load until 7 September, although its
               queue never exceeded two concurrent statements. Moving it to M cut its weekly cost by{" "}

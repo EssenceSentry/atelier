@@ -1,6 +1,8 @@
 /** Chart colours resolved from the active direction's tokens. */
 export type VizTokens = {
   surface: string
+  sunken: string
+  primarySoft: string
   text: string
   /** Low end of a sequential ramp to series 1; readable against the surface. */
   rampLow: string
@@ -8,6 +10,8 @@ export type VizTokens = {
   grid: string
   axis: string
   primary: string
+  /** The accent's partner; a gradient runs from `primary` to this. */
+  accent2: string
   popover: string
   border: string
   /** Validated categorical slots, in fixed order. Never cycle past the end. */
@@ -40,12 +44,15 @@ export function readVizTokens(root: HTMLElement = document.documentElement): Viz
   }
   const tokens = {
     surface: color("--card"),
+    sunken: color("--sunken"),
+    primarySoft: color("--primary-soft"),
     text: color("--viz-text"),
     rampLow: color("--viz-ramp-low"),
     ink: color("--foreground"),
     grid: color("--viz-grid"),
     axis: color("--viz-axis"),
     primary: color("--primary"),
+    accent2: color("--accent-2") || color("--primary"),
     popover: color("--popover"),
     border: color("--border"),
     series: [1, 2, 3, 4, 5, 6].map((i) => color(`--series-${i}`)).filter(Boolean),
@@ -68,7 +75,17 @@ export function readVizTokens(root: HTMLElement = document.documentElement): Viz
  */
 export function observeTheme(callback: () => void, root: HTMLElement = document.documentElement) {
   const observer = new MutationObserver(callback)
-  observer.observe(root, { attributes: true, attributeFilter: ["data-direction", "data-theme"] })
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: [
+      "data-direction",
+      "data-theme",
+      // Lumen's colour, type and shape choices change the tokens too.
+      "data-color",
+      "data-font",
+      "data-shape",
+    ],
+  })
   const media = matchMedia("(prefers-color-scheme: dark)")
   media.addEventListener("change", callback)
   return () => {

@@ -1,7 +1,9 @@
 import reviewStation from "../../../docs/media/review-station.webp"
+import { ComponentShowcase } from "./component-showcase"
 import aside from "./examples/aside.webp"
 import labStarter from "./examples/lab-starter.webp"
 import probabilityLab from "./examples/probability-lab.webp"
+import type { Mode } from "./theme/board"
 
 const examples = [
   {
@@ -9,7 +11,7 @@ const examples = [
     image: reviewStation,
     alt: "The review queue with the selected item and its evidence pane",
     detail: "Select a queue item, inspect the evidence and record a decision.",
-    href: "?s=review&d=instrument&m=light",
+    href: "?s=review&d=lumen&m=light",
     action: "Open the review station",
   },
   {
@@ -26,7 +28,7 @@ const examples = [
     image: labStarter,
     alt: "The lab starter with its parameter controls and linked plots",
     detail: "Change the sample inputs and watch the linked figures update.",
-    href: "?s=lab&d=instrument&m=light",
+    href: "?s=lab&d=lumen&m=light",
     action: "Open the starter",
   },
   {
@@ -40,13 +42,14 @@ const examples = [
   },
 ]
 
-export function Showcase() {
+export function Showcase({ onMode }: { onMode: (mode: Mode) => void }) {
   return (
     <main className="mx-auto max-w-6xl px-5 pt-12 pb-32">
-      <h1 className="text-3xl font-semibold">From starter to shipped app</h1>
+      <ComponentShowcase onMode={onMode} />
+      <h2 className="mt-14 text-3xl font-semibold">From starter to shipped app</h2>
       <p className="my-4 max-w-prose text-ink-2">
         Compare the review station with Aside’s transcript editor, then follow the lab template into
-        Probability Lab. All four screens use the Instrument theme.
+        Probability Lab. All four screens use the Lumen theme.
       </p>
       <div className="mt-8 grid gap-6 md:grid-cols-2">
         {examples.map((example) => (

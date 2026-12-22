@@ -83,10 +83,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { kind: monitor, theme: instrument, extra: "" }
-          - { kind: review, theme: editorial, extra: "" }
-          - { kind: lab, theme: console, extra: "" }
-          - { kind: report, theme: instrument, extra: "--no-artifact --visibility public" }
+          - { kind: monitor, theme: lumen, extra: "" }
+          - { kind: review, theme: lumen, extra: "" }
+          - { kind: lab, theme: lumen, extra: "" }
+          - { kind: report, theme: lumen, extra: "--no-artifact --visibility public" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

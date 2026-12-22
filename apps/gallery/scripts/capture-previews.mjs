@@ -27,6 +27,8 @@ const regions = {
   science: ".science-surface[data-ready=true]",
   spatial: ".spatial-canvas",
   writing: ".mermaid-host svg",
+  // A whole diagram at card size; the main canvas is too wide to crop well.
+  diagrams: ".diagram-card:nth-child(8) .mermaid-thumb:has([data-ready])",
 }
 const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
@@ -39,7 +41,7 @@ try {
   await page.goto(new URL("gallery.html", base).href)
   await page.locator(".catalog-families li").first().waitFor()
   const urls = await page
-    .locator(".catalog-screen, .catalog-families li a")
+    .locator("#screens li a, #components li a")
     .evaluateAll((links) => links.map((a) => a.href))
   for (const href of urls) {
     const url = new URL(href)
@@ -121,7 +123,9 @@ try {
             : "white",
       }
     )
-    await writeFile(fileURLToPath(new URL(`${id}.webp`, out)), Buffer.from(data, "base64"))
+    const variant = url.searchParams.get("v")
+    const filename = variant ? `screen-${id}-${variant}` : id
+    await writeFile(fileURLToPath(new URL(`${filename}.webp`, out)), Buffer.from(data, "base64"))
     console.log(id)
   }
 } finally {

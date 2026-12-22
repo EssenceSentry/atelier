@@ -25,6 +25,7 @@ const order = [
   "rich-table",
   "json",
   "writing",
+  "diagrams",
   "myst",
   "media",
   "carousel",

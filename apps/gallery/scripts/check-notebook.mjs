@@ -27,6 +27,7 @@ const views = [
   "rich-table",
   "json",
   "writing",
+  "diagrams",
   "myst",
   "media",
   "carousel",
@@ -168,13 +169,13 @@ for (const width of [1440, 390]) {
       page.on("pageerror", (error) => errors.push(error.message))
       try {
         const nav = width === 390 ? "top" : "sidebar"
-        await page.goto(`${base}/playground.html?view=${view}&nav=${nav}&d=instrument&m=light`)
+        await page.goto(`${base}/playground.html?view=${view}&nav=${nav}&d=lumen&m=light`)
         await ready(page, view)
         await page.evaluate(() => document.fonts.ready)
         const dimensions = await page.locator(`[data-notebook-page="${view}"]`).evaluate((root) => {
           const width = root.getBoundingClientRect().width
           const groups =
-            ".geometry-workspace, .sanddance-workspace, .recommend-workspace, .json-workspace, .myst-workspace, .science-layout, .writing-right, .demo-stack:has(> .program-controls), .demo-stack:has(> .spatial-workspace), #nn-panel-playground, .demo-two-col:has(> .input-preview)"
+            ".geometry-workspace, .sanddance-workspace, .recommend-study, .diagram-workspace, .json-workspace, .myst-workspace, .science-layout, .writing-right, .demo-stack:has(> .program-controls), .demo-stack:has(> .spatial-workspace), #nn-panel-playground, .demo-two-col:has(> .input-preview)"
           return {
             width,
             cards: Array.from(root.querySelectorAll(`.demo-panel, ${groups}`))

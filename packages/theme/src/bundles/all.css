@@ -1,8 +1,4 @@
-/* Switchable directions for the gallery and portable notebooks. */
-@import "../fonts/instrument.css";
-@import "../fonts/editorial.css";
-@import "../fonts/console.css";
-@import "../directions/instrument.css";
-@import "../directions/editorial.css";
-@import "../directions/console.css";
+/* The gallery and portable notebooks: Lumen with its fonts and the notebook layer. */
+@import "../fonts/lumen.css";
+@import "../directions/lumen.css";
 @import "../notebooks.css";

@@ -5,6 +5,7 @@ import type { Query } from "compassql/build/src/query/query"
 import { ArrowLeft, Download, GripVertical, RotateCcw, Sparkles } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import embed, { type VisualizationSpec } from "vega-embed"
+import { PanelHeader } from "@/blocks/composition"
 import { useVizTokens } from "@/blocks/use-viz-tokens"
 import { CanvasTab, canvasOnly, canvasState } from "./canvas-tab"
 import { download, groups, samples } from "./data"
@@ -309,9 +310,9 @@ export default function RecommendStudy() {
       <div className="recommend-workspace">
         <aside className="demo-stack recommend-shelves">
           <section className="demo-panel">
-            <div className="demo-panel-head">
+            <PanelHeader className="demo-panel-head">
               <h2>Assign fields</h2>
-            </div>
+            </PanelHeader>
             <div className="demo-panel-body encoding-shelves">
               <label className="encoding-shelf">
                 <span>Mark</span>
@@ -411,7 +412,7 @@ export default function RecommendStudy() {
           </details>
         </aside>
         <section className="demo-panel recommend-focus">
-          <div className="demo-panel-head">
+          <PanelHeader className="demo-panel-head">
             <div>
               <h2>{title(focus)}</h2>
               <p>Specified view · {focus.mark} · scroll to zoom, drag to pan</p>
@@ -460,7 +461,7 @@ export default function RecommendStudy() {
                 <Download size={12} /> Spec
               </button>
             </div>
-          </div>
+          </PanelHeader>
           <Chart spec={focus} />
           <div className="demo-panel-note">
             Choose a related view to update the main chart. Recommendations follow the selected

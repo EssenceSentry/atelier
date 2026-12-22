@@ -2,11 +2,12 @@ import { readFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
-export const THEMES = ["instrument", "editorial", "console", "all"]
+// "all" is the gallery build: lumen plus the notebook layer.
+export const THEMES = ["lumen", "all"]
 export const TARGETS = ["app", "artifact"]
 export const DIRECTION_IMPORT = "@atelier/theme/direction.css"
 
-const DIRECTIONS = ["instrument", "editorial", "console"]
+const DIRECTIONS = ["lumen"]
 
 // Every colour token is a light-dark() pair, and a surface with a mode of its
 // own, such as a dark app bar or lead panel on a light page, relies on the
@@ -20,13 +21,15 @@ const here = dirname(fileURLToPath(import.meta.url))
 // Artifacts may load stylesheets only from Google Fonts, so they get the same
 // families from there instead of the bundled files.
 const GOOGLE_FAMILIES = {
-  instrument: ["Instrument+Sans:wght@400..700", "JetBrains+Mono:wght@100..800"],
-  editorial: [
-    "Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800",
+  lumen: [
+    "Bricolage+Grotesque:opsz,wght@12..96,400..700",
+    "DM+Sans:opsz,wght@9..40,400..600",
+    "DM+Mono:wght@400;500",
+    "Geist:wght@400..700",
+    "Geist+Mono:wght@400;500",
     "Hanken+Grotesk:wght@100..900",
     "JetBrains+Mono:wght@100..800",
   ],
-  console: ["Chivo:wght@100..900", "Chivo+Mono:wght@100..900"],
 }
 
 function readConfiguredTheme(root, configFile) {
@@ -61,7 +64,7 @@ const inlineSafe = (code) => code.replace(/<\/(script)/gi, "<\\/$1").replace(/<!
 
 /**
  * The project's direction comes from `theme` in app.config.json, THEME=<name>
- * overrides it for one run, and instrument is the default. "all" bundles
+ * overrides it for one run, and lumen, the only direction, is the default. "all" bundles
  * every direction for the gallery.
  *
  * The target is "app" unless ATELIER_TARGET=artifact. An app bundles its font
@@ -81,7 +84,7 @@ export function atelierTheme({ configFile = "app.config.json" } = {}) {
       const root = resolve(userConfig.root ?? process.cwd())
       theme = pick(
         "theme",
-        process.env.THEME ?? readConfiguredTheme(root, configFile) ?? "instrument",
+        process.env.THEME ?? readConfiguredTheme(root, configFile) ?? "lumen",
         THEMES
       )
       target = pick("target", process.env.ATELIER_TARGET ?? "app", TARGETS)
@@ -105,7 +108,7 @@ export function atelierTheme({ configFile = "app.config.json" } = {}) {
       if (id === DIRECTION_IMPORT) return file
     },
     transformIndexHtml(html) {
-      const direction = theme === "all" ? "instrument" : theme
+      const direction = theme === "all" ? "lumen" : theme
       return html.replace("<html", `<html data-direction="${direction}"`)
     },
     generateBundle: {
@@ -124,7 +127,7 @@ export function atelierTheme({ configFile = "app.config.json" } = {}) {
           else this.warn(`Dropped ${name}: artifacts take only inlined CSS and JavaScript.`)
           delete bundle[name]
         }
-        const direction = theme === "all" ? "instrument" : theme
+        const direction = theme === "all" ? "lumen" : theme
         const page = [
           html.match(/<title>[\s\S]*?<\/title>/)?.[0] ?? "",
           googleFontLinks(theme),

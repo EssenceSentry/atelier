@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-direction="lumen">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Atelier · Motion playground</title>
+  </head>
+  <body>
+    <header><div class="wide topline">
+      <a class="brand" href="./gallery.html">← Atelier</a>
+      <a href="./index.html?s=examples">Component showcase ↗</a>
+    </div></header>
+    <main class="wide">
+      <div class="line head">
+        <div><h1>Motion playground</h1><p id="playDesc">Choose a transition, then try the controls. All figures are illustrative.</p></div>
+        <div class="actions">
+          <button type="button" class="quiet small" id="speed" aria-label="Playback speed 1×">1×</button>
+          <button type="button" class="solid" id="allReplay">Replay transitions</button>
+        </div>
+      </div>
+      <section class="demoGrid" id="demos" aria-label="Component transitions"></section>
+      <section id="graphics" aria-label="Three.js and D3 particle study"></section>
+      <footer>Drag to rotate or press the arrow button. Move the slider to turn 12,000 synthetic points into a histogram.</footer>
+    </main>
+    <script type="module" src="./src/motion-playground.js"></script>
+  </body>
+</html>

@@ -30,8 +30,7 @@ export async function pack(configFile, output, { release } = {}) {
   if (!(profile in rank)) throw new Error(`Unknown profile: ${profile}`)
   if (!Array.isArray(config.families) || !config.families.length)
     throw new Error("artifact.json needs a nonempty families array")
-  if (!["instrument", "editorial", "console"].includes(config.theme ?? "instrument"))
-    throw new Error("Unknown atelier theme")
+  if ((config.theme ?? "lumen") !== "lumen") throw new Error("Unknown atelier theme")
   if (!["light", "dark", "system"].includes(config.mode ?? "light"))
     throw new Error("Unknown appearance mode")
   const ordered = []
@@ -166,7 +165,7 @@ export async function pack(configFile, output, { release } = {}) {
     builtFrom: path.basename(configFile),
     requiresHTTP: assetNames.size > 0,
   }
-  const html = `<!doctype html>\n<html lang="${escapeHTML(config.lang ?? "en")}" data-direction="${config.theme ?? "instrument"}"${config.mode === "system" ? "" : ` data-theme="${config.mode ?? "light"}"`}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${escapeHTML(policy)}"><title>${escapeHTML(metadata.title)}</title>${head.join("\n")}${css}</head><body><script id="atelier-artifact" type="application/json">${JSON.stringify(metadata).replaceAll("<", "\\u003c")}</script><script>${inlineScript(boot)}</script></body></html>`
+  const html = `<!doctype html>\n<html lang="${escapeHTML(config.lang ?? "en")}" data-direction="${config.theme ?? "lumen"}"${config.mode === "system" ? "" : ` data-theme="${config.mode ?? "light"}"`}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${escapeHTML(policy)}"><title>${escapeHTML(metadata.title)}</title>${head.join("\n")}${css}</head><body><script id="atelier-artifact" type="application/json">${JSON.stringify(metadata).replaceAll("<", "\\u003c")}</script><script>${inlineScript(boot)}</script></body></html>`
   await writeFile(outFile, html)
   await writeFile(`${outFile}.json`, JSON.stringify(metadata, null, 2))
   await cp(

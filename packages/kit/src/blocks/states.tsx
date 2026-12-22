@@ -1,16 +1,8 @@
-import {
-  Check,
-  CircleAlert,
-  CircleCheck,
-  FlaskConical,
-  Inbox,
-  Link2,
-  LoaderCircle,
-  Undo2,
-  X,
-} from "lucide-react"
+import { enterOnce } from "@atelier/theme/motion"
+import { CircleAlert, CircleCheck, FlaskConical, Inbox, LoaderCircle, Undo2, X } from "lucide-react"
 import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react"
 
+import { MotionIcon } from "@/blocks/motion-icon"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { LiveStatus } from "@/lib/live"
@@ -37,7 +29,10 @@ export function EmptyState({
         className
       )}
     >
-      <div className="well grid size-10 place-items-center text-muted-foreground [&_svg]:size-5">
+      <div
+        ref={enterOnce}
+        className="at-empty-icon well grid size-10 place-items-center text-muted-foreground [&_svg]:size-5"
+      >
         {icon ?? <Inbox />}
       </div>
       <div className="space-y-1">
@@ -72,7 +67,7 @@ export function ErrorState({
         className
       )}
     >
-      <CircleAlert className="mt-0.5 size-4 shrink-0 text-critical" />
+      <CircleAlert ref={enterOnce} className="at-error-icon mt-0.5 size-4 shrink-0 text-critical" />
       <div className="min-w-0 space-y-1">
         <div className="text-sm font-semibold">{title}</div>
         {children && (
@@ -165,7 +160,7 @@ export function UndoNotice({
       }}
       className={cn(
         // The minimum height keeps the layout still when the Undo button leaves.
-        "flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-muted px-4 py-3 text-[13px] ring-1 ring-border ring-inset",
+        "at-undo flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-muted px-4 py-3 text-[13px] ring-1 ring-border ring-inset",
         className
       )}
     >
@@ -218,11 +213,11 @@ export function CopyButton({
   return (
     <span className="relative inline-flex">
       <Button variant="ghost" size="sm" className={className} onClick={copy}>
-        {state === "copied" ? <Check /> : <Link2 />}
+        <MotionIcon kind="copy" on={state === "copied"} />
         {state === "copied" ? "Copied" : label}
       </Button>
       {state === "failed" && (
-        <div className="fixed inset-x-4 top-16 z-30 space-y-2 rounded-lg bg-popover p-3 text-popover-foreground shadow-overlay sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-72">
+        <div className="at-copy-help fixed inset-x-4 top-16 z-30 space-y-2 rounded-lg bg-popover p-3 text-popover-foreground shadow-overlay sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-72">
           <div className="flex items-center justify-between gap-2 text-[13px] font-medium">
             <span className="flex items-center gap-1.5">
               <CircleAlert className="size-4 text-warning" /> Copying is blocked here
@@ -284,7 +279,7 @@ export function ActionButton({
       }}
     >
       {/* Both labels share one cell, so the button keeps its width while busy. */}
-      <span className="grid *:col-start-1 *:row-start-1 *:inline-flex *:items-center *:justify-center *:gap-1.5">
+      <span className="at-action-label grid *:col-start-1 *:row-start-1 *:inline-flex *:items-center *:justify-center *:gap-1.5">
         <span className={cn(pending && "invisible")}>{children}</span>
         <span className={cn(!pending && "invisible")} aria-hidden={!pending}>
           <LoaderCircle className="motion-safe:animate-spin" /> {pendingLabel}

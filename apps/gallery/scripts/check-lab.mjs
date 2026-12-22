@@ -21,7 +21,7 @@ try {
   // The sample IDs are their original row indices; Plot draws them in row order.
   const highlighted = () =>
     marks.evaluateAll((dots) =>
-      dots.flatMap((dot, id) => (dot.getAttribute("fill-opacity") === "0.9" ? [id] : []))
+      dots.flatMap((dot, id) => (Number(dot.getAttribute("fill-opacity")) >= 0.9 ? [id] : []))
     )
   const exportRows = async () => {
     const downloaded = page.waitForEvent("download")

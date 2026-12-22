@@ -12,7 +12,7 @@ export function ChartRow({ children, className }: { children: ReactNode; classNa
   return (
     <div
       className={cn(
-        "grid gap-4 md:auto-cols-fr md:grid-flow-col md:grid-rows-[auto_auto_auto]",
+        "at-chart-row grid gap-4 md:auto-cols-fr md:grid-flow-col md:grid-rows-[auto_auto_auto]",
         className
       )}
     >
@@ -38,7 +38,7 @@ export function ChartPanel({
   return (
     <section
       className={cn(
-        "panel space-y-2 p-5 md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-2 md:space-y-0",
+        "at-chart-panel panel space-y-2 p-5 md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-2 md:space-y-0",
         className
       )}
     >

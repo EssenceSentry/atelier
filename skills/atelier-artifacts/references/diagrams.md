@@ -3,7 +3,9 @@
 Use `mermaid` for text-authored diagrams, `flow` for draggable cards and selectable
 relationships, `geometry` for a mathematical construction. These are distinct models.
 
-- Mermaid: `{source, label?}`. Pan/zoom/fit controls are supplied. Wheel zoom activates
+- Mermaid: `{source, label?, style?}`. Every diagram type is drawn from the theme's tokens.
+  `style` is `{fill: "frame"|"print"}`, the only choice;
+  omit it for the default, `frame`: paper cards in a band of colour, one hue per node. Use `fill: "print"` for a black-and-white figure for a paper or LaTeX document; it ignores the theme. Pan/zoom/fit controls are supplied. Wheel zoom activates
   on focus or with Ctrl/Meta, preserving normal notebook scrolling. Strict security
   disables raw HTML. Use accessible titles/descriptions in the diagram source.
   Pass `controls:cell.controls` for a left rail. Large diagrams open at readable

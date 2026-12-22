@@ -259,6 +259,7 @@ Atelier.field(surf.controls, {
 const geom = book.cell({ id: "geometry", title: "Geometric construction", controls: true })
 let scale = 1,
   vertices
+let triangle
 const scene = Atelier.mount("geometry", geom.view, {
   board: { axis: false, boundingbox: [-5, 4, 5, -4] },
   setup(board, t) {
@@ -275,11 +276,19 @@ const scene = Atelier.mount("geometry", geom.view, {
         label: { strokeColor: t.ink },
       })
     )
-    board.create("polygon", vertices, {
+    triangle = board.create("polygon", vertices, {
       fillColor: t.series[0],
       fillOpacity: 0.12,
       borders: { strokeColor: t.primary },
     })
+  },
+  update(_board, t) {
+    for (const point of vertices) {
+      point.setAttribute({ fillColor: t.series[0], strokeColor: t.ink })
+      point.label.setAttribute({ strokeColor: t.ink })
+    }
+    triangle.setAttribute({ fillColor: t.series[0] })
+    for (const edge of triangle.borders) edge.setAttribute({ strokeColor: t.primary })
   },
 })
 await scene.ready

@@ -25,7 +25,10 @@ export function AppBar({
 }) {
   return (
     <header
-      className={cn("sticky top-[env(safe-area-inset-top,0px)] atelier-masthead z-20", className)}
+      className={cn(
+        "at-app-bar sticky top-[env(safe-area-inset-top,0px)] atelier-masthead z-20",
+        className
+      )}
     >
       <div className={cn("flex h-14 items-center gap-4 px-4 md:px-6", innerClassName)}>
         <div className="flex min-w-0 items-center gap-2.5">

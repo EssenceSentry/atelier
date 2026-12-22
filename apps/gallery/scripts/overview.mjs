@@ -4,7 +4,7 @@ import { resolve } from "node:path"
 import { chromium } from "playwright"
 
 const dir = resolve(process.argv[2] ?? "captures")
-const directions = ["instrument", "editorial", "console"]
+const directions = ["lumen"]
 const screens = ["monitor", "review", "lab", "report", "states"]
 const browser = await chromium.launch()
 for (const mode of ["light", "dark"]) {

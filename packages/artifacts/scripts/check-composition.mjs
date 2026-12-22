@@ -14,7 +14,7 @@ await writeFile(
   JSON.stringify({
     title: "Composition contract fixture",
     release: "0.1.0",
-    theme: "instrument",
+    theme: "lumen",
     mode: "light",
     profile: "portable",
     families: [
@@ -272,7 +272,7 @@ try {
   })
   await page.waitForTimeout(80)
   const mermaidState = await page.evaluate(() => contract.mermaid.api.snapshot().viewport)
-  await page.evaluate(() => Atelier.theme("editorial", "dark"))
+  await page.evaluate(() => Atelier.theme("lumen", "dark"))
   await page.evaluate(() => Atelier.settled())
   assert.notEqual(
     await page.evaluate(() => contract.flow.api.flow.getNode("n0").data.icon),
@@ -308,7 +308,7 @@ try {
   )
   await page.evaluate(() => contract.update(16))
   await pager.waitFor()
-  for (const theme of ["instrument", "editorial", "console"]) {
+  for (const theme of ["lumen"]) {
     for (const mode of ["light", "dark"]) {
       await page.evaluate(([t, m]) => Atelier.theme(t, m), [theme, mode])
       for (const width of [390, 1440]) {

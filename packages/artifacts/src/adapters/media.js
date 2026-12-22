@@ -6,8 +6,24 @@ A.register(
   (host, options, ctx) => {
     let current = options
     let cleanup = () => {}
+    let positionOnly
     const render = (next) => {
+      if (
+        positionOnly &&
+        next.type === "compare" &&
+        next.showSlider === false &&
+        current.before === next.before &&
+        current.after === next.after &&
+        current.beforeAlt === next.beforeAlt &&
+        current.afterAlt === next.afterAlt &&
+        current.controls === next.controls &&
+        current.onChange === next.onChange
+      ) {
+        positionOnly(next.position ?? 50)
+        return
+      }
       current = next
+      positionOnly = undefined
       cleanup()
       host.replaceChildren()
       const controls = next.controls ? ctx.element("div", "at-stack") : host
@@ -45,17 +61,20 @@ A.register(
         host.append(viewport)
         const apply = (value) => {
           current = { ...current, position: value }
+          viewport.style.setProperty("--at-split", `${value}%`)
           after.style.clipPath = `inset(0 0 0 ${value}%)`
           next.onChange?.(value)
         }
-        ctx.field(controls, {
-          label: next.label ?? "Image comparison position",
-          type: "range",
-          min: 0,
-          max: 100,
-          value: next.position ?? 50,
-          onChange: apply,
-        })
+        if (next.showSlider !== false)
+          ctx.field(controls, {
+            label: next.label ?? "Image comparison position",
+            type: "range",
+            min: 0,
+            max: 100,
+            value: next.position ?? 50,
+            onChange: apply,
+          })
+        if (next.showSlider === false) positionOnly = apply
         apply(next.position ?? 50)
         cleanup = removeControls
       } else {

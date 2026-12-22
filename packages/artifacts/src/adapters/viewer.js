@@ -14,7 +14,8 @@ A.register("viewer", (host, options, ctx) => {
   link.href = url.href
   link.target = "_blank"
   link.rel = "noopener noreferrer"
-  host.append(link)
+  const actions = A.toolbar(host)
+  actions.append(link)
   ctx.button(
     "Load external viewer",
     (button) => {
@@ -26,7 +27,7 @@ A.register("viewer", (host, options, ctx) => {
       host.append(frame)
       button.remove()
     },
-    host
+    actions
   )
   return { theme() {} }
 })

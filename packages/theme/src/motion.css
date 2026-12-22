@@ -1,0 +1,353 @@
+.at-motion-icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.at-motion-icon path {
+  transform-origin: 12px 12px;
+}
+.at-motion-icon[data-icon="theme"] path:first-child {
+  fill: currentColor;
+  fill-opacity: 0.13;
+}
+.at-motion-icon[data-icon="theme"] path:last-child {
+  transform-origin: 19px 5px;
+}
+.at-motion-icon[data-icon="theme"][data-on="true"] path:nth-child(2),
+.at-motion-icon[data-icon="theme"][data-on="false"] path:last-child,
+.at-motion-icon[data-icon="copy"][data-on="true"] path:first-child {
+  transform: rotate(-50deg) scale(0.3);
+  opacity: 0;
+}
+.at-motion-icon[data-icon="menu"][data-on="true"] path:nth-child(2) {
+  opacity: 0;
+}
+.at-motion-icon[data-icon="play"] {
+  fill: currentColor;
+  stroke-width: 1.4;
+}
+.at-motion-icon[data-icon="copy"][data-on] path:last-child {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  stroke-width: 2.5;
+  opacity: 0;
+}
+.at-motion-icon[data-icon="copy"][data-on="true"] path:last-child {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.at-motion-icon[data-icon="bookmark"] path {
+  fill: currentColor;
+  fill-opacity: 0;
+}
+.at-motion-icon[data-icon="bookmark"][data-on="true"] path {
+  fill-opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-motion-icon path {
+    transition:
+      d 360ms var(--lumen-ease),
+      transform 400ms var(--lumen-spring),
+      stroke-dashoffset 260ms var(--lumen-ease),
+      fill-opacity 160ms,
+      opacity 140ms;
+  }
+  .at-motion-icon[data-icon="theme"][data-on="true"] path:last-child,
+  .at-motion-icon[data-icon="theme"][data-on="false"] path:nth-child(2) {
+    transition-delay: 115ms;
+  }
+  .at-motion-icon[data-icon="copy"][data-on="true"] path:last-child {
+    transition-delay: 85ms;
+  }
+  .at-motion-icon[data-icon="bookmark"][data-on="true"] {
+    animation: at-save 420ms var(--lumen-ease);
+  }
+  .at-depth {
+    transition: translate 320ms cubic-bezier(0.2, 0.72, 0.24, 1);
+  }
+  .at-motion-icon[data-icon="theme"] path:first-child {
+    transition-duration: 560ms;
+  }
+  .at-reveal-wave {
+    pointer-events: none;
+    position: fixed;
+    z-index: 2147483647;
+    translate: -50% -50%;
+    width: calc(2 * var(--at-reach));
+    height: calc(2 * var(--at-reach));
+    border-radius: 50%;
+    background: radial-gradient(
+      circle closest-side,
+      transparent 45%,
+      color-mix(in oklab, var(--primary) 28%, transparent) 96%,
+      color-mix(in oklab, var(--primary) 66%, transparent) 100%
+    );
+    animation: at-ripple 800ms cubic-bezier(0.35, 0.04, 0.35, 1) both;
+  }
+  :root[data-at-reveal="native"]::view-transition-old(root),
+  :root[data-at-reveal="native"]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-at-reveal="native"]::view-transition-new(root) {
+    animation: at-eclipse clamp(540ms, calc(var(--lumen-dur) + 100ms), 900ms)
+      cubic-bezier(0.4, 0.04, 0.42, 1) both;
+  }
+  :root[data-at-reveal="native"]::view-transition {
+    pointer-events: none;
+  }
+}
+@keyframes at-ripple {
+  from {
+    transform: scale(0.005);
+    opacity: 1;
+  }
+  58% {
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+@keyframes at-eclipse {
+  from {
+    clip-path: circle(0 at var(--at-origin));
+  }
+  to {
+    clip-path: circle(var(--at-reach) at var(--at-origin));
+  }
+}
+@keyframes at-save {
+  0% {
+    transform: scale(1);
+  }
+  22% {
+    transform: translateY(2px) scale(0.79, 0.9);
+  }
+  55% {
+    transform: translateY(-2px) scale(1.14, 1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes at-resolve {
+  from {
+    opacity: 0.48;
+    translate: 0 0.22em;
+  }
+}
+@keyframes at-bloom {
+  from {
+    scale: 0.94;
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-figures > .figure[data-at-seen],
+  .at-stat[data-at-seen] > .figure,
+  .at-metrics[data-at-seen] .at-draw .at-metric-value,
+  .demo-kpis[data-at-seen] .demo-kpi strong,
+  .at-donut[data-at-seen] .at-donut-value,
+  .at-gauge[data-at-seen] .at-reading {
+    animation: at-resolve min(560ms, var(--lumen-dur)) var(--lumen-ease) var(--at-beat, 0s)
+      backwards;
+  }
+  .eyebrow[data-at-seen],
+  .at-cell-head[data-at-seen] .at-kicker {
+    animation: at-ink var(--lumen-dur) ease-out;
+  }
+  .at-legend[data-at-seen] span,
+  .demo-legend[data-at-seen] span {
+    animation: at-resolve min(400ms, var(--lumen-dur)) var(--lumen-ease) backwards;
+  }
+  [data-slot="button"] > svg,
+  [data-slot="avatar"] > * {
+    transition:
+      translate 200ms var(--lumen-spring),
+      scale 200ms var(--lumen-spring);
+  }
+  :is(button, a):hover [data-slot="avatar"] > * {
+    scale: 1.06;
+  }
+  [data-slot="select-trigger"] > svg:last-child {
+    transition: rotate 210ms var(--lumen-ease);
+  }
+  [data-slot="select-trigger"][aria-expanded="true"] > svg:last-child {
+    rotate: 180deg;
+  }
+  [data-slot="toggle-group-item"][aria-pressed="true"] > svg,
+  [data-slot="toggle"][aria-pressed="true"] > svg {
+    animation: at-stamp 320ms var(--lumen-spring);
+  }
+  .at-empty-icon[data-at-seen] > svg,
+  .at-delta,
+  .at-error-icon[data-at-seen],
+  .label-status > svg:not(.lucide-loader-circle),
+  .at-donut[data-at-seen] .at-donut-chart > svg,
+  .at-metrics[data-at-seen] .at-draw .at-emblem,
+  .chat-empty[data-at-seen] .chat-empty-mark svg {
+    animation: at-stamp min(560ms, var(--lumen-dur)) var(--lumen-spring) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-slot="table-row"] {
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  [data-slot="button"]:not(:disabled):hover > .lucide-arrow-up-right,
+  [data-slot="button"]:not(:disabled):hover > .lucide-external-link {
+    translate: 1px -1px;
+  }
+}
+
+/* Micro-interactions are local. Never move the bounds of a pointer target
+   or animate individual rows in a virtualized list. */
+@keyframes at-card-arrive {
+  from {
+    opacity: 0.45;
+    translate: 0 12px;
+    scale: 0.985;
+  }
+}
+@keyframes at-reveal-image {
+  from {
+    opacity: 0.75;
+    scale: 1.045;
+  }
+}
+@keyframes at-tap {
+  45% {
+    scale: 0.9;
+  }
+}
+@keyframes at-hairline {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes at-symbol {
+  from {
+    rotate: -15deg;
+    scale: 0.78;
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="card"][data-at-seen],
+  .at-undo,
+  .at-shortcuts,
+  .at-copy-help,
+  .at-chart-row > .at-chart-panel {
+    animation: at-card-arrive min(480ms, var(--lumen-dur)) var(--lumen-ease) backwards;
+  }
+  .at-chart-row > .at-chart-panel:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  [data-slot="card"] [data-slot="card-action"],
+  .at-action-label > span:not(.invisible),
+  .at-meta[data-at-seen] > span,
+  .at-section-heading h2,
+  .at-section-heading h3,
+  .at-log > div:first-child,
+  .at-app-bar [data-app-mark] + span,
+  .at-chart-panel > .text-muted-foreground {
+    animation: at-resolve 330ms var(--lumen-ease) backwards;
+  }
+  .at-status-icon,
+  .at-swatch,
+  .at-brand,
+  .at-undo > svg,
+  .at-app-bar [data-app-mark] > :not(.at-brand),
+  [data-slot="badge"],
+  [data-slot="avatar-image"],
+  [data-slot="avatar-fallback"] {
+    animation: at-bloom 370ms var(--lumen-spring) backwards;
+  }
+  .at-brand,
+  .at-status-icon > svg {
+    animation: at-symbol 440ms var(--lumen-spring);
+  }
+  .at-thumb > svg,
+  .at-backdrop {
+    animation: at-reveal-image min(610ms, var(--lumen-dur)) var(--lumen-ease);
+  }
+  .at-thumb > svg > :is(circle, polygon) {
+    transition: translate 0.52s var(--lumen-ease);
+  }
+  .at-thumb:hover svg > circle,
+  :is(button, a):is(:hover, :focus-visible) .at-thumb svg > circle {
+    translate: 0 -3px;
+  }
+  .at-thumb:hover svg > polygon:first-of-type {
+    translate: 0 -1.5px;
+  }
+  [data-slot="separator"][data-orientation="horizontal"] {
+    animation: at-hairline 390ms var(--lumen-ease);
+    transform-origin: left;
+  }
+  [data-slot="kbd"] {
+    animation: at-bloom 280ms var(--lumen-spring);
+    transition:
+      translate 0.17s var(--lumen-ease),
+      box-shadow 0.17s;
+  }
+  :is(button, a):active [data-slot="kbd"] {
+    translate: 0 2px;
+  }
+  [data-slot="scroll-area-scrollbar"],
+  [data-slot="tooltip-content"],
+  [data-slot="select-content"] {
+    animation: at-bloom 0.2s var(--lumen-ease);
+  }
+  [data-slot="table-head"],
+  [data-slot="card-title"],
+  [data-slot="tabs-list"] :where([aria-selected="true"]) svg,
+  .at-app-bar [data-app-mark] ~ div {
+    animation: at-resolve 0.31s var(--lumen-ease);
+  }
+  [data-slot="toggle"][aria-pressed="true"],
+  [data-slot="toggle-group-item"][aria-pressed="true"],
+  [data-slot="button"]:where(:active:not(:disabled)) svg {
+    animation: at-tap 0.28s var(--lumen-spring);
+  }
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-trigger"] {
+    transition:
+      background-color 0.19s,
+      border-color 0.19s,
+      box-shadow 0.22s;
+  }
+  [data-slot="slider-thumb"]:hover {
+    scale: 1.1;
+  }
+  [data-slot="avatar"]:hover > * {
+    scale: 1.05;
+  }
+  [data-slot="badge"] svg,
+  [data-slot="table-row"] [data-slot="button"] svg {
+    transition: translate 0.22s var(--lumen-ease);
+  }
+  [data-slot="badge"]:hover svg,
+  [data-slot="table-row"]:focus-within [data-slot="button"] svg {
+    translate: 0 -1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot],
+  .at-thumb svg,
+  .at-thumb svg > * {
+    animation: none;
+    transition: none;
+  }
+}
