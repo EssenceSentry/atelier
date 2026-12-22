@@ -90,7 +90,7 @@
     "@vitejs/plugin-react": "^6",
     "playwright": "1.63.0",
     "typescript": "~6.0.2",
-    "vite": "^8"
+    "vite": "^8.4.5"
   },
   "description": "Every block and screen in every direction; the visual check for the kit."
 }
