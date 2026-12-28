@@ -159,7 +159,7 @@ function Table({ options, state }) {
               onChange={(event) => setFilter(event.target.value)}
             />
           </label>
-          <p>
+          <p className="at-count">
             {table.getFilteredRowModel().rows.length} / {rows.length} records
           </p>
         </div>
@@ -211,7 +211,11 @@ function Table({ options, state }) {
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id} data-highlight={options.highlight?.(row.original) || undefined}>
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} data-numeric={cell.column.columnDef.meta?.numeric}>
+                  <td
+                    key={cell.id}
+                    data-numeric={cell.column.columnDef.meta?.numeric}
+                    data-number={typeof cell.getValue() === "number" || undefined}
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

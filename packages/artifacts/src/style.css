@@ -314,6 +314,12 @@ pre {
   gap: 10px;
   margin-block: 12px;
 }
+/* A count lines up with the buttons beside it, or with a field's input and not its label. */
+.at-count {
+  align-self: flex-end;
+  margin: 0;
+  line-height: 38px;
+}
 .at-error {
   color: var(--status-critical-ink);
   white-space: pre-wrap;
@@ -778,6 +784,10 @@ pre {
   max-width: 28em;
   overflow-wrap: anywhere;
   vertical-align: middle;
+}
+/* Long text may break anywhere, but a number or an action stays whole. */
+.at-table td:is([data-number], :has(> .at-button)) {
+  white-space: nowrap;
 }
 .at-table tbody tr:last-child td {
   border-bottom: none;
@@ -1673,7 +1683,7 @@ pre {
 
 .at-table-meter {
   display: inline-grid;
-  grid-template-columns: clamp(44px, 9vw, 132px) minmax(4.5ch, auto);
+  grid-template-columns: clamp(44px, 13vw - 48px, 132px) minmax(4.5ch, auto);
   align-items: center;
   justify-content: end;
   gap: 12px;

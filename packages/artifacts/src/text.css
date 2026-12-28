@@ -104,6 +104,9 @@
    the rest of the card and row tints reach past them. */
 .at-notebook {
   --at-cell-pad: 14px;
+  @media (max-width: 1100px) {
+    --at-cell-pad: 10px;
+  }
   @media (max-width: 520px) {
     --at-cell-pad: 7px;
   }
