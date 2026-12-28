@@ -218,13 +218,13 @@ footer {
   color: var(--mut);
   isolation: isolate;
 }
-.cover i {
+.cover img {
   height: 100%;
   width: 100%;
   min-height: 0;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 8px;
-  overflow: hidden;
+  background: radial-gradient(circle at 50% 24%, #fff, #f7e9e1);
 }
 .segments button[aria-pressed="true"],
 #tabs i {
@@ -378,10 +378,9 @@ footer {
 }
 .demo3 {
   background:
-    radial-gradient(ellipse at 53% 115%, #ffccd6, transparent 60%),
-    radial-gradient(ellipse at 100% 5%, #ffdbbd, transparent 64%),
-    linear-gradient(145deg, #dadbff, #cebfff 25%, #f5daee 80%);
-  color: #25213e;
+    radial-gradient(ellipse at 96% -6%, light-dark(#ffbf9b, #f6866345), transparent 66%),
+    radial-gradient(ellipse at 20% 116%, light-dark(#ffc6cf, #d8667a2e), transparent 62%),
+    light-dark(#fdf1ea, #242530);
 }
 .fan {
   position: absolute;
@@ -421,7 +420,7 @@ footer {
   line-height: 1.35;
 }
 .softAction {
-  background: #ffffffa8;
+  background: light-dark(#ffffffb8, #ffffff1c);
   color: inherit;
   position: absolute;
   bottom: 14px;
@@ -437,8 +436,8 @@ footer {
 #canvas {
   height: clamp(370px, 36vw, 510px);
   background:
-    radial-gradient(ellipse at 60% 30%, #231f4e, transparent 54%),
-    radial-gradient(ellipse at 30% 120%, #461d46, transparent 49%), #080a1a;
+    radial-gradient(ellipse at 68% -12%, #f686633d, transparent 58%),
+    linear-gradient(168deg, #20232f, #0d0e14);
   position: relative;
   color: white;
 }
@@ -680,26 +679,6 @@ html {
 }
 .cover {
   color: #17142c;
-}
-.terrain {
-  background: repeating-radial-gradient(
-    ellipse at 80% 90%,
-    #ffc78a,
-    #e95444 13%,
-    #822a87 22%,
-    #ffc78a 25%
-  );
-}
-.warp {
-  background: repeating-radial-gradient(ellipse at 95% 20%, #3a26c4, #9e88ff 7%, #20175e 19%);
-}
-.flowart {
-  background: repeating-radial-gradient(
-    ellipse at bottom left,
-    #ffa9cf 7%,
-    #4c40b8 13%,
-    #89acfe 22%
-  );
 }
 footer {
   margin: 18px 0 60px;

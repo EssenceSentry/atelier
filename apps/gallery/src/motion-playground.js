@@ -1,5 +1,8 @@
 import * as d3 from "d3"
 import * as THREE from "three"
+import knot from "../../../packages/artifacts/scenes/knot.webp"
+import layers from "../../../packages/artifacts/scenes/layers.webp"
+import towers from "../../../packages/artifacts/scenes/towers.webp"
 import "../../../packages/theme/src/bundles/lumen.css"
 import "./motion-playground.css"
 
@@ -47,9 +50,9 @@ const findings = [
   ],
 ]
 const covers = [
-  ["terrain", "Afterglow"],
-  ["warp", "Ultraviolet"],
-  ["flowart", "Elements"],
+  [layers, "Layers"],
+  [knot, "Knot"],
+  [towers, "Towers"],
 ]
 $("#demos").innerHTML =
   demo(
@@ -72,7 +75,7 @@ $("#demos").innerHTML =
   demo(
     "Cards",
     3,
-    `<button class="fan" aria-label="Replay card entrance">${covers.map(([k, name]) => `<span class="cover"><i class="${k}"></i><b>${name}</b></span>`).join("")}</button><button class="softAction" id="again">${ic("RotateCcw")} Replay entrance</button>`
+    `<button class="fan" aria-label="Replay card entrance">${covers.map(([still, name]) => `<span class="cover"><img src="${still}" alt=""><b>${name}</b></span>`).join("")}</button><button class="softAction" id="again">${ic("RotateCcw")} Replay entrance</button>`
   )
 
 const ease = "cubic-bezier(.2,.8,.22,1)"
