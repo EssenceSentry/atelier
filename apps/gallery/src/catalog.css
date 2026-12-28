@@ -2,10 +2,13 @@
   max-width: 85rem;
   margin: auto;
   padding: 0 clamp(1rem, 5vw, 5rem);
-  /* The lights and the objects' shadows reach past the edge of a phone's screen. */
-  overflow-x: clip;
   font-family: var(--ff-sans);
   color: var(--foreground);
+}
+/* The lights and the objects' shadows reach past the edge of a phone's screen. This clips
+   them at the window: on a wide one, the column's own edge would cut them in a line. */
+:has(> .catalog) {
+  overflow-x: clip;
 }
 .catalog a {
   color: inherit;

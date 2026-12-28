@@ -27,6 +27,56 @@ function covered() {
   }
   return [...found]
 }
+
+/** Runs in the page. Compares each column and row of a picture with the one before it, 40 pixels at
+ * a time, and returns the largest change of colour: how hard its hardest straight edge is. */
+async function straightEdge(png) {
+  const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob())
+  const { width, height } = image
+  const canvas = new OffscreenCanvas(width, height).getContext("2d")
+  canvas.drawImage(image, 0, 0)
+  const { data } = canvas.getImageData(0, 0, width, height)
+  let hardest = 0
+  for (const [lines, length, across, along] of [
+    [width, height, 4, width * 4],
+    [height, width, width * 4, 4],
+  ])
+    for (let line = 1; line < lines; line++)
+      for (let start = 0; start + 40 <= length; start += 40) {
+        const change = [0, 0, 0]
+        for (let i = start; i < start + 40; i++) {
+          const at = line * across + i * along
+          for (const c of [0, 1, 2]) change[c] += data[at + c] - data[at + c - across]
+        }
+        hardest = Math.max(hardest, change.reduce((sum, c) => sum + Math.abs(c), 0) / 40)
+      }
+  return hardest
+}
+
+/** The lights behind a scene fade out, which measures about 5 here. A box that cuts them off in a
+ * line measures over 25, and shows only on a window wider than the page's column. */
+async function assertLightsFade(page) {
+  const size = page.viewportSize()
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  const lightsOnly = await page.addStyleTag({
+    content: `.catalog * { visibility: hidden !important }
+      .catalog .catalog-art { visibility: visible !important }`,
+  })
+  for (const moment of [0, 0.25, 0.5, 0.75, 1]) {
+    await page.evaluate((at) => {
+      scrollTo({ top: 0, behavior: "instant" })
+      for (const loop of document.getAnimations()) {
+        const { iterations, duration } = loop.effect.getTiming()
+        if (iterations === Number.POSITIVE_INFINITY) loop.currentTime = duration * at
+      }
+    }, moment)
+    const edge = await page.evaluate(straightEdge, (await page.screenshot()).toString("base64"))
+    assert.ok(edge < 15, `the lights end in a straight line (${edge.toFixed(1)}) on ${page.url()}`)
+  }
+  await lightsOnly.evaluate((style) => style.remove())
+  await page.setViewportSize(size)
+}
+
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
@@ -56,6 +106,7 @@ try {
   assert.deepEqual(await page.evaluate(covered), [])
   await page.setViewportSize({ width: 1280, height: 720 })
   assert.deepEqual(await page.evaluate(covered), [])
+  await assertLightsFade(page)
   const featured = await page
     .locator(".featured a")
     .evaluateAll((links) => links.map((a) => a.href))
@@ -89,6 +140,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
     assert.deepEqual(await page.evaluate(covered), [])
   }
+  await assertLightsFade(page)
   assert.equal(await page.locator(".piece-shelf .at-ornament").count(), Object.keys(objects).length)
   await page.waitForFunction(
     `(${drawn})([...document.querySelectorAll(".pieces img")].filter((i) => i.checkVisibility()))`
