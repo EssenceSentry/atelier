@@ -116,7 +116,7 @@ more trust than a missed one.
 - Mixed radii, icon sizes or stroke widths.
 - Two primary buttons competing.
 - Controls that do not look interactive, or look interactive and are not.
-- Focus rings missing.
+- A border, ring or outline drawn on focus. Atelier draws none, by its owner's choice.
 - Empty, loading and error states that are blank or missing.
 
 **Phone**

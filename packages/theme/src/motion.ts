@@ -224,11 +224,9 @@ export function enterOnce(node: Element | null) {
   return () => observer?.disconnect()
 }
 
-/** Notebooks also contain asynchronously mounted prose, figures and editors.
- * Watch semantic blocks, not individual chart marks, table rows or tokens. */
-export function observeDetails(root: Element, selector: string) {
-  const observer = arrivals()
-  if (!observer) return () => {}
+/* Notebooks also contain asynchronously mounted prose, figures and editors, so
+   follow the blocks a selector names as they come and go. */
+function follow(root: Element, selector: string, observer: IntersectionObserver) {
   const scan = (node: Node, adding: boolean) => {
     if (!(node instanceof HTMLElement)) return
     const visit = (target: Element) => {
@@ -250,4 +248,229 @@ export function observeDetails(root: Element, selector: string) {
     updates.disconnect()
     observer.disconnect()
   }
+}
+
+/** Watch semantic blocks, not individual chart marks, table rows or tokens. */
+export function observeDetails(root: Element, selector: string) {
+  const observer = arrivals()
+  return observer ? follow(root, selector, observer) : () => {}
+}
+
+/** Marks decoration with data-at-live while it is on screen, so its slow loops
+ * rest the moment nobody can see them. */
+export function observeLive(root: Element, selector: string) {
+  if (typeof IntersectionObserver === "undefined") return () => {}
+  return follow(
+    root,
+    selector,
+    new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries)
+        target.toggleAttribute("data-at-live", isIntersecting)
+    })
+  )
+}
+
+/** Keeps a row of links or tabs on one line. Where the row holds more than fits, its
+ * ends fade and resting the pointer near one slides the rest into view. The current
+ * item stays in sight. Also a React 19 callback ref, since it returns its cleanup. */
+export function slideRow(row: HTMLElement | null) {
+  if (!row || row.dataset.orientation === "vertical") return
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  const controller = new AbortController()
+  const options = { signal: controller.signal, passive: true }
+  let frame = 0,
+    then = 0,
+    pull = 0,
+    speed = 0,
+    at = 0,
+    inside = false
+  const beyond = () => row.scrollWidth - row.clientWidth
+  function measure() {
+    if (!row) return
+    const hidden = beyond()
+    row.dataset.atRow = hidden > 1 ? "more" : ""
+    row.style.setProperty("--at-before", `${Math.max(0, row.scrollLeft)}px`)
+    row.style.setProperty("--at-after", `${Math.max(0, hidden - row.scrollLeft)}px`)
+  }
+  function reveal() {
+    const item = row?.querySelector("[aria-current], [aria-selected=true]")
+    if (!row || !item || inside || row.dataset.atRow !== "more") return
+    const view = row.getBoundingClientRect()
+    const box = item.getBoundingClientRect()
+    const before = box.left - view.left - 72
+    const after = box.right - view.right + 72
+    const left = before < 0 ? before : Math.max(0, after)
+    cancelAnimationFrame(frame)
+    frame = speed = 0
+    if (left) row.scrollBy({ left, behavior: reduced.matches ? "instant" : "smooth" })
+  }
+  function slide(now: number) {
+    if (!row) return
+    const step = Math.min(48, now - then) / 1000
+    then = now
+    // The row's own offset is rounded, so the exact one is kept here.
+    if (Math.abs(row.scrollLeft - at) > 2) at = row.scrollLeft
+    speed += (pull * 800 - speed) * (1 - Math.exp(-9 * step))
+    at = Math.min(beyond(), Math.max(0, at + speed * step))
+    row.scrollLeft = at
+    const stuck = speed > 0 ? at >= beyond() : at <= 0
+    frame = stuck || (!pull && Math.abs(speed) < 8) ? 0 : requestAnimationFrame(slide)
+    if (!frame) speed = 0
+  }
+  function point(event: PointerEvent) {
+    if (!row || event.pointerType === "touch") return
+    inside = true
+    const view = row.getBoundingClientRect()
+    const zone = Math.min(120, view.width / 5)
+    const near = (gap: number) => Math.max(0, 1 - Math.max(0, gap) / zone)
+    const side = near(view.right - event.clientX) - near(event.clientX - view.left)
+    pull = side ? Math.sign(side) * (0.25 + 0.75 * side * side) : 0
+    if (!pull || frame || beyond() <= 1) return
+    if (reduced.matches) row.scrollLeft = pull > 0 ? beyond() : 0
+    else {
+      then = performance.now()
+      frame = requestAnimationFrame(slide)
+    }
+  }
+  function leave() {
+    pull = 0
+    inside = false
+  }
+  const update = () => {
+    measure()
+    reveal()
+  }
+  row.addEventListener("pointermove", point, options)
+  row.addEventListener("pointerleave", leave, options)
+  row.addEventListener("pointercancel", leave, options)
+  row.addEventListener("scroll", measure, options)
+  const size = new ResizeObserver(update)
+  size.observe(row)
+  const items = new MutationObserver(update)
+  items.observe(row, {
+    attributeFilter: ["aria-current", "aria-selected"],
+    childList: true,
+    subtree: true,
+  })
+  document.fonts?.ready.then(() => controller.signal.aborted || update())
+  measure()
+  return () => {
+    controller.abort()
+    size.disconnect()
+    items.disconnect()
+    cancelAnimationFrame(frame)
+  }
+}
+
+/* Figures roll like a mechanical counter. The real text never leaves the node:
+   the wheels are a layer above it, drawn with generated content so they can't be
+   read or copied, and the layer goes away once they settle. Its tags are its own, so
+   a rule such as ".at-reading span" never restyles the digits. */
+type Wheel = { at: number; to: number; speed: number; pull: number; view?: HTMLElement }
+const counters = new WeakMap<HTMLElement, { wheels: Wheel[]; stop: () => void }>()
+const isDigit = (char: string) => char >= "0" && char <= "9"
+
+/** Sets a figure's text and rolls the digits that changed. */
+export function roll(
+  node: HTMLElement,
+  text: string,
+  { from = node.textContent ?? "", turns = 0, delay = 0 } = {}
+) {
+  const last = counters.get(node)
+  if (!last && from === text) return
+  // Places count from the right: going from 9 to 10 adds a wheel on the left.
+  const before: { at: number; speed: number }[] =
+    last?.wheels ??
+    [...from]
+      .filter(isDigit)
+      .reverse()
+      .map((char) => ({ at: Number(char), speed: 0 }))
+  last?.stop()
+  node.textContent = text
+  const source = node.firstChild
+  const box = node.getBoundingClientRect()
+  if (!source || !box.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  const layer = document.createElement("at-counter")
+  layer.setAttribute("aria-hidden", "true")
+  const range = document.createRange()
+  const places = [...text].filter(isDigit).length
+  const wheels: Wheel[] = []
+  let place = places
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+    if (!char.trim()) continue
+    range.setStart(source, i)
+    range.setEnd(source, i + 1)
+    const { left, top, width, height } = range.getBoundingClientRect()
+    const view = document.createElement("at-digit")
+    view.style.cssText = `left:${left - box.left}px;top:${top - box.top}px;width:${width}px;height:${height}px;line-height:${height}px`
+    if (isDigit(char)) {
+      place--
+      const { at, speed } = before[place] ?? { at: 0, speed: 0 }
+      const digit = Number(char)
+      const step = ((((digit - at) % 10) + 15) % 10) - 5
+      const order = places - 1 - place
+      wheels[place] = {
+        at,
+        speed,
+        // A first look rolls up from zero, the later places by a turn or more.
+        to: turns ? digit + (order ? 10 * turns : 0) : at + step,
+        pull: turns ? Math.max(4.6, 7.4 - order * 0.7) : 17,
+        view,
+      }
+      view.dataset.wheel = ""
+      view.style.setProperty("--at-place", String(at))
+    } else view.dataset.char = char
+    layer.append(view)
+  }
+  node.classList.add("at-counting")
+  node.append(layer)
+
+  let frame = 0
+  let then = performance.now() + delay
+  const stop = () => {
+    cancelAnimationFrame(frame)
+    counters.delete(node)
+    node.classList.remove("at-counting")
+    layer.remove()
+  }
+  const turn = (now: number) => {
+    const t = Math.min(0.05, Math.max(0, (now - then) / 1000))
+    if (now > then) then = now
+    let moving = false
+    for (const wheel of wheels) {
+      // A critically damped spring, solved exactly so any frame rate agrees.
+      const gap = wheel.at - wheel.to
+      const drive = (wheel.speed + wheel.pull * gap) * t
+      const decay = Math.exp(-wheel.pull * t)
+      wheel.at = wheel.to + (gap + drive) * decay
+      wheel.speed = (wheel.speed - wheel.pull * drive) * decay
+      moving ||= Math.abs(wheel.at - wheel.to) > 0.004
+      wheel.view?.style.setProperty("--at-place", (((wheel.at % 10) + 10) % 10).toFixed(4))
+    }
+    if (moving) frame = requestAnimationFrame(turn)
+    else stop()
+  }
+  counters.set(node, { wheels, stop })
+  frame = requestAnimationFrame(turn)
+}
+
+/** Rolls a block's figures up from zero the first time it comes into view. */
+export function countOnce(root: Element, selector: string) {
+  if (
+    typeof IntersectionObserver === "undefined" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return () => {}
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.at(-1)?.isIntersecting) return
+    observer.disconnect()
+    for (const node of root.querySelectorAll<HTMLElement>(selector)) {
+      const text = node.textContent ?? ""
+      roll(node, text, { from: text.replace(/\d/g, "0"), turns: 1, delay: 180 })
+    }
+  })
+  observer.observe(root)
+  return () => observer.disconnect()
 }

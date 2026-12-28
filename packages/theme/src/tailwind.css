@@ -44,7 +44,10 @@
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
+  /* A component from the shadcn registry asks for both on focus: its ring is
+     clear, and its field keeps the border it has at rest. */
   --color-ring: var(--ring);
+  --border-color-ring: var(--input);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
@@ -93,7 +96,12 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  /* Focus draws no border, on purpose: these are personal tools and a ring
+     spoils the look. --ring is clear for the same reason. */
+  :focus-visible {
+    outline: none;
   }
   html {
     @apply font-sans;
@@ -557,10 +565,6 @@ figure.plot-figure [aria-label="tip"] text > tspan:last-child {
     }
     [data-slot="slider-thumb"]:active {
       scale: 1.14;
-    }
-    [data-slot="input"]:focus-visible,
-    [data-slot="textarea"]:focus-visible {
-      box-shadow: var(--elevation-control);
     }
   }
 }

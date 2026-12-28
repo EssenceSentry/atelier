@@ -14,7 +14,12 @@ for (const name of ["listening-report", "ui-patterns"])
 const browser = await chromium.launch()
 try {
   for (const reducedMotion of ["no-preference", "reduce"]) {
-    const page = await browser.newPage({ reducedMotion, viewport: { width: 1360, height: 960 } })
+    // West of Greenwich, where a date read in local time would slip to the day before.
+    const page = await browser.newPage({
+      reducedMotion,
+      viewport: { width: 1360, height: 960 },
+      timezoneId: "America/Los_Angeles",
+    })
     const errors = []
     page.on("pageerror", (error) => errors.push(error.message))
     const open = async (name) => {
@@ -25,7 +30,15 @@ try {
     await open("listening-report")
     const paused = reducedMotion === "reduce"
     if (paused) assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
-    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
+    // Entrances end. The light in the bars and behind the featured figure never does.
+    await page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter((motion) => Number.isFinite(motion.effect.getComputedTiming().endTime))
+          .map((motion) => motion.finished)
+      )
+    )
     await page.screenshot({ path: path.join(out, `report-${reducedMotion}.png`), fullPage: true })
     const volume = page.locator(".at-feature .at-metric-value")
     assert.equal(await volume.textContent(), "102,150")
@@ -45,6 +58,20 @@ try {
     assert.equal(
       await page.locator(".at-reading strong").first().textContent(),
       await page.locator(".at-table tbody td").last().innerText()
+    )
+    // The calendar follows the period, and what ended before it leaves the axis.
+    const calendar = page.locator(".at-spans")
+    assert.deepEqual(
+      await calendar.locator(".at-amounts-axis span").allTextContents(),
+      [22, 23, 24, 25, 26, 27, 28].map((day) => `Jun ${day}`)
+    )
+    assert.equal(await calendar.locator(".at-span").count(), 5)
+    const running = calendar.locator(".at-span:not([data-out])")
+    assert.equal(await running.count(), 1)
+    await running.hover()
+    assert.equal(
+      await calendar.locator(".at-tip").innerText(),
+      ["The sound of cities", "June 22 to 28", "7 days"].join("\n")
     )
     const slider = page.getByRole("slider", { name: "Daily plays" })
     await slider.press("Home")

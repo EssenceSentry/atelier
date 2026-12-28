@@ -78,11 +78,11 @@
       transparent 65%
     ),
     radial-gradient(
-      ellipse at 10% 96%,
-      color-mix(in oklab, var(--primary) 26%, transparent),
-      transparent 80%
+      ellipse at 4% 108%,
+      color-mix(in oklab, var(--series-2) 24%, transparent),
+      transparent 68%
     ),
-    color-mix(in oklab, var(--series-3) 12%, var(--card));
+    var(--card);
 }
 .studio-value {
   font: 560 clamp(44px, 5vw, 74px) / 1 var(--ff-heading);

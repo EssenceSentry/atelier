@@ -78,3 +78,64 @@ export function workspaceFindings() {
   }
   return findings
 }
+
+// Focus draws no border in Atelier. Move focus through the controls and compare
+// what is drawn around each one, and around whatever holds it, before and after.
+export function focusFindings() {
+  const findings = []
+  const still = document.createElement("style")
+  still.textContent =
+    "*, ::before, ::after { transition: none !important; animation: none !important }"
+  document.head.append(still)
+  const clear = /(?:transparent|[,/] ?0)\)?(?: |$)/
+  const drawn = (node, pseudo) => {
+    const style = getComputedStyle(node, pseudo)
+    const outline =
+      style.outlineStyle === "none" ||
+      !Number.parseFloat(style.outlineWidth) ||
+      clear.test(style.outlineColor)
+        ? ""
+        : `${style.outlineWidth} ${style.outlineStyle}`
+    const shadow = style.boxShadow.split(/, (?![^(]*\))/).filter((layer) => !clear.test(layer))
+    const border = ["Top", "Right", "Bottom", "Left"].map((side) => {
+      const width = style[`border${side}Width`]
+      return Number.parseFloat(width) ? `${width} ${style[`border${side}Color`]}` : ""
+    })
+    return [outline, border.join(), shadow.join()].join(" | ")
+  }
+  const around = (control) => {
+    const nodes = [control, control.nextElementSibling]
+    for (let node = control.parentElement; node && nodes.length < 6; node = node.parentElement)
+      nodes.push(node)
+    return nodes
+      .filter(Boolean)
+      .flatMap((node) => [undefined, "::before", "::after"].map((pseudo) => drawn(node, pseudo)))
+  }
+  const state = (control) =>
+    ["aria-selected", "aria-pressed", "aria-checked", "aria-expanded"]
+      .map((name) => control.getAttribute(name))
+      .join()
+  const controls = document.querySelectorAll(
+    "a[href], button, input, select, textarea, summary, [tabindex], [contenteditable='true']"
+  )
+  for (const control of [...controls].slice(0, 200)) {
+    if (!control.getClientRects().length || control.disabled) continue
+    document.activeElement?.blur()
+    const [rest, before] = [around(control), state(control)]
+    control.focus({ preventScroll: true })
+    if (document.activeElement !== control || state(control) !== before) continue
+    const now = around(control)
+    const changed = now.findIndex((look, index) => look !== rest[index])
+    if (changed < 0) continue
+    const label = control.getAttribute("aria-label") ?? control.textContent.trim().slice(0, 40)
+    findings.push({
+      issue: "focus-border",
+      control: `${control.localName}${control.className ? `.${String(control.className).split(" ")[0]}` : ""} ${label}`,
+      rest: rest[changed],
+      focused: now[changed],
+    })
+  }
+  document.activeElement?.blur()
+  still.remove()
+  return findings
+}

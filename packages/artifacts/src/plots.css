@@ -1,0 +1,491 @@
+/* Charts from src/plots.js. Marks take the series colours; words never do. */
+.at-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  font-size: 13px;
+  color: var(--ink-2);
+  margin: 0 0 20px;
+}
+.at-legend span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.at-swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--swatch);
+}
+.at-swatch[data-mark="line"] {
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+}
+.at-swatch[data-mark="dash"] {
+  width: 20px;
+  height: 0;
+  border-radius: 0;
+  background: none;
+  border-top: 2px dashed var(--swatch);
+}
+.at-swatch[data-mark="dot"] {
+  border-radius: 50%;
+}
+.at-swatch[data-mark="ring"] {
+  border-radius: 50%;
+  background: none;
+  border: 2px solid var(--swatch);
+}
+.at-swatch[data-mark="band"] {
+  width: 18px;
+  background: color-mix(in oklab, var(--swatch) 24%, transparent);
+}
+.at-swatch[data-mark="faint"] {
+  background: color-mix(in oklab, var(--swatch) 40%, transparent);
+}
+.at-swatch[data-mark="range"] {
+  width: 20px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--swatch) 32%, transparent);
+}
+/* What sits under a chart, such as its figures or a note, keeps clear of its axis. */
+.at-figure-body > * + :is(.at-trend, .at-amounts, .at-metrics, .at-insight, .at-fields) {
+  margin-top: 24px;
+}
+.at-drawing {
+  display: block;
+  max-width: 100%;
+}
+.at-drawing text,
+.at-trend text {
+  font-variant-numeric: tabular-nums;
+}
+.at-halo {
+  stroke: var(--raised);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.at-ring {
+  stroke: var(--raised);
+  stroke-width: 2.5px;
+}
+
+.at-trend-plot {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-radius: 8px;
+}
+.at-trend-plot > svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+.at-tip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  display: grid;
+  gap: 5px;
+  max-width: 260px;
+  padding: 10px 13px 11px;
+  border-radius: 12px;
+  background: var(--popover);
+  color: var(--foreground);
+  box-shadow: var(--elevation-overlay);
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.at-tip[hidden] {
+  display: none;
+}
+.at-tip > strong {
+  font-weight: 550;
+  color: var(--ink-2);
+}
+.at-tip > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.at-tip i {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.at-tip b {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+}
+.at-tip > span > i + b {
+  margin-left: 0;
+}
+.at-tip small {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+/* Rows share one scale through a subgrid, so names and amounts size themselves. */
+.at-amounts {
+  container: at-amounts / inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.at-amounts-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: fit-content(19em) minmax(0, 1fr) max-content;
+  column-gap: 22px;
+  padding-bottom: 30px;
+}
+.at-amounts[data-mark="bar"] .at-amounts-grid {
+  padding-bottom: 0;
+}
+.at-amounts:has(.at-amounts-reference) .at-amounts-grid {
+  padding-top: 26px;
+}
+.at-amounts-heading {
+  grid-area: var(--row) / 1 / auto / -1;
+  margin: 0;
+  padding: 20px 0 4px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+.at-amounts-axis + .at-amounts-heading {
+  padding-top: 2px;
+}
+.at-amounts-row {
+  display: grid;
+  grid-area: var(--row) / 1 / auto / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 50px;
+  border-radius: 10px;
+}
+.at-amounts-label {
+  padding-block: 7px;
+  color: var(--foreground);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.at-amounts-label small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.at-amounts-reading {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--muted-foreground);
+}
+.at-amounts-reading strong {
+  min-width: 2.6em;
+  text-align: right;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.at-amounts-axis {
+  position: relative;
+  grid-area: 1 / 2 / span var(--rows) / 3;
+  margin-inline: 9px;
+}
+.at-amounts-axis i {
+  position: absolute;
+  left: var(--x);
+  inset-block: 0 -6px;
+  border-left: 1px solid var(--border);
+  font-style: normal;
+}
+.at-amounts-axis span {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.at-amounts-axis .at-amounts-reference {
+  inset-block: -4px 0;
+  border-left: 1.5px dashed var(--ink-2);
+}
+.at-amounts-reference span {
+  top: auto;
+  bottom: calc(100% + 2px);
+  color: var(--foreground);
+  font-weight: 600;
+}
+.at-amounts-track {
+  position: relative;
+  height: 20px;
+  margin-inline: 9px;
+}
+.at-amounts-track i {
+  position: absolute;
+  top: 50%;
+  left: var(--x);
+}
+.at-amounts-row {
+  --at-lag: calc(var(--order) * -0.4s);
+  --swatch: var(--series-1);
+  --swatch-start: color-mix(
+    in oklab,
+    var(--swatch) 82%,
+    light-dark(var(--foreground), var(--raised))
+  );
+}
+.at-amounts[data-mark="bar"] :is(.at-amounts-track, .at-amounts-axis) {
+  margin-inline: 0;
+}
+/* Square where it starts, rounded where it ends. */
+.at-amounts-bar,
+.at-amounts-whole {
+  width: var(--w);
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 0 6px 6px 0;
+}
+.at-amounts-bar {
+  min-width: 3px;
+  background: var(--at-satin), linear-gradient(90deg, var(--swatch-start), var(--swatch));
+}
+.at-amounts-bar[data-below] {
+  border-radius: 6px 0 0 6px;
+}
+.at-amounts-whole {
+  background: var(--track);
+}
+.at-amounts-range {
+  width: var(--w);
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--swatch) 38%, transparent);
+}
+.at-amounts-link {
+  width: var(--w);
+  height: 4px;
+  margin-top: -2px;
+  background: color-mix(in oklab, var(--swatch) 50%, transparent);
+}
+/* The ring is a little wider than the dot, so both show when the two values agree. */
+.at-amounts-from {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--raised);
+  border: 2px solid var(--ink-2);
+}
+.at-amounts-value {
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 2.5px solid var(--raised);
+}
+.at-amounts-from + .at-amounts-value {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-width: 1.5px;
+}
+/* Stretches on an axis, from `spans`. They share the rows of `amounts`. */
+.at-spans {
+  --at-hatch: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--foreground) 20%, transparent) 0 1px,
+    color-mix(in oklab, var(--foreground) 5%, transparent) 1px 7px
+  );
+  /* The grey of small text is too heavy for a bar of something that is over. */
+  --at-ended: color-mix(in oklab, var(--muted-foreground) 62%, var(--raised));
+  position: relative;
+}
+.at-amounts[data-mark="span"] .at-amounts-grid {
+  grid-template-columns: fit-content(19em) minmax(0, 1fr);
+  padding-top: calc(var(--levels, 0) * 22px + 4px);
+}
+.at-amounts[data-mark="span"] :is(.at-amounts-track, .at-amounts-axis) {
+  margin-inline: 0;
+}
+.at-spans .at-span {
+  left: calc(var(--x) + 1px);
+  width: calc(var(--w) - 2px);
+  min-width: 4px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 6px;
+  --swatch-start: color-mix(
+    in oklab,
+    var(--swatch) 82%,
+    light-dark(var(--foreground), var(--raised))
+  );
+  background: var(--at-satin), linear-gradient(90deg, var(--swatch-start), var(--swatch));
+}
+.at-spans .at-span[data-faint] {
+  background: color-mix(in oklab, var(--swatch) 40%, transparent);
+}
+.at-spans .at-span[data-out] {
+  min-width: 0;
+  opacity: 0;
+}
+/* Two stretches that touch read as one bar with a seam. */
+.at-span[data-joined~="start"] {
+  border-start-start-radius: 2px;
+  border-end-start-radius: 2px;
+}
+.at-span[data-joined~="end"] {
+  border-start-end-radius: 2px;
+  border-end-end-radius: 2px;
+}
+/* One that runs past the axis fades out at that end. */
+.at-span[data-open="start"] {
+  mask-image: linear-gradient(90deg, transparent, var(--foreground) 44px);
+}
+.at-span[data-open="end"] {
+  mask-image: linear-gradient(-90deg, transparent, var(--foreground) 44px);
+}
+.at-span[data-open="start end"] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--foreground) 44px calc(100% - 44px),
+    transparent
+  );
+}
+.at-spans .at-spans-zone {
+  inset-block: 0;
+  width: var(--w);
+  border: 0;
+  border-radius: 8px;
+  background: var(--at-hatch);
+}
+.at-spans-name {
+  position: absolute;
+  bottom: calc(100% + 3px + var(--level) * 22px);
+  left: var(--x);
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.at-spans .at-amounts-reference {
+  inset-block: calc(-2px - var(--level) * 22px) 0;
+}
+/* A date names the days after its line, which runs down beside it. */
+.at-spans[data-dated] .at-amounts-axis i:not([class*="-"]) {
+  inset-block: 0 -25px;
+}
+.at-spans[data-dated] .at-amounts-axis span {
+  left: 7px;
+  top: auto;
+  bottom: -2px;
+  translate: none;
+}
+.at-spans .at-tip i[data-faint] {
+  opacity: 0.45;
+}
+@container at-amounts (max-width: 34em) {
+  .at-amounts-grid {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 14px;
+  }
+  .at-amounts-row {
+    row-gap: 2px;
+    padding-block: 8px;
+  }
+  .at-amounts-label {
+    padding-block: 0;
+  }
+  .at-amounts-axis {
+    grid-area: 1 / 1 / span var(--rows) / -1;
+  }
+  .at-amounts-track {
+    grid-area: 2 / 1 / auto / -1;
+  }
+  /* A name sits above its marks here, so each row draws its own piece of the grid and
+     no line runs through the words. */
+  .at-amounts-axis :is(i, .at-amounts-reference) {
+    border-color: transparent;
+  }
+  .at-amounts[data-mark="span"] .at-amounts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-spans .at-spans-zone {
+    background: none;
+  }
+  .at-amounts-track::before {
+    content: "";
+    position: absolute;
+    inset: -3px 0 -8px;
+    background: var(--rules, none);
+  }
+  .at-amounts-row > span {
+    position: relative;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .at-trend[data-at-seen] .at-trend-marks {
+    animation: at-sketch 1.1s var(--lumen-ease) backwards;
+  }
+  .at-amounts[data-at-seen] .at-amounts-value {
+    animation: at-bloom 460ms var(--lumen-spring) calc(var(--order) * 60ms + 160ms) backwards;
+  }
+  .at-amounts[data-at-seen] :is(.at-amounts-range, .at-amounts-link) {
+    transform-origin: center;
+    animation: at-rule 620ms var(--lumen-ease) calc(var(--order) * 60ms) backwards;
+  }
+  .at-amounts[data-at-seen] .at-amounts-bar {
+    transform-origin: left;
+    animation: at-rule 760ms var(--lumen-ease) calc(var(--order) * 60ms) backwards;
+  }
+  .at-amounts[data-at-seen] .at-amounts-bar[data-below] {
+    transform-origin: right;
+  }
+  .at-spans .at-span {
+    transition:
+      left 420ms var(--lumen-ease),
+      width 420ms var(--lumen-ease),
+      opacity 200ms;
+  }
+  .at-spans.at-draw[data-at-seen] .at-span {
+    transform-origin: left;
+    animation: at-rule 760ms var(--lumen-ease) calc(var(--order) * 90ms) backwards;
+  }
+  .at-amounts-row {
+    transition: background-color 150ms;
+  }
+}
+@media (hover: hover) {
+  .at-amounts-row:hover {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--hover) 12%,
+      var(--hover) 88%,
+      transparent
+    );
+  }
+}

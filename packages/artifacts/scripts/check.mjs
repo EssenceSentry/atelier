@@ -4,7 +4,7 @@ import http from "node:http"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { chromium } from "playwright"
-import { controlFindings, workspaceFindings } from "./ui-checks.mjs"
+import { controlFindings, focusFindings, workspaceFindings } from "./ui-checks.mjs"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const args = process.argv.slice(2)
@@ -107,6 +107,12 @@ for (const input of inputs) {
         ),
         cellCount: document.querySelectorAll(".at-cell").length,
       }))
+      if (args.includes("--screenshots")) {
+        await page.evaluate(() => scrollTo(0, 0))
+        await page.screenshot({ path: path.join(out, `${label}.png`), fullPage: false })
+      }
+      // Last, because it holds the page's motion still and moves focus around.
+      const focus = await page.evaluate(focusFindings)
       if (
         state.ready !== "true" ||
         state.widgets.some((item) => item.state !== "ready") ||
@@ -114,6 +120,7 @@ for (const input of inputs) {
         state.errors.length ||
         controls.length ||
         workspaces.length ||
+        focus.length ||
         !state.links ||
         errors.length ||
         requests.length
@@ -123,13 +130,10 @@ for (const input of inputs) {
           ...state,
           controls,
           workspaces,
+          focus,
           browserErrors: errors,
           remoteRequests: requests,
         })
-      if (args.includes("--screenshots")) {
-        await page.evaluate(() => scrollTo(0, 0))
-        await page.screenshot({ path: path.join(out, `${label}.png`), fullPage: false })
-      }
       results.push({ label, ...state, controls, workspaces, remoteRequests: requests.length })
     } catch (error) {
       findings.push({ label, error: error.message, browserErrors: errors })

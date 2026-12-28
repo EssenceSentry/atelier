@@ -637,7 +637,7 @@ function Inspector({
               <button
                 type="button"
                 onClick={() => onPin(p)}
-                className="-mx-2 flex pointer-coarse:min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-md px-2 py-2 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                className="-mx-2 flex pointer-coarse:min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-md px-2 py-2 text-left outline-none hover:bg-muted"
               >
                 <LegendMark colour={labelSwatch(p.label)} />
                 <span className="min-w-0 flex-1 truncate">{nameOf(p.id)}</span>

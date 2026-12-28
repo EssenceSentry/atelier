@@ -19,7 +19,10 @@ export async function pack(configFile, output, { release } = {}) {
   const customCSS = config.css ? await readFile(path.resolve(base, config.css), "utf8") : ""
   assertSourceStyles(source, config.source ?? "main.js")
   if (customCSS) assertSourceStyles(customCSS, config.css)
-  const directory = path.resolve(release ?? path.join(root, "dist", config.release ?? "0.1.0"))
+  // Maintainers point the checks at a private build with ATELIER_RELEASE.
+  const directory = path.resolve(
+    release ?? (process.env.ATELIER_RELEASE || path.join(root, "dist", config.release ?? "0.1.0"))
+  )
   const manifest = await readJSON(path.join(directory, "manifest.json")).catch(() => {
     throw new Error(
       `Prebuilt release is missing: ${directory}. Ask the atelier maintainer to build/install it. Packing never runs a compiler.`
@@ -67,7 +70,30 @@ export async function pack(configFile, output, { release } = {}) {
     ts.ScriptKind.JS
   )
   const missing = new Set()
+  // Pictures are named by string literals: ornament: ["coil", "beads"], ornament("coil"),
+  // artwork: "layers", artwork(view, "layers").
+  const pictures = {
+    ornament: new Set(config.ornaments ?? []),
+    artwork: new Set(config.artworks ?? []),
+  }
+  const literals = (kind, node) => {
+    if (!node) return
+    if (ts.isStringLiteralLike(node)) pictures[kind].add(node.text)
+    else if (ts.isArrayLiteralExpression(node))
+      for (const element of node.elements) literals(kind, element)
+    else if (ts.isConditionalExpression(node))
+      for (const choice of [node.whenTrue, node.whenFalse]) literals(kind, choice)
+  }
   const walk = (node) => {
+    if (ts.isPropertyAssignment(node)) {
+      const name = node.name.getText(syntax)
+      if (Object.hasOwn(pictures, name)) literals(name, node.initializer)
+    }
+    if (ts.isCallExpression(node)) {
+      const name = node.expression.getText(syntax).split(".").at(-1)
+      if (name === "ornament") literals(name, node.arguments[0])
+      if (name === "artwork") literals(name, node.arguments[1])
+    }
     if (
       ts.isCallExpression(node) &&
       ts.isPropertyAccessExpression(node.expression) &&
@@ -85,6 +111,17 @@ export async function pack(configFile, output, { release } = {}) {
     ts.forEachChild(node, walk)
   }
   walk(syntax)
+  for (const [kind, folder] of [
+    ["ornament", "ornaments"],
+    ["artwork", "scenes"],
+  ]) {
+    const known = Object.keys(manifest.files)
+      .filter((name) => name.startsWith(`${folder}/`) && !name.includes("-"))
+      .map((name) => path.basename(name, ".webp"))
+    for (const name of pictures[kind])
+      if (!known.includes(name))
+        missing.add(`Unknown ${kind} "${name}". Choose from: ${known.join(", ")}.`)
+  }
   if (missing.size) throw new Error([...missing].join("\n"))
   const capabilities = [
     ...new Set(ordered.flatMap((name) => manifest.families[name].capabilities ?? [])),
@@ -116,6 +153,31 @@ export async function pack(configFile, output, { release } = {}) {
       )
     head.push(
       `<script data-atelier-asset="${name}">${inlineScript((await verify(`${name}.js`)).toString())}</script>`
+    )
+  }
+  const picture = async (name) =>
+    `data:image/webp;base64,${(await verify(`${name}.webp`)).toString("base64")}`
+  if (pictures.ornament.size) {
+    const objects = JSON.parse(await verify("ornaments.json"))
+    const ornaments = {}
+    for (const name of pictures.ornament) {
+      const { about, moves, ...live } = objects[name]
+      ornaments[name] = {
+        day: await picture(`ornaments/${name}`),
+        night: await picture(`ornaments/${name}-night`),
+        shade: await picture(`ornaments/${name}-shade`),
+        live,
+      }
+    }
+    head.push(
+      `<script data-atelier-asset="ornaments">Atelier.addOrnaments(${JSON.stringify(ornaments)})</script>`
+    )
+  }
+  if (pictures.artwork.size) {
+    const stills = {}
+    for (const name of pictures.artwork) stills[name] = await picture(`scenes/${name}`)
+    head.push(
+      `<script data-atelier-asset="scenes">Atelier.addStills(${JSON.stringify(stills)})</script>`
     )
   }
   if (assetNames.size)

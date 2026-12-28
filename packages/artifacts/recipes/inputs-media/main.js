@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Interactive evidence",
   description: "Compare two palettes on the same illustrated landscape.",
+  ornament: "fan",
 })
 // The contours match on the two sides of the comparison so the colour change is easy to see.
 function landscape(sky, horizon, ridge, light) {

@@ -99,9 +99,12 @@
   display: grid;
   align-items: stretch;
 }
+:is(.at-dashboard, .at-explainer) .at-metric:not(.at-feature) {
+  background: var(--at-tile);
+  box-shadow: var(--at-tile-edge);
+}
 .at-feature.at-metric {
-  padding: var(--at-pad, 24px);
-  background: var(--at-feature-fill);
+  padding: var(--at-pad);
   border-radius: var(--at-radius, var(--radius));
   grid-template-columns: minmax(0, 1fr) 35%;
   grid-template-rows: auto 1fr;
@@ -206,17 +209,19 @@
   position: absolute;
   inset: 0;
   clip-path: inset(0 calc(100% - var(--share)) 0 0 round 24px);
-  background: var(--primary);
+  background: var(--at-satin), var(--rank, var(--primary));
   color: var(--primary-foreground);
 }
-.at-rank:nth-child(1) .at-rank-fill {
-  background: var(--series-4);
+.at-rank:nth-child(1) {
+  --rank: var(--series-4);
 }
-.at-rank:nth-child(3) .at-rank-fill {
-  background: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+.at-rank:nth-child(3) {
+  --rank: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+}
+.at-rank:nth-child(4) {
+  --rank: var(--series-2);
 }
 .at-rank:nth-child(4) .at-rank-fill {
-  background: var(--series-2);
   color: light-dark(var(--foreground), var(--primary-foreground));
 }
 .at-donut {

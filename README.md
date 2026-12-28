@@ -6,7 +6,7 @@
 
 **Start your next internal tool with a screen you can already use.** A reviewer can move through a queue and inspect the evidence. An analyst can select observations in a plot and export them. Atelier gives you those interactions, their phone layouts, and the checks that keep them working as you replace the sample data with your own.
 
-**[Component showcase](https://essencesentry.github.io/atelier/?s=examples)** · [Explore the gallery](https://essencesentry.github.io/atelier/) · [Motion playground](https://essencesentry.github.io/atelier/motion.html) · [Artifact recipes](https://essencesentry.github.io/atelier/#artifacts) · [Generate a project](#generate-a-project)
+**[Component showcase](https://essencesentry.github.io/atelier/?s=examples)** · [Explore the gallery](https://essencesentry.github.io/atelier/) · [Motion playground](https://essencesentry.github.io/atelier/motion.html) · [3D pieces](https://essencesentry.github.io/atelier/pieces.html) · [Artifact recipes](https://essencesentry.github.io/atelier/#artifacts) · [Generate a project](#generate-a-project)
 
 Aside turns the review station's queue and evidence pane into a transcript editor. Probability Lab uses the analysis layout to follow a single posterior draw through a model. The examples show how each app adapts the shared layout to a different workflow.
 

@@ -477,9 +477,6 @@
 .rich-table tr:where(:has(input[type="checkbox"]:checked)) td {
   background: var(--primary-soft);
 }
-.rich-table tr:focus-within td {
-  border-block-end-color: var(--primary);
-}
 .rich-table input[type="checkbox"] {
   width: 15px;
   height: 15px;
@@ -549,10 +546,11 @@
   color: var(--foreground);
   font: 12px var(--ff-mono);
 }
-.cell-number:hover,
-.cell-number:focus {
-  border-color: var(--border-strong);
+.cell-number:is(:hover, :focus) {
   background: var(--card);
+}
+.cell-number:hover {
+  border-color: var(--border-strong);
 }
 .rich-table-study select.decision-select {
   min-width: 132px;
@@ -1380,9 +1378,6 @@
 .geometry-measures > span + span {
   border-block-start: 1px solid var(--border);
   padding-block-start: 0.65rem;
-}
-.chat-composer:focus-within {
-  border-color: var(--ring);
 }
 .chat-empty .chat-suggestions {
   width: 100%;

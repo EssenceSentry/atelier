@@ -64,7 +64,7 @@
   height: 31px;
   background: var(--primary-soft);
   color: var(--primary-ink);
-  font: 500 12px var(--ff-mono);
+  font: 600 13px var(--ff-sans);
   border-radius: 50%;
 }
 .at-steps > li:not(:last-child)::after {
@@ -73,6 +73,38 @@
   inset: 37px auto 6px 15px;
   width: 1px;
   background: var(--border-strong);
+}
+/* Steps run across when the list itself is wide, and down in a phone, a panel or
+   half of a pair: below 46em the smallest column outgrows the list. */
+.at-steps {
+  --at-step: 14.5rem;
+  --at-even: 0px;
+  container: at-steps / inline-size;
+  grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(var(--at-step), var(--at-even), (46em - 100%) * 999)), 1fr)
+    );
+  column-gap: clamp(28px, 3vw, 40px);
+}
+.at-steps:has(> :nth-child(5)):not(:has(> :nth-child(7))) {
+  --at-step: 19rem;
+}
+/* Four take four columns or two, since three would leave one on its own. */
+.at-steps:has(> :nth-child(4):last-child) {
+  --at-even: min((4 * var(--at-step) + 6rem - 100%) * 999, 50% - 40px);
+}
+@container at-steps (min-width: 46em) {
+  .at-steps > li,
+  .at-steps > li:last-child {
+    padding: 50px 0 22px;
+  }
+  .at-steps > li:not(:last-child)::after,
+  .at-steps > li::after {
+    content: "";
+    inset: 16px 0 auto 46px;
+    width: auto;
+    height: 1px;
+  }
 }
 .at-steps p,
 .at-insight p,
@@ -115,7 +147,8 @@
   border-radius: 11px;
 }
 .at-detail {
-  background: color-mix(in oklab, var(--foreground) 4%, var(--raised));
+  background: var(--at-tile, color-mix(in oklab, var(--foreground) 4%, var(--raised)));
+  box-shadow: var(--at-tile-edge, none);
   border-radius: var(--radius);
   font-size: 14px;
 }
@@ -179,7 +212,29 @@
 
 .at-citation > span {
   color: var(--primary-ink);
-  font: 500 13px / 1.7 var(--ff-mono);
+  font: 550 13px / 1.75 var(--ff-sans);
+  font-variant-numeric: tabular-nums;
+}
+/* Terms and references pair up once there is room, every item under its own rule. */
+.at-references,
+.at-terms {
+  container: at-pairs / inline-size;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  column-gap: clamp(32px, 4vw, 56px);
+}
+.at-references {
+  display: grid;
+}
+/* Three take three columns or one, since two would leave a hole. */
+:is(.at-references, .at-terms):has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(17rem, (58rem - 100%) * 999)), 1fr));
+}
+@container at-pairs (min-width: 58rem) {
+  .at-terms:has(> :nth-child(3):last-child) > div {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 4px;
+  }
 }
 .at-citation a {
   color: var(--primary-ink);
@@ -230,7 +285,8 @@
 .at-process li {
   position: relative;
   padding: 20px;
-  background: color-mix(in oklab, var(--foreground) 4%, var(--raised));
+  background: var(--at-tile, color-mix(in oklab, var(--foreground) 4%, var(--raised)));
+  box-shadow: var(--at-tile-edge, none);
   border-radius: calc(1.25 * var(--radius));
   color: var(--foreground);
   counter-increment: stage;
@@ -245,7 +301,7 @@
 }
 .at-process strong::before {
   content: counter(stage, decimal-leading-zero) / "";
-  font: 500 12px var(--ff-mono);
+  font: 550 13px var(--ff-sans);
   margin-right: 10px;
   color: var(--primary-ink);
 }
@@ -294,6 +350,47 @@
   opacity: 0.6;
   transform-origin: top;
 }
+@container at-steps (min-width: 46em) {
+  .at-steps > li::after,
+  .at-steps > li:not(:last-child)::after {
+    position: absolute;
+    background: linear-gradient(90deg, var(--primary), var(--border) 45%, transparent);
+    transform-origin: left;
+  }
+}
+/* A wide note sets its point beside its reason, so neither line runs long. */
+.at-insight {
+  container: at-insight / inline-size;
+}
+@container at-insight (min-width: 46em) {
+  .at-insight > div {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 37rem);
+    justify-content: space-between;
+    column-gap: clamp(28px, 3.4vw, 48px);
+  }
+  .at-insight > div > strong {
+    min-width: 9em;
+    padding-top: 3px;
+    font-size: 1.2em;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .at-insight > div > p {
+    margin-top: 4px;
+  }
+}
+.at-figure-title {
+  margin: 0;
+  font: 600 18px / 1.35 var(--ff-sans);
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+.at-figure figcaption:has(> span:empty:only-child) {
+  display: none;
+}
 .at-insight {
   background:
     radial-gradient(
@@ -312,6 +409,26 @@
 .at-citation {
   position: relative;
 }
+/* A long caption stands beside the figure while both fit, and under it otherwise.
+   Beside a tall figure it stays in view as the figure scrolls past. */
+.at-figure[data-side] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px clamp(24px, 3.4vw, 48px);
+}
+.at-figure[data-side] > .at-figure-title {
+  flex: 1 0 100%;
+}
+.at-figure[data-side] > :not(figcaption, .at-figure-title) {
+  flex: 999 1 34rem;
+  min-width: min(100%, 24rem);
+}
+.at-figure[data-side] > figcaption {
+  position: sticky;
+  top: calc(var(--at-top, 60px) + var(--at-nav, 0px) + 28px);
+  flex: 1 1 17rem;
+  align-self: start;
+}
 
 .at-terms > div + div::before,
 .at-figure figcaption::before,
@@ -322,6 +439,17 @@
   height: 1px;
   background: var(--border);
   transform-origin: left;
+}
+@container at-pairs (min-width: 53rem) {
+  .at-terms > div::before,
+  .at-citation::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--border);
+    transform-origin: left;
+  }
 }
 .at-figure figcaption::before {
   background: linear-gradient(to right, var(--primary) 36px, var(--border) 36px);
@@ -381,6 +509,11 @@
   .at-steps[data-at-seen] > li::after {
     animation: at-connect min(540ms, var(--lumen-dur)) var(--lumen-ease)
       calc(80ms + var(--at-beat, 0s)) backwards;
+  }
+  @container at-steps (min-width: 46em) {
+    .at-steps[data-at-seen] > li::after {
+      animation-name: at-rule;
+    }
   }
   .at-terms[data-at-seen] > div::before,
   .at-figure figcaption[data-at-seen]::before,

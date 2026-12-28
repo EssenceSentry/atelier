@@ -1,3 +1,31 @@
+/* A row of links or tabs that never wraps, from slideRow() in motion.ts. An end fades
+   while there is more beyond it, over the last stretch in step with the scroll. */
+[data-at-row] {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+[data-at-row="more"] {
+  --at-fade: 64px;
+  justify-content: flex-start;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--at-fade);
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black min(var(--at-before, 0px), var(--at-fade)),
+    black calc(100% - min(var(--at-after, 0px), var(--at-fade))),
+    transparent
+  );
+}
+[data-at-row="more"] > * {
+  flex-shrink: 0;
+}
+/* The bar of line tabs hangs over the row's edge, which a scrolling row cuts off. */
+[data-at-row="more"] > [data-slot="tabs-indicator"]:not([data-orientation="vertical"]) {
+  margin-bottom: 1px;
+}
 .at-motion-icon {
   width: 1.2em;
   height: 1.2em;
@@ -137,6 +165,37 @@
   100% {
     transform: scale(1);
   }
+}
+
+/* A rolling figure hides its own text and shows a wheel over each digit. The
+   digits are generated content, so reading and copying always get the text. */
+.at-counting {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+}
+at-counter {
+  position: absolute;
+  inset: 0;
+  -webkit-text-fill-color: currentColor;
+  pointer-events: none;
+}
+at-digit {
+  position: absolute;
+  white-space: pre;
+}
+at-digit[data-char]::before {
+  content: attr(data-char) / "";
+}
+at-digit[data-wheel] {
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  mask-image: linear-gradient(transparent, #000 17%, #000 83%, transparent);
+}
+at-digit[data-wheel]::before {
+  content: "0\a 1\a 2\a 3\a 4\a 5\a 6\a 7\a 8\a 9\a 0" / "";
+  display: block;
+  will-change: transform;
+  transform: translateY(calc(var(--at-place) * -100% / 11));
 }
 
 @keyframes at-resolve {

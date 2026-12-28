@@ -14,7 +14,7 @@ function Card({ entry, open }: { entry: Entry; open: (kind: Kind, id: string) =>
     <button
       type="button"
       onClick={() => open(entry.kind, entry.id)}
-      className="panel group flex flex-col gap-4 p-5 text-left outline-none transition-shadow hover:shadow-overlay focus-visible:ring-2 focus-visible:ring-ring"
+      className="panel group flex flex-col gap-4 p-5 text-left outline-none transition-shadow hover:shadow-overlay"
     >
       <div className="flex items-start gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-ink">

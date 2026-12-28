@@ -388,7 +388,7 @@ function ModelEstimate({ channel }: { channel: Channel }) {
 function ReviewerNote({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <details className="group/note">
-      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium text-ink-2 focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-medium text-ink-2 pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
         <ChevronRight aria-hidden className="size-4 group-open/note:rotate-90" />
         {value.trim() ? "Reviewer note" : "Add a note"}
       </summary>
@@ -472,7 +472,7 @@ function Queue({
                     onPick?.()
                   }}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left outline-none",
                     on ? "bg-primary-soft" : "hover:bg-hover"
                   )}
                 >
@@ -749,7 +749,7 @@ function FocusReview({
                 aria-pressed={state.decisions[state.selected] === o.value}
                 onClick={() => answer(o.value)}
                 className={cn(
-                  "flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98]",
+                  "flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold whitespace-nowrap outline-none active:scale-[0.98]",
                   state.decisions[state.selected] === o.value
                     ? "border-primary bg-primary-soft text-primary-ink ring-1 ring-primary"
                     : "hover:border-border-strong hover:bg-hover"
@@ -853,7 +853,7 @@ function SweepReview({ state, dispatch }: { state: State; dispatch: (action: Act
                 aria-selected={filter === value}
                 onClick={() => setFilter(value)}
                 className={cn(
-                  "flex h-7 pointer-coarse:min-h-11 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-7 pointer-coarse:min-h-11 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap outline-none",
                   filter === value
                     ? "bg-raised text-foreground shadow-control"
                     : "text-muted-foreground hover:text-foreground"
@@ -897,7 +897,7 @@ function SweepReview({ state, dispatch }: { state: State; dispatch: (action: Act
                     <button
                       type="button"
                       onClick={() => dispatch({ type: "select", handle: c.handle })}
-                      className="flex min-w-0 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex min-w-0 items-center gap-3 rounded-md text-left outline-none"
                     >
                       <Thumb
                         seed={`${c.handle}-avatar`}
@@ -945,7 +945,7 @@ function SweepReview({ state, dispatch }: { state: State; dispatch: (action: Act
                           aria-label={`${o.label}: ${c.name}`}
                           onClick={() => answer(c.handle, o.value)}
                           className={cn(
-                            "flex h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-md border bg-card px-2.5 text-[13px] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97]",
+                            "flex h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-md border bg-card px-2.5 text-[13px] font-medium whitespace-nowrap outline-none active:scale-[0.97]",
                             saved === o.value
                               ? "border-primary bg-primary-soft text-primary-ink ring-1 ring-primary"
                               : saved
@@ -1327,7 +1327,7 @@ export function ReviewScreen({
                           aria-pressed={on}
                           onClick={() => dispatch({ type: "choose", value: o.value })}
                           className={cn(
-                            "flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11",
+                            "flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium whitespace-nowrap outline-none pointer-coarse:h-11",
                             on
                               ? "border-primary bg-primary-soft text-primary-ink ring-1 ring-primary"
                               : "hover:border-border-strong hover:bg-hover"
@@ -1367,7 +1367,7 @@ export function ReviewScreen({
                     <label
                       key={o.value}
                       className={cn(
-                        "flex w-full cursor-pointer items-center gap-3 rounded-lg border bg-card px-3.5 py-3 text-left transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring/50",
+                        "flex w-full cursor-pointer items-center gap-3 rounded-lg border bg-card px-3.5 py-3 text-left transition-colors",
                         on
                           ? "border-primary bg-primary-soft ring-1 ring-primary"
                           : "hover:border-border-strong hover:bg-hover"

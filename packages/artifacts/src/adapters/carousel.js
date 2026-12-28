@@ -28,7 +28,7 @@ A.register(
       host.append(area)
       embla = EmblaCarousel(area, { loop: false, ...options.embla })
       const tools = ctx.element("div", "at-toolbar")
-      const count = ctx.element("span")
+      const count = ctx.element("span", "at-count")
       const prev = ctx.button("Previous slide", () => embla.scrollPrev(), tools)
       const next = ctx.button("Next slide", () => embla.scrollNext(), tools)
       const selected = () => {

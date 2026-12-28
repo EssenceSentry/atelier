@@ -69,6 +69,16 @@ export function readVizTokens(root: HTMLElement = document.documentElement): Viz
   return tokens
 }
 
+/** A token as it looks on the surface below it, for a renderer that ignores transparency. */
+export function opaque(token: string, surface: string) {
+  const [red, green, blue, alpha = 1] = token.match(/[\d.]+/g)?.map(Number) ?? []
+  const below = surface.match(/[\d.]+/g)?.map(Number) ?? []
+  const mixed = [red, green, blue].map((value, i) =>
+    Math.round(value * alpha + below[i] * (1 - alpha))
+  )
+  return `rgb(${mixed.join(", ")})`
+}
+
 /**
  * Calls back when the direction or mode changes: data-direction or data-theme
  * on <html>, or the system setting while data-theme is unset.

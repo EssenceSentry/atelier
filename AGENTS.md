@@ -11,6 +11,9 @@ working on atelier itself.
 - `packages/kit/src`: the screens, blocks, shadcn components and example data
   that both the gallery and generated projects use. Files import each other
   through `@/`.
+- `packages/artifacts`: the prebuilt notebook runtime, its recipes and the packer for
+  one-off HTML pages. Its 3D objects and live scenes are pictures and code that agents
+  use by name; README.md there says how to change one.
 - `apps/gallery`: renders every screen in both modes; its
   scripts take the screenshots.
 - `template/` and `copier.yml`: the project template. Most of its code is
@@ -44,6 +47,9 @@ commit.
 
 - Colours come from theme tokens. Wrap deliberate content colours in
   `check-colours: off` / `check-colours: on` comments that say why.
+- Focus draws no border: no outline, ring or coloured edge on a control or on what
+  holds it. The owner chose this knowing what it costs in accessibility, so don't
+  add one back or report it as missing.
 - Keep chart series in their validated slot order; never cycle past the last.
 - atelier is general purpose. Example data in `packages/kit/src/lib/sample.ts`
   stays short and generic, because every generated project starts with it.

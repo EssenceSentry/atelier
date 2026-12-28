@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Channel evidence",
   description: "Illustrative review decisions. Sample photographs from NASA and SpaceX.",
+  ornament: "reels",
 })
 const cell = book.cell({ id: "evidence", title: "Reviewed channels" })
 const list = Atelier.stack(cell.view)

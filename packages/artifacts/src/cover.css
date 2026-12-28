@@ -1,0 +1,120 @@
+/* A cover, in any layout: the title on the left and its artwork on the right. */
+.at-notebook .at-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  overflow: hidden;
+  background: var(--raised);
+}
+.at-notebook .at-cover .at-cell-head {
+  position: relative;
+  z-index: 1;
+  padding: clamp(32px, 4vw, 64px) 0 clamp(32px, 4vw, 64px) var(--at-pad);
+}
+.at-notebook .at-cover.at-cell .at-cell-head h2 {
+  font-size: clamp(40px, 5.15vw, 70px);
+  font-weight: 550;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.at-notebook .at-cover .at-kicker {
+  margin-bottom: 24px;
+}
+.at-notebook .at-cover .at-cell-head > p {
+  max-width: 38em;
+  margin-top: 20px;
+  color: var(--ink-2);
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.at-notebook .at-cover .at-cell-body {
+  display: block;
+  padding: 0;
+}
+.at-cover .at-view {
+  position: relative;
+  isolation: isolate;
+}
+.at-cover .at-view > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.at-cover .at-artwork {
+  display: grid;
+  place-items: center;
+}
+.at-cover .at-view > .at-ornament {
+  --at-ornament: min(100%, 430px);
+  margin: 6px auto;
+}
+.at-cover-halo {
+  position: absolute;
+  inset: -15%;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse at 64% 47%,
+    color-mix(in oklab, var(--raised) 80%, transparent),
+    transparent 48%
+  );
+}
+@media (min-width: 801px) {
+  .at-cover .at-view > svg {
+    mask-image: linear-gradient(90deg, transparent 0%, black 24%);
+  }
+}
+@media (max-width: 800px) {
+  .at-notebook .at-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .at-notebook .at-cover .at-cell-head {
+    padding: 26px var(--at-pad) 0;
+  }
+  .at-notebook .at-cover .at-kicker {
+    margin-bottom: 14px;
+  }
+  .at-notebook .at-cover .at-cell-head > p {
+    margin-top: 12px;
+  }
+  .at-notebook .at-cover .at-cell-body {
+    max-width: 470px;
+    width: 100%;
+    margin: auto;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .at-cover .at-view > svg {
+    animation: at-unfold var(--lumen-dur) var(--lumen-ease) backwards;
+  }
+  .at-ribbon polyline {
+    transform-origin: center;
+    animation: at-wave 5.6s ease-in-out var(--phase) infinite paused;
+  }
+  .at-ribbon.at-playing polyline {
+    animation-play-state: running;
+  }
+  .at-cover-halo,
+  .at-cover .at-view > svg {
+    transition: translate 400ms var(--lumen-ease);
+  }
+}
+@keyframes at-unfold {
+  from {
+    opacity: 0.3;
+    transform: translate3d(4%, 0, 0) scale(0.97);
+  }
+}
+@keyframes at-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-21px) skewY(-3deg);
+  }
+  75% {
+    transform: translateY(21px) skewY(3deg);
+  }
+}

@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Conversation interface",
   description: "Local scripted example. No language model or remote service is connected.",
+  ornament: "chat",
 })
 const cell = book.cell({ id: "conversation", title: "Ask about this artifact" })
 Atelier.mount("chat", cell.view, {

@@ -1,20 +1,31 @@
 import {
+  countOnce,
   enterOnce,
   isDark,
   motionIcon,
   observeDetails,
+  observeLive,
   parallax,
   revealTheme,
+  roll,
+  slideRow,
 } from "@atelier/theme/motion"
 import { observeTheme, readVizTokens } from "@atelier/theme/viz"
 import * as React from "react"
 import * as JSX from "react/jsx-runtime"
 import * as ReactDOM from "react-dom"
 import * as ReactClient from "react-dom/client"
+import { createPageArt } from "../../../skills/atelier-artifacts/assets/page-art.js"
 import { metricFigure } from "./figures.js"
+import { ornament, ornamentLayers } from "./ornaments.js"
+import { measure } from "./plots.js"
+import { scenes } from "./scenes.js"
 import "./style.css"
+import "./text.css"
 
 export { bars, donut, gauge, ranking } from "./figures.js"
+export { addOrnaments, ornament, ornamentFrame } from "./ornaments.js"
+export { amounts, draw, legend, spans, trend } from "./plots.js"
 export {
   detail,
   figure,
@@ -25,7 +36,7 @@ export {
   steps,
   terms,
 } from "./reading.js"
-export { motionIcon, parallax, revealTheme }
+export { motionIcon, parallax, revealTheme, roll }
 
 const factories = new Map()
 const handles = new Set()
@@ -103,6 +114,9 @@ export function field(
       const node = element("option", "", item.label)
       node.value = item.value
       input.append(node)
+      // In a row of controls the menu keeps room for this one.
+      if (item.label.length > (wrapper.dataset.longest ?? "").length)
+        wrapper.dataset.longest = item.label
     }
   for (const [key, val] of Object.entries(attrs)) input.setAttribute(key, val)
   if (type === "checkbox") input.checked = Boolean(value)
@@ -111,6 +125,7 @@ export function field(
   const showValue = (next) => {
     if (output) {
       output.textContent = format ? format(next) : String(next ?? "")
+      input.setAttribute("aria-valuetext", output.textContent)
       const min = Number(input.min || 0)
       const max = Number(input.max || 100)
       input.style.setProperty(
@@ -161,6 +176,12 @@ export function stack(parent, { compact = false } = {}) {
   parent.append(root)
   return root
 }
+/** A row for the fields that drive a chart. They share its width and wrap on phones. */
+export function fields(parent) {
+  const root = element("div", "at-fields")
+  parent.append(root)
+  return root
+}
 export function toolbar(parent, { label = "Actions" } = {}) {
   const root = element("div", "at-toolbar")
   root.setAttribute("role", "group")
@@ -168,34 +189,109 @@ export function toolbar(parent, { label = "Actions" } = {}) {
   parent.append(root)
   return root
 }
-export function metrics(parent, items) {
+/** The drifting wash behind a cover, a toned section or a featured figure. */
+function light(tag = "span") {
+  const node = element(tag, "at-light")
+  node.setAttribute("aria-hidden", "true")
+  return node
+}
+/** Figures with their labels. They count up when first seen, and an update rolls
+ * only the digits that change. Size "large" suits two or three that carry a section. */
+export function metrics(parent, items, { size } = {}) {
   const root = element("dl", "at-metrics")
+  if (size) root.dataset.size = size
   parent.append(root)
+  const stop = countOnce(root, ".at-metric-value")
+  let shown = items
+  // A figure stays on one line. The longest one sets the size of its whole row.
+  let width = 0
+  const fit = () => {
+    width = root.clientWidth
+    if (!width) return
+    const values = [...root.querySelectorAll(":scope > .at-metric > .at-metric-value")]
+    for (const value of values) value.style.fontSize = ""
+    const sizes = values.map((value, i) => {
+      const { fontFamily, fontSize, fontWeight, letterSpacing } = getComputedStyle(value)
+      const text = String(shown[i].value)
+      const spacing = text.length * (Number.parseFloat(letterSpacing) || 0)
+      const wide = measure(text, `${fontWeight} ${fontSize} ${fontFamily}`) + spacing
+      return { size: Number.parseFloat(fontSize), room: (0.985 * value.clientWidth) / wide }
+    })
+    const scale = Math.max(0.45, Math.min(...sizes.map(({ room }) => room)))
+    if (scale < 1)
+      for (const [i, value] of values.entries())
+        value.style.fontSize = `${(sizes[i].size * scale).toFixed(2)}px`
+  }
   const update = (next) => {
+    shown = next
     const initial = !root.childElementCount
-    const cards = next.map((item) => {
-      const card = element("div", "at-metric")
-      if (item.featured) card.classList.add("at-feature")
-      card.append(element("dt", "", item.label), element("dd", "at-metric-value", item.value))
-      if (item.note) card.append(element("dd", "at-note", item.note))
-      if (item.figure) {
-        const figure = element("dd", "at-metric-figure")
-        figure.append(metricFigure(item.figure))
-        card.append(figure)
+    while (root.childElementCount > next.length) root.lastChild.remove()
+    next.forEach((item, i) => {
+      const card = root.children[i] ?? root.appendChild(element("div", "at-metric"))
+      card.classList.toggle("at-feature", Boolean(item.featured))
+      card.classList.toggle("at-draw", initial)
+      // Parts stay in place between updates, so a bar glides to its new length and
+      // nothing that floats or drifts starts over.
+      const parts = []
+      const part = (name, tag = "dd") => {
+        const node = card.querySelector(`:scope > .${name}`) ?? element(tag, name)
+        parts.push(node)
+        return node
+      }
+      const decoration = (name) => {
+        const node = part(name)
+        node.setAttribute("aria-hidden", "true")
+        return node
+      }
+      if (item.featured) decoration("at-light")
+      part("at-metric-label", "dt").textContent = item.label
+      const value = part("at-metric-value")
+      if (item.share !== undefined) {
+        if (!(item.share >= 0 && item.share <= 1))
+          throw new Error("A metric's share is a fraction from 0 to 1")
+        const bar = decoration("at-share")
+        if (!bar.firstChild) bar.append(element("i", "at-lit"))
+        bar.style.setProperty("--share", item.share)
+      }
+      if (item.note) part("at-note").textContent = item.note
+      if (item.figure) part("at-metric-figure").replaceChildren(metricFigure(item.figure))
+      if (item.ornament) {
+        const object = decoration("at-metric-ornament")
+        const names = String(item.ornament)
+        if (object.dataset.names !== names) object.replaceChildren(ornament(item.ornament))
+        object.dataset.names = names
       }
       if (item.featured && item.emblem) {
-        const badge = element("dd", "at-emblem")
-        badge.setAttribute("aria-hidden", "true")
-        badge.append(item.emblem)
-        card.append(badge)
+        const badge = decoration("at-emblem")
+        if (badge.firstChild !== item.emblem) badge.replaceChildren(item.emblem)
       }
-      if (initial) card.classList.add("at-draw")
-      return card
+      if (
+        parts.length !== card.childElementCount ||
+        parts.some((node, k) => node !== card.children[k])
+      )
+        card.replaceChildren(...parts)
+      const text = String(item.value)
+      // Off screen there is nothing to watch, and before the first look the count-up is due.
+      if (value.textContent && root.hasAttribute("data-at-seen")) roll(value, text)
+      else value.textContent = text
     })
-    root.replaceChildren(...cards)
+    fit()
   }
   update(items)
-  return { root, update, destroy: () => root.remove() }
+  const resized = new ResizeObserver(() => {
+    if (root.clientWidth !== width) requestAnimationFrame(fit)
+  })
+  resized.observe(root)
+  document.fonts?.ready.then(() => root.isConnected && fit())
+  return {
+    root,
+    update,
+    destroy() {
+      stop()
+      resized.disconnect()
+      root.remove()
+    },
+  }
 }
 export function notice(parent, { title, text = "", tone = "info" }) {
   const root = element("aside", "at-notice")
@@ -205,6 +301,33 @@ export function notice(parent, { title, text = "", tone = "info" }) {
   if (text) root.append(element("p", "", text))
   parent.append(root)
   return root
+}
+const PageArt = createPageArt(React)
+const stills = new Map()
+/** Called by the packed page with {name: data URL}, a still for each scene it names. */
+export function addStills(entries) {
+  for (const [name, still] of Object.entries(entries)) stills.set(name, still)
+}
+/** A live 3D object for the cover. Name a ready-made scene, such as "layers", or pass
+ * GLSL strings for a surface and material with a poster for viewers without WebGL.
+ * See references/3d-artwork.md. */
+export function artwork(parent, art) {
+  if (typeof art === "string" && !scenes[art])
+    throw new Error(`Unknown scene "${art}". Choose from: ${Object.keys(scenes).join(", ")}.`)
+  const { poster = "", ...scene } =
+    typeof art === "string" ? { ...scenes[art], poster: stills.get(art) } : art
+  const root = element("div", "at-artwork")
+  root.setAttribute("aria-hidden", "true")
+  parent.append(root)
+  const react = ReactClient.createRoot(root)
+  ReactDOM.flushSync(() => react.render(React.createElement(PageArt, { scene, poster })))
+  return {
+    root,
+    destroy() {
+      react.unmount()
+      root.remove()
+    },
+  }
 }
 /** Linked views form one bounded desktop workspace within the notebook. */
 export function workspace(cell, { main = "Main view", side, bottom } = {}) {
@@ -261,6 +384,7 @@ export function tabs(parent, { label = "Views", items, value = items?.[0]?.id, o
   list.setAttribute("role", "tablist")
   list.setAttribute("aria-label", label)
   root.append(list)
+  const settle = slideRow(list)
   const marker = element("span", "at-marker")
   marker.setAttribute("aria-hidden", "true")
   const entries = new Map()
@@ -365,6 +489,7 @@ export function tabs(parent, { label = "Views", items, value = items?.[0]?.id, o
       await Promise.all(
         [...entries.values()].flatMap((entry) => entry.owned).map((owner) => owner.destroy?.())
       )
+      settle()
       root.remove()
     },
   }
@@ -415,7 +540,12 @@ export function mount(name, target, initialOptions = {}) {
     console.error(error)
   }
   const ctx = {
-    tokens: () => tokens(host.closest(".at-dashboard, .at-explainer") ?? document.documentElement),
+    // A section can have its own tone, and with it its own colours.
+    tokens: () =>
+      tokens(
+        host.closest(".at-cell[data-tone], .at-dashboard, .at-explainer") ??
+          document.documentElement
+      ),
     fit: Boolean(host.closest(".at-workspace") || host.classList.contains("at-canvas-only")),
     size: () => {
       const style = getComputedStyle(host)
@@ -551,7 +681,12 @@ export function notebook({
   root = document.body,
   navigation = "sidebar",
   layout = "notebook",
+  ornament: opener,
 }) {
+  if (opener && layout !== "notebook")
+    throw new Error(
+      "notebook({ornament}) opens the default layout. Give an explainer a cover section, and a dashboard an object on a cell or a metric."
+    )
   const shell = element("div", "at-notebook")
   const dashboard = layout === "dashboard"
   const explainer = layout === "explainer"
@@ -572,11 +707,25 @@ export function notebook({
   menu.setAttribute("aria-expanded", "false")
   menu.classList.add("at-menu")
   menu.prepend(menuIcon.svg)
-  top.append(element("h1", "", title))
+  const words = [element("h1", "", title)]
+  if (description) words.push(element("p", "at-intro", description))
   const nav = element("nav", "at-nav")
   nav.setAttribute("aria-label", "Notebook sections")
+  const row = nav.appendChild(element("div", "at-nav-row"))
   const main = element("main", "at-main")
-  if (description) (dashboard ? top : main).append(element("p", "at-intro", description))
+  // With an object the title opens the page itself, along with any tools that a page adds.
+  // The bar only keeps the button for the sections.
+  const opening = opener && element("header", "at-opening")
+  const header = opening || top
+  if (opening) {
+    shell.classList.add("at-opens")
+    opening.append(ornament(opener))
+    opening.appendChild(element("div", "at-opening-words")).append(...words)
+    main.append(opening)
+  } else {
+    top.append(words[0])
+    if (words[1]) (dashboard ? top : main).append(words[1])
+  }
   shell.append(top, nav, main)
   root.append(shell)
   const links = new Map()
@@ -615,15 +764,19 @@ export function notebook({
         ".at-donut",
         ".at-bars",
         ".at-legend",
+        ".at-trend",
+        ".at-amounts",
       ].join(",")
     ),
+    observeLive(shell, ".at-cell, .at-opening"),
   ]
   // Each notebook owns its observers and decorative layers.
   const depth = (host, layers) => {
     cleanups.push(parallax(host, layers))
   }
-  const themeToggle = (parent = top) => {
-    const icon = motionIcon("theme", isDark())
+  if (opening) depth(opening, ornamentLayers(opening.firstChild))
+  const themeToggle = (parent = header) => {
+    const icon = motionIcon("theme", !isDark())
     const label = element("span")
     const toggle = button(
       "",
@@ -638,7 +791,8 @@ export function notebook({
       const dark = isDark()
       const word = dark ? "Light mode" : "Dark mode"
       label.textContent = word
-      icon.set(dark)
+      // The icon and the label both name the mode a press leads to.
+      icon.set(!dark)
       toggle.title = word
       toggle.setAttribute("aria-label", word)
     }
@@ -671,7 +825,10 @@ export function notebook({
     }
     mark(id)
   }
+  let current
   const mark = (id) => {
+    if (id === current) return
+    current = id
     for (const [key, link] of links) {
       if (key === id) link.setAttribute("aria-current", "location")
       else link.removeAttribute("aria-current")
@@ -689,6 +846,7 @@ export function notebook({
     if (visible) mark(atEnd ? sections.at(-1).id : visible.id)
   }
   const onHistory = () => go(decodeURIComponent(location.hash.slice(1)), false)
+  if (navigation === "top") cleanups.push(slideRow(row))
   if (!dashboard) window.addEventListener("scroll", onScroll, { passive: true })
   window.addEventListener("popstate", onHistory)
   const resize = new ResizeObserver(() => {
@@ -703,7 +861,7 @@ export function notebook({
   return {
     root: shell,
     main,
-    header: top,
+    header,
     themeToggle,
     depth,
     go,
@@ -717,12 +875,20 @@ export function notebook({
       controls = false,
       span = "full",
       tall = false,
+      tone,
+      ornament: object,
+      artwork: art,
     }) {
       if (!/^[a-zA-Z][\w-]*$/.test(id) || links.has(id))
         throw new Error(`Use a unique simple cell id: ${id}`)
       const section = element("section", "at-cell")
       section.id = id
       if (cover) section.classList.add("at-cover")
+      if (tone) {
+        if (!["tint", "glow", "night"].includes(tone))
+          throw new Error(`Unknown section tone: ${tone}. Use tint, glow or night.`)
+        section.dataset.tone = tone
+      }
       if (dashboard) {
         section.dataset.span = span
         if (tall) section.dataset.tall = ""
@@ -742,14 +908,23 @@ export function notebook({
       const view = element("div", "at-view")
       body.append(view)
       section.append(head, body)
+      if (cover || tone) section.prepend(light())
+      if (object) {
+        const piece = ornament(object)
+        if (cover) view.append(piece)
+        else head.prepend(piece)
+        section.dataset.ornament = ""
+        depth(section, ornamentLayers(piece))
+      }
       main.append(section)
+      if (art) cleanups.push(artwork(view, art).destroy)
       const link = element("a", "", navLabel)
       link.href = `#${id}`
       link.addEventListener("click", (event) => {
         event.preventDefault()
         go(id)
       })
-      nav.append(link)
+      row.append(link)
       links.set(id, link)
       section.style.setProperty("--enter-index", Math.min(sections.length, 3))
       sections.push(section)

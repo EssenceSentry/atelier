@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { families } from "./ornaments/scenes.js"
 import { pack } from "./pack.mjs"
 import { assertSourceStyles, sourceProblems } from "./source-checks.mjs"
 
@@ -135,6 +136,75 @@ try {
   await setup({ css: "custom.css" })
   await writeFile(path.join(temp, "custom.css"), ".at-button {background: #fff}")
   await assert.rejects(() => pack(config, output, { release }), /custom.css:1: literal colour/)
+  checks++
+  // Objects and scenes are named by string literals, and only the named ones are embedded.
+  for (const file of [
+    "ornaments/coil",
+    "ornaments/coil-night",
+    "ornaments/coil-shade",
+    "ornaments/hill",
+    "scenes/waves",
+    "scenes/knot",
+  ]) {
+    await mkdir(path.dirname(path.join(release, file)), { recursive: true })
+    await writeFile(path.join(release, `${file}.webp`), file)
+    manifest.files[`${file}.webp`] = { sha256: hash(file) }
+  }
+  const objects = JSON.stringify({
+    coil: { about: "A spring", moves: "Turns", every: 7, glsl: "coil's shape" },
+    hill: { about: "A peak", moves: "Sinks", every: 9, glsl: "hill's shape" },
+  })
+  await writeFile(path.join(release, "ornaments.json"), objects)
+  manifest.files["ornaments.json"] = { sha256: hash(objects) }
+  await writeFile(path.join(release, "manifest.json"), JSON.stringify(manifest))
+  const embedded = (name) => Buffer.from(name).toString("base64")
+  await setup({}, 'book.cell({cover:true, artwork:"waves"}); A.ornament(wide ? "coil" : ["coil"])')
+  await pack(config, output, { release })
+  const dressed = await readFile(output, "utf8")
+  for (const name of ["ornaments/coil", "ornaments/coil-night", "ornaments/coil-shade"])
+    assert.ok(dressed.includes(`,${embedded(name)}"`), `${name} is missing`)
+  assert.ok(dressed.includes('"live":{"every":7,"glsl":"coil\'s shape"}'))
+  assert.ok(!dressed.includes("hill's shape"))
+  assert.ok(dressed.includes(`,${embedded("scenes/waves")}"`))
+  assert.ok(!dressed.includes(embedded("ornaments/hill")))
+  assert.ok(!dressed.includes(embedded("scenes/knot")))
+  checks++
+  await setup({}, 'Atelier.artwork(host, "knot")')
+  await pack(config, output, { release })
+  assert.ok((await readFile(output, "utf8")).includes(`,${embedded("scenes/knot")}"`))
+  checks++
+  await setup({ artworks: ["knot"] }, "Atelier.artwork(host, name)")
+  await pack(config, output, { release })
+  assert.ok((await readFile(output, "utf8")).includes(`,${embedded("scenes/knot")}"`))
+  checks++
+  await setup({}, 'book.cell({ornament:"spring"}); Atelier.artwork(host, "wave")')
+  await assert.rejects(
+    () => pack(config, output, { release }),
+    /Unknown ornament "spring"\. Choose from: coil, hill\.[\s\S]*Unknown artwork "wave"\. Choose from: waves, knot\./
+  )
+  checks++
+  // The list agents choose from names every picture that ships.
+  const listed = await readFile(
+    path.join(root, "../../skills/atelier-artifacts/references/objects.md"),
+    "utf8"
+  )
+  for (const folder of ["ornaments", "scenes"])
+    for (const file of await readdir(path.join(root, folder))) {
+      const [, name, part] = file.match(/^([a-z]+)(-night|-shade)?\.webp$/)
+      if (!part) assert.ok(listed.includes(`| \`${name}\` |`), `objects.md lacks ${name}`)
+    }
+  checks++
+  // Subjects hold different objects, and each object has its three pictures.
+  const names = Object.values(families).flatMap(({ scenes }) => Object.keys(scenes))
+  assert.deepEqual(
+    names.filter((name, i) => names.indexOf(name) < i),
+    []
+  )
+  const pictures = await readdir(path.join(root, "ornaments"))
+  assert.deepEqual(
+    pictures.sort(),
+    names.flatMap((name) => ["", "-night", "-shade"].map((part) => `${name}${part}.webp`)).sort()
+  )
   checks++
   await setup()
   await writeFile(path.join(release, "core.js"), "tampered")

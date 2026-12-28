@@ -32,10 +32,6 @@
   width: 100%;
   cursor: pointer;
 }
-.json-file:focus-within {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
 .json-workspace {
   display: grid;
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.65fr);

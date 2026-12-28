@@ -1,0 +1,145 @@
+/* A notebook's opening: the title, the page's scope and one object, on the paper itself.
+   It takes the room that the bar and its line of text had, so the first section starts
+   about where it did, and the object hangs over that section's corner. */
+.at-opening {
+  --at-ornament: clamp(148px, 13vw, 186px);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  min-height: calc(var(--at-ornament) - 72px);
+  padding: 0 calc(var(--at-ornament) + 40px) 0 4px;
+}
+.at-opening-words {
+  position: relative;
+  flex: 1 1 18em;
+}
+.at-opening > .at-toolbar {
+  position: relative;
+  margin: 0;
+}
+.at-opening h1 {
+  margin: 0;
+  font: var(--heading-weight) clamp(28px, 0.9rem + 2.1vw, 44px) / 1.06 var(--ff-heading);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.at-opening .at-intro {
+  max-width: 42em;
+  margin: 10px 0 0;
+  font-size: clamp(15px, 0.86rem + 0.2vw, 17px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.at-opening > .at-ornament {
+  --at-ornament: inherit;
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: -48px;
+}
+/* The sections come after the light in the page, so they cover it. */
+.at-opening ~ .at-cell {
+  position: relative;
+}
+/* Two warm lights wander behind the object and fade out before they reach the title. */
+.at-opening::before,
+.at-opening::after {
+  content: "";
+  position: absolute;
+  inset: -190px -170px -210px auto;
+  width: min(640px, 76%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--at-light-1) 58%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.at-opening::before {
+  inset: -120px 60px -190px auto;
+  width: min(560px, 60%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--at-light-2) 30%, transparent),
+    transparent
+  );
+}
+/* The bar only holds the button for the sections, which a wide screen doesn't need. On a
+   phone it floats beside the object, and the list of sections opens below it. */
+.at-opens .at-top {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+@media (min-width: 801px) {
+  .at-opens .at-top {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .at-opens:has(.at-nav a:only-child) .at-top {
+    display: none;
+  }
+  .at-opens .at-top .at-menu {
+    border: 0;
+    background: var(--raised);
+    color: inherit;
+    box-shadow: var(--elevation-control), var(--panel-shadow);
+    pointer-events: auto;
+  }
+  .at-opens .at-nav {
+    top: 0;
+    padding-top: calc(var(--at-top) + 8px);
+  }
+  .at-opening {
+    --at-ornament: clamp(100px, 31vw, 150px);
+    display: flow-root;
+    min-height: 0;
+    padding: 4px 4px 6px;
+  }
+  /* The words flow around the object, so a long one must still fit beside it. */
+  .at-opening h1 {
+    font-size: clamp(22px, 6.7vw, 30px);
+  }
+  .at-opening > .at-ornament {
+    position: relative;
+    inset: auto;
+    float: right;
+    margin: -58px -12px 0 8px;
+    shape-outside: circle(54%);
+  }
+  .at-opening .at-intro {
+    text-wrap: pretty;
+  }
+  .at-opening > .at-toolbar {
+    clear: both;
+    padding-top: 12px;
+  }
+  .at-opens:has(.at-nav a:only-child) .at-opening > .at-ornament {
+    margin-top: -12px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .at-opening::before,
+  .at-opening::after {
+    animation: at-wander 24s steps(180) infinite alternate;
+    animation-play-state: var(--at-flowing, paused);
+  }
+  .at-opening::after {
+    animation-duration: 16s;
+    animation-timing-function: steps(120);
+    animation-direction: alternate-reverse;
+  }
+}
+@keyframes at-wander {
+  from {
+    transform: translate(-12%, 6%);
+  }
+  to {
+    transform: translate(12%, -10%);
+  }
+}

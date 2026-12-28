@@ -116,7 +116,7 @@ css = f'''/*
   --popover-foreground: var(--foreground);
 {inks(base)}  --muted: color-mix(in oklab, var(--foreground) 6%, transparent);
   --input: color-mix(in oklab, var(--foreground) 30%, transparent);
-  --ring: var(--primary);
+  --ring: transparent;
   --primary-soft: color-mix(in oklab, var(--primary) 13%, var(--page));
   --secondary: var(--raised);
   --secondary-foreground: var(--foreground);

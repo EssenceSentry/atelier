@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Unit-level exploration",
   description: "Each block represents one synthetic record.",
+  ornament: "cube",
 })
 const cell = book.cell({ id: "units", title: "Arrange individual records", controls: true })
 const data = Array.from({ length: 240 }, (_, i) => ({
@@ -17,7 +18,12 @@ let chart = "scatterplot",
   color = "group"
 const draw = () => ({
   data,
-  insight: { chart, view: "3d", columns: { uid: "id", x, y, z, color } },
+  // A treemap needs a size. The other layouts give every block the same one.
+  insight: {
+    chart,
+    view: "3d",
+    columns: { uid: "id", x, y, z, color, size: chart === "treemap" ? "z" : undefined },
+  },
 })
 const view = Atelier.mount("sanddance", cell.view, draw())
 Atelier.field(cell.controls, {

@@ -615,6 +615,7 @@ const book = Atelier.notebook({
   title: "Plot gallery",
   description:
     "26 concrete Vega/Vega-Lite charts built from one synthetic dataset. Choose a question, then inspect its native specification.",
+  ornament: "columns",
 })
 for (const recipe of recipes) {
   const cell = book.cell({ id: recipe.id, title: recipe.title, description: recipe.note })

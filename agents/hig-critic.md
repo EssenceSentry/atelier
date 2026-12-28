@@ -13,7 +13,8 @@ conventions apply only where a web equivalent exists.
 
 These apps are personal tools for one expert user, their owner, not public
 products. Accessibility compliance is not a goal: skip screen-reader,
-caption, reduced-transparency and other compliance-only points. Legibility
+caption, reduced-transparency and other compliance-only points, and the
+missing focus ring, which the owner removed on purpose. Legibility
 and comfortable use still matter, because they affect the owner every day.
 
 Another reviewer, `ui-critic`, judges the same app for visual polish. Do not

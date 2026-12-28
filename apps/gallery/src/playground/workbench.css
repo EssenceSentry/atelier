@@ -10,14 +10,6 @@
 .workbench input[type="range"] {
   cursor: pointer;
 }
-.workbench button:focus-visible,
-.workbench a:focus-visible,
-.workbench select:focus-visible,
-.workbench input:focus-visible,
-.workbench textarea:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
 .workbench-nav {
   position: fixed;
   inset: 0 auto 0 0;
@@ -1343,7 +1335,6 @@
   --default-handle-color: var(--card);
   width: 100%;
   border-radius: 5px;
-  outline-color: var(--primary);
 }
 .image-compare-host figure {
   margin: 0;
@@ -2112,8 +2103,7 @@ fieldset.encoding-shelf {
 .sql-editor {
   font-variant-numeric: tabular-nums;
 }
-.sanddance-layouts [aria-pressed="true"],
-.encoding-shelf:focus-within {
+.sanddance-layouts [aria-pressed="true"] {
   box-shadow: inset 0 -2px var(--primary);
 }
 

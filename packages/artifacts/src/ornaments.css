@@ -1,0 +1,201 @@
+/* Ornaments: an object floating over its own shadow. The pictures are square with
+   the object inside a margin, and the shadow's frame is larger than the object's.
+   ornaments.js adds a canvas over the stills once it can draw the object live. */
+.at-ornament {
+  --at-ornament: clamp(190px, 21vw, 300px);
+  position: relative;
+  display: block;
+  width: var(--at-ornament);
+  aspect-ratio: 1;
+  pointer-events: none;
+  user-select: none;
+}
+/* Shadows may reach past the page's edge, which must not make it scroll sideways. */
+.at-notebook:has(.at-ornament) {
+  overflow-x: clip;
+}
+.at-ornament-piece,
+.at-ornament-piece span,
+.at-ornament :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+}
+.at-ornament :is(img, canvas) {
+  width: 100%;
+  height: 100%;
+}
+.at-ornament canvas {
+  opacity: 0;
+}
+.at-ornament [data-part="shade"] {
+  inset: -29.17%;
+}
+/* The live picture has room around the still's frame for the object to lean and jump. */
+.at-ornament [data-part="object"] > canvas {
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+}
+/* The live picture appears over the still, which then goes. The two shadows are
+   translucent, so they trade places instead. */
+[data-live] > [data-part] > canvas {
+  opacity: 1;
+  transition: opacity 450ms ease;
+}
+[data-live] > [data-part] > img {
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+[data-live] > [data-part="object"] > img {
+  transition: opacity 0s 450ms;
+}
+/* Each object is lit twice: a white card's reflection would outline it on a dark
+   one. A night section uses the dark set in either mode. */
+.at-ornament [data-light="night"] {
+  visibility: hidden;
+}
+:is(:root[data-theme="dark"], [data-tone="night"]) .at-ornament [data-light="night"] {
+  visibility: visible;
+}
+:is(:root[data-theme="dark"], [data-tone="night"]) .at-ornament [data-light="day"] {
+  visibility: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .at-ornament [data-light="night"] {
+    visibility: visible;
+  }
+  :root:not([data-theme="light"]) .at-ornament [data-light="day"] {
+    visibility: hidden;
+  }
+}
+/* In a section's header an object hangs from the card's top corner. The words flow
+   around it on a phone and leave it a column on anything wider. */
+.at-cell-head > .at-ornament {
+  --at-ornament: 112px;
+  float: right;
+  margin: calc(-10px - var(--at-pad)) calc(4px - var(--at-pad) / 2) 2px 6px;
+  shape-outside: circle(46%);
+}
+.at-cell[data-ornament]:not(.at-cover) > .at-cell-head:has(> .at-toolbar) {
+  display: flow-root;
+}
+/* A tablet has room to give the words their own column, so a title breaks evenly. */
+@media (min-width: 521px) and (max-width: 800px) {
+  .at-cell[data-ornament]:not(.at-cover) {
+    position: relative;
+  }
+  .at-cell[data-ornament]:not(.at-cover) > .at-cell-head {
+    padding-right: calc(var(--at-pad) + 112px);
+  }
+  .at-cell[data-ornament]:not(.at-cover) > .at-cell-head > .at-ornament {
+    position: absolute;
+    top: -10px;
+    right: calc(var(--at-pad) / 2 + 4px);
+    margin: 0;
+  }
+}
+@media (min-width: 801px) {
+  .at-cell[data-ornament]:not(.at-cover) {
+    --at-ornament: clamp(124px, 12vw, 156px);
+    position: relative;
+  }
+  .at-dashboard .at-cell[data-ornament][data-span="narrow"] {
+    --at-ornament: 108px;
+  }
+  .at-explainer .at-cell[data-ornament]:not(.at-cover) {
+    --at-ornament: clamp(176px, 18.5vw, 236px);
+  }
+  .at-cell[data-ornament]:not(.at-cover) > .at-cell-head {
+    min-height: calc(var(--at-ornament) - 48px);
+    padding-right: calc(var(--at-pad) + var(--at-ornament) + 12px);
+  }
+  .at-cell[data-ornament]:not(.at-cover) > .at-cell-head:has(> .at-toolbar) {
+    display: flex;
+  }
+  .at-cell[data-ornament]:not(.at-cover) > .at-cell-head > .at-ornament {
+    --at-ornament: inherit;
+    position: absolute;
+    top: -30px;
+    right: calc(var(--at-pad) - 14px);
+    margin: 0;
+  }
+}
+/* A group: the first object leads and the rest sit around it. */
+.at-ornament[data-count] > :nth-child(1) {
+  inset: 4% 14% 24%;
+}
+.at-ornament[data-count] > :nth-child(2) {
+  inset: 50% -4% 2% 56%;
+}
+.at-ornament[data-count] > :nth-child(3) {
+  inset: 57% 64% 5% -2%;
+}
+/* It floats about a pixel a second, so fifteen steps a second look smooth and take a
+   quarter of the work. Each keyframe interval takes the steps, five to a rise. */
+@media (prefers-reduced-motion: no-preference) {
+  .at-ornament-piece > * {
+    transition: translate 420ms cubic-bezier(0.2, 0.72, 0.24, 1);
+    animation: at-hover 7s steps(21) infinite alternate;
+    animation-play-state: var(--at-flowing, paused);
+  }
+  .at-ornament-piece > [data-part="shade"] {
+    animation-name: at-hover-shade;
+  }
+  .at-ornament-piece:nth-child(2) > * {
+    animation-duration: 5.6667s;
+    animation-timing-function: steps(17);
+    animation-delay: -2s;
+  }
+  .at-ornament-piece:nth-child(3) > * {
+    animation-duration: 6.3333s;
+    animation-timing-function: steps(19);
+    animation-delay: -4s;
+  }
+}
+@keyframes at-hover {
+  0% {
+    transform: translateY(1.6%) rotate(-0.7deg);
+  }
+  20% {
+    transform: translateY(1.199%) rotate(-0.547deg);
+  }
+  40% {
+    transform: translateY(0.149%) rotate(-0.147deg);
+  }
+  60% {
+    transform: translateY(-1.149%) rotate(0.347deg);
+  }
+  80% {
+    transform: translateY(-2.199%) rotate(0.747deg);
+  }
+  100% {
+    transform: translateY(-2.6%) rotate(0.9deg);
+  }
+}
+/* As the object rises, its shadow slides away and fades. */
+@keyframes at-hover-shade {
+  0% {
+    opacity: 1;
+    transform: translate(0%, 0%) scale(0.985);
+  }
+  20% {
+    opacity: 0.973;
+    transform: translate(0.086%, 0.162%) scale(0.99);
+  }
+  40% {
+    opacity: 0.903;
+    transform: translate(0.311%, 0.587%) scale(1.002);
+  }
+  60% {
+    opacity: 0.817;
+    transform: translate(0.589%, 1.113%) scale(1.018);
+  }
+  80% {
+    opacity: 0.747;
+    transform: translate(0.814%, 1.538%) scale(1.03);
+  }
+  100% {
+    opacity: 0.72;
+    transform: translate(0.9%, 1.7%) scale(1.035);
+  }
+}

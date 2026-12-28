@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Architecture notebook",
   description: "Illustrative system. Replace the topology with the actual deployment.",
+  ornament: "pipes",
 })
 const text = book.cell({ id: "context", title: "Data path" })
 Atelier.mount("markdown", text.view, {

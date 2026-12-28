@@ -1,4 +1,6 @@
-// Small, dependency-free figures for the portable core.
+// Small figures for the portable core.
+import { countOnce, roll } from "@atelier/theme/motion"
+
 function svg(tag, attributes) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag)
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value)
@@ -135,6 +137,7 @@ export function bars(parent, { label, data, format = String, index = data.length
     const mark = document.createElement("span")
     mark.style.setProperty("--height", `${(value / max) * 100}%`)
     mark.style.setProperty("--order", i / data.length)
+    block(mark, "at-lit", undefined, "i")
     plot.append(mark)
     return mark
   })
@@ -258,13 +261,21 @@ export function gauge(parent, items) {
       const { progress, amount, caption } = arcs[i]
       progress.style.strokeDashoffset = 1 - fraction
       progress.style.visibility = fraction ? "visible" : "hidden"
-      amount.textContent = percent(fraction)
+      roll(amount, percent(fraction))
       caption.textContent = label
     })
   }
   update(items)
   parent.append(root)
-  return { root, update, destroy: () => root.remove() }
+  const stop = countOnce(root, ".at-reading strong")
+  return {
+    root,
+    update,
+    destroy() {
+      stop()
+      root.remove()
+    },
+  }
 }
 
 // Each value is a part of the supplied total. The text is never clipped to the fill.
@@ -285,7 +296,7 @@ export function ranking(parent, { data, total, format = String }) {
       if (!row.firstChild) {
         block(row, "at-rank-label")
         block(row, "at-rank-value")
-        const fill = block(row, "at-rank-fill")
+        const fill = block(row, "at-rank-fill at-lit")
         fill.setAttribute("aria-hidden", "true")
         block(fill, "at-rank-label")
         block(fill, "at-rank-value")
@@ -354,7 +365,7 @@ export function donut(parent, { data, index = 0 }) {
     return { button, arc, part }
   })
   function show(active) {
-    amount.textContent = percent(entries[active].part)
+    roll(amount, percent(entries[active].part))
     label.textContent = data[active].label
     entries.forEach(({ button, arc }, i) => {
       button.setAttribute("aria-pressed", String(i === index))

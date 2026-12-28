@@ -7,6 +7,7 @@ const rows = Array.from({ length: 60 }, (_, i) => ({
 const book = Atelier.notebook({
   title: "Linked analysis",
   description: "Synthetic example rows. Replace rows with your evidence.",
+  ornament: "scatter",
 })
 const cell = book.cell({ id: "overview", title: "Score and volume", controls: true })
 const tableCell = book.cell({ id: "records", title: "Selected records" })

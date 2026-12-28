@@ -2,6 +2,7 @@ const book = Atelier.notebook({
   title: "Local SQL notebook",
   description:
     "DuckDB runs in a browser worker. Synthetic rows are bundled here; no database server is connected.",
+  ornament: "silo",
 })
 const cell = book.cell({ id: "query", title: "Aggregate observations" })
 const data = Array.from({ length: 90 }, (_, i) => ({

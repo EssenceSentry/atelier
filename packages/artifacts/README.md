@@ -26,7 +26,8 @@ examples, including a gallery of 26 plot specifications. Read the relevant recip
 instead of learning all underlying libraries at once.
 
 The default notebook is full-width cards from top to bottom, with sidebar anchor links or
-top navigation. Markdown spans the whole card. A controlled visualization uses
+top navigation. Markdown fills its card at a readable line length, in two balanced
+columns when the card is wide. A controlled visualization uses
 `cell({controls:true})`: controls on the left, visualization on the right, one
 element in the notebook flow. On narrow screens they stack within that cell.
 
@@ -37,9 +38,9 @@ windows; records/details scroll locally and compact windows stack. The
 `linked-workspace`, `complex-review`, `architecture-explorer` and dropdown-first
 `recommend` recipes show this workflow. Independent outputs remain normal cells.
 
-For a worked example, start from `explainer`. It combines an illustrated cover,
-captioned figures, process diagrams, glossary, derivation, comparisons, code
-and source notes. See the [reading blocks](../../skills/atelier-artifacts/references/composition.md#illustrated-explainers).
+For a worked example, start from `explainer`. It combines a live 3D cover, objects,
+toned sections, captioned figures, process diagrams, glossary, derivation,
+comparisons, code and source notes. See the [reading blocks](../../skills/atelier-artifacts/references/composition.md#illustrated-explainers).
 
 For a compact overview, start from `listening-report`. Its dashboard layout
 pairs a wide comparison with a headline metric and a breakdown. It stacks in
@@ -48,9 +49,15 @@ covers the figures and their inputs.
 
 ## Contract
 
-`Atelier.notebook({title,description,root?,navigation?,layout?})` returns `cell`, `go`, `header`, `main`
-and `destroy`. `cell({id,title,description?,controls?,span?,tall?})` returns `section`, `header`,
-`view` and optional `controls`. Section ids must be unique simple identifiers.
+`Atelier.notebook({title,description,root?,navigation?,layout?,ornament?})` returns `cell`, `go`,
+`header`, `main` and `destroy`. In the default layout, `ornament` opens the page with its title
+beside one or more objects, and `header` is then that opening.
+`cell({id,title,navLabel?,eyebrow?,description?,controls?,cover?,artwork?,ornament?,tone?,span?,tall?})`
+returns `section`, `header`, `view` and optional `controls`. Section ids must be unique
+simple identifiers. `artwork` names a live scene from `src/scenes.js`, `ornament` one or
+more objects from `ornaments/`, and `tone` is `tint`, `glow` or `night`. The packer reads
+those names from string literals and embeds only the pictures a page uses. A name it can't
+read, such as a computed one, goes in `ornaments` or `artworks` in `artifact.json`.
 
 `Atelier.mount(name,host,options)` returns `ready`, `update(fullOptions)`, `resize`,
 `destroy`, `api`. The adapter owns its empty host, theme changes, native renderer
@@ -129,6 +136,36 @@ state, not a publication mechanism. No package registry or CDN has been publishe
 
 Packing automatically rejects literal colours and palette classes in author JS/custom CSS. Use the shared defaults or tokens. Scope deliberate content/brand colours with `check-colours: off — reason` / `check-colours: on` comments. This is a design-system guard, not a security parser.
 
+3D pieces are versioned as source, together with the stills they start from:
+
+| To change | Edit | Then run |
+|---|---|---|
+| An object | Its subject's file in `scripts/ornaments/families/` | `node scripts/ornaments/render.mjs --only <name>`, `node scripts/build.mjs --only core`, `node scripts/check-ornaments.mjs <name>` and `node scripts/sheets.mjs` |
+| The light or finish of objects | `src/ornaments.glsl.js` | The same for every object |
+| A live scene | `src/scenes.js` | `node scripts/scenes.mjs <name>` and `node scripts/sheets.mjs` |
+| The light or finish of live scenes | `skills/atelier-artifacts/assets/page-art.js` | `node scripts/scenes.mjs` and `node scripts/sheets.mjs` |
+
+Rendering needs a GPU. `scripts/sheets.mjs` writes a picture sheet for each subject and the
+list of names that agents choose from.
+
+An object is a distance field, `scene(p)`, with a `material(p, part)` and a `move(t)` that
+poses it for a loop of `every` seconds. The loop starts at the still and ends where it
+began, so nothing jumps when the live drawing takes over. For the list, `about` says what it
+shows and, after a colon, what it suits, and `moves` what it does. An object that reaches
+further than 1.35 from its centre needs a larger `bound`. If parts vanish when it leans,
+`scene` overestimates a distance there. A row of repeated parts often does, because it looks
+only at the nearest one. `LIMIT(distance)` then keeps a ray from passing the next. Don't
+shorten `r.x` yourself, since shadows would take that for a part close by.
+
+`piece()` in `scripts/ornaments/piece.js` is the short way to write one: list the parts, each
+with the letter of its colour, and set the globals that move them. Copy an entry close to what
+you need. `src/ornaments.glsl.js` has the shapes, colours and timing it can use.
+
+Endless motion must stay cheap. `src/ornament-live.js` draws all objects in one WebGL 2
+context, only near the screen, and smaller or at 30 frames a second where the graphics chip
+is slow. CSS loops animate transforms only, in steps, and pause off screen with
+`--at-flowing`. Set `ATELIER_RELEASE` to try the checks against a private build.
+
 When adding a family, add its native adapter, catalog entry, recipe, family skill
 reference, capability declaration and verification. Keep the native configuration
 available. Do not invent a universal chart grammar. Treat callback/DOM options as
@@ -141,8 +178,8 @@ non-serializable and include lifecycle/disposal checks for stateful renderers.
 themes in both modes at desktop/mobile sizes, and writes results under
 `output/playwright/artifacts`. Add `--screenshots` for plots or custom diagrams
 that need visual inspection. Standard UI relies on shared defaults and automated
-checks. The checker detects render errors, broken section targets, overflow and
-unexpected network requests. `node scripts/check-interactions.mjs` exercises
+checks. The checker detects render errors, broken section targets, overflow,
+borders drawn on focus and unexpected network requests. `node scripts/check-interactions.mjs` exercises
 filtering, native geometry, canvas tabs, SQL, exports, chat, neural training,
 weight reload/disposal, trained-state resizing and touch target sizes.
 `node scripts/check-explainer.mjs` checks the illustrated example, including
@@ -150,6 +187,15 @@ the simulation, comparison, math, code, mobile navigation, theme transitions and
 
 `node scripts/check-dashboard.mjs` exercises period changes, chart values,
 keyboard input, resizing and reduced motion on a packed report.
+
+`node scripts/check-opening.mjs` checks notebooks that open with an object: what the
+pointer moves, where a page's own tools go, the phone's list of sections, and that no
+word runs under the object.
+
+`node scripts/check-ornaments.mjs` draws every object through its loop, upright and
+leaning. Each has to stay inside its picture, start as its still, never jump and keep its
+light when small. On a packed page they come alive in view, rest off screen and fall back
+to their stills.
 
 `node scripts/check-composition.mjs` tests shared UI state, lazy tabs, stable table
 updates, code syntax, media controls, readable diagram layout, camera preservation,

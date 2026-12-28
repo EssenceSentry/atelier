@@ -417,10 +417,6 @@
   opacity: 0;
   cursor: ew-resize;
 }
-.ac-compare:focus-within {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-}
 .ac-switcher {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -532,11 +528,6 @@
   margin: 0;
   opacity: 0;
   cursor: pointer;
-}
-.ac-segment label:has(:focus-visible),
-.ac-switcher [role="tab"]:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
 }
 .ac-stepper [role="tab"] span {
   border-radius: 50%;

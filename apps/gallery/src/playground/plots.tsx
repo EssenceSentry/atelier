@@ -29,8 +29,8 @@ function Plot({
     if (!host) return
     const resize = new ResizeObserver(([box]) => setWidth(Math.floor(box.contentRect.width)))
     const intersection = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        if (entries.at(-1)?.isIntersecting) {
           setVisible(true)
           intersection.disconnect()
         }

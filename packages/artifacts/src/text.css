@@ -1,0 +1,236 @@
+/* Running text and tables: how long text falls into columns, how findings and
+   figures line up, and how a wordy table reads on a phone. It loads after
+   style.css, whose plain text and table rules it refines. */
+/* Running text sets in columns of a comfortable width once there is room for
+   two. The count follows the text's own width, so a phone, a panel or half of a
+   pair keeps one. src/adapters/runs.ts groups the text. */
+.at-notebook {
+  --at-gutter: clamp(32px, 3.4vw, 56px);
+}
+.at-explainer .at-pair {
+  column-gap: var(--at-gutter);
+}
+.at-run {
+  columns: 3 26em;
+  column-gap: var(--at-gutter);
+  orphans: 3;
+  widows: 3;
+}
+.at-run > :first-child {
+  margin-top: 0;
+}
+.at-run > :last-child {
+  margin-bottom: 0;
+}
+.at-run + .at-run {
+  margin-top: 1.4em;
+}
+.at-run[data-layout="columns"]:not(:has(> [data-findings]:last-child))
+  + .at-run:not(:has(> [data-findings]:first-child)) {
+  border-top: 1px solid var(--border);
+  padding-top: 1.4em;
+}
+.at-run + :not(.at-run),
+:not(.at-run) + .at-run {
+  margin-top: 1.4em;
+}
+.at-run :is(li, blockquote, h3, h4, h5, h6) {
+  break-inside: avoid;
+}
+.at-run :is(h3, h4, h5, h6) {
+  break-after: avoid;
+}
+.at-run[data-layout="lede"],
+.at-run[data-layout="beside"] {
+  columns: auto;
+}
+/* Items that open with a bold phrase read as findings: a rule, no bullet. Numbered
+   ones keep their number. */
+.at-notebook .at-prose :is(ul, ol)[data-findings] {
+  list-style: none;
+  padding: 0;
+  margin-block: 0;
+}
+.at-notebook .at-prose :is(ul, ol)[data-findings] > li {
+  margin: 0;
+  padding: 0.85em 0 1.15em;
+  border-top: 1px solid var(--border);
+}
+.at-notebook .at-prose :is(ul, ol)[data-findings] > li > p {
+  margin: 0;
+}
+.at-notebook .at-prose ol[data-findings] > li {
+  position: relative;
+  padding-left: 1.8em;
+}
+.at-notebook .at-prose ol[data-findings] > li::before {
+  content: counter(list-item) ".";
+  position: absolute;
+  left: 0;
+  color: var(--primary-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@container at-prose (min-width: 54em) {
+  .at-run[data-layout="lede"] {
+    max-width: 45em;
+  }
+  .at-prose:first-child > .at-run[data-layout="lede"] > p {
+    font-size: 1.18em;
+    line-height: 1.55;
+  }
+  .at-prose:not(:first-child) > .at-run[data-layout="lede"]:has(> p) {
+    max-width: 34em;
+  }
+  .at-run[data-layout="beside"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--at-gutter);
+  }
+  .at-run[data-layout="beside"] > :first-child {
+    grid-row: 1 / span 9;
+    margin-bottom: 0;
+  }
+  .at-run[data-layout="beside"] > :nth-child(n + 2) {
+    grid-column: 2;
+  }
+  /* Margins don't collapse in a grid. */
+  .at-run[data-layout="beside"] > :nth-child(n + 2) {
+    margin-top: 0;
+  }
+}
+/* Tables, in running text and in a table widget. */
+/* A table is wider than the text by its cells' padding, so words line up with
+   the rest of the card and row tints reach past them. */
+.at-notebook {
+  --at-cell-pad: 14px;
+  @media (max-width: 1100px) {
+    --at-cell-pad: 10px;
+  }
+  @media (max-width: 520px) {
+    --at-cell-pad: 7px;
+  }
+}
+.at-prose-table,
+.at-widget > .at-table-wrap {
+  margin-inline: calc(-1 * var(--at-cell-pad));
+}
+.at-prose-table :is(th, td) {
+  overflow-wrap: normal;
+}
+.at-notebook .at-table :is(th, td),
+.at-notebook .at-prose .at-prose-table :is(th, td) {
+  padding-inline: var(--at-cell-pad);
+}
+.at-workspace .at-table-wrap {
+  margin-inline: 0;
+}
+.at-prose-table td:first-child {
+  color: var(--foreground);
+  font-weight: 550;
+}
+.at-prose-table td[data-numeric="true"] {
+  white-space: nowrap;
+}
+/* Wordy tables stack on a narrow page: a row becomes a titled group. One with long
+   names needs more room, so its frame answers the query in larger ems and stacks on a
+   tablet too. */
+.at-prose-table:has(> [data-stack="tablet"]) {
+  container: at-prose / inline-size;
+  font-size: 1.45em;
+}
+.at-prose-table > [data-stack="tablet"] {
+  font-size: calc(1em / 1.45);
+}
+@container at-prose (max-width: 36em) {
+  .at-prose-table > table[data-stack] {
+    display: block;
+    width: auto;
+    min-width: 0;
+    padding-inline: var(--at-cell-pad);
+  }
+  .at-prose-table > [data-stack] thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .at-prose-table > [data-stack] :is(tr, td) {
+    display: block;
+  }
+  .at-prose-table > [data-stack] tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    column-gap: var(--at-gutter);
+  }
+  .at-notebook .at-prose-table > [data-stack] tr {
+    padding-block: 14px;
+    border-top: 1px solid var(--border);
+  }
+  /* The column's name floats in the margin, so a cell of several parts still flows
+     as one line of text beside it. */
+  .at-notebook .at-prose .at-prose-table > [data-stack] td {
+    --at-name: clamp(6.5em, 34cqi, 8em);
+    display: flow-root;
+    padding: 3px 0 3px calc(var(--at-name) + 12px);
+    border: 0;
+    text-align: start;
+  }
+  .at-prose-table > [data-stack] td::before {
+    content: attr(data-label);
+    float: left;
+    width: var(--at-name);
+    margin-left: calc(-12px - var(--at-name));
+    text-wrap: balance;
+    color: var(--muted-foreground);
+    font-weight: 450;
+  }
+  .at-notebook .at-prose .at-prose-table > [data-stack] td:first-child {
+    display: block;
+    padding: 3px 0 4px;
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .at-prose-table > [data-stack] td:first-child::before {
+    content: none;
+  }
+}
+.at-prose-table > table:not(:has(th:nth-child(3))) {
+  width: auto;
+  min-width: min(100%, 26em);
+}
+.at-notebook :is(.at-table, .at-prose-table) thead th {
+  border-bottom-color: var(--border-strong);
+}
+/* A toned section shows through its table, so the heading can't cover rows. */
+.at-cell[data-tone] :is(.at-table, .at-prose-table) thead th {
+  position: static;
+  background: none;
+}
+:is(.at-table, .at-prose-table) [data-numeric="true"] {
+  text-align: end;
+}
+/* A number in the first column names its row, so it stays at the edge. */
+.at-table :is(th, td):first-child {
+  text-align: start;
+}
+.at-notebook :is(.at-table, .at-prose-table) tbody tr:is(:hover, :focus-within) {
+  background: linear-gradient(90deg, transparent, var(--hover) 6%, var(--hover) 94%, transparent);
+}
+.at-notebook :is(.at-table, .at-prose-table) tbody tr[data-highlight] {
+  background: linear-gradient(90deg, var(--primary-soft), transparent);
+}
+:is(.at-table, .at-prose-table) tr[data-highlight] td {
+  color: var(--foreground);
+  font-weight: 600;
+}
+:is(.at-table, .at-prose-table) tr[data-highlight] td:first-child {
+  box-shadow: inset 3px 0 var(--primary);
+}
+/* A numeric heading keeps its arrow on the inside, so words end above the figures. */
+.at-table th[data-numeric="true"]:not(:first-child) .at-button {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+}
+.at-notebook .at-table th[data-numeric="true"]:not(:first-child) .at-sort {
+  margin-inline: 0 4px;
+}

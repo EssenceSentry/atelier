@@ -2,6 +2,7 @@ const book = Atelier.notebook({
   title: "Rich data inspection",
   description:
     "Synthetic records. Edits persist in this page session; export saves the current rows.",
+  ornament: "index",
 })
 // Each synthetic preview uses its own trace. The full score stays numeric for sorting and export.
 function preview(i) {

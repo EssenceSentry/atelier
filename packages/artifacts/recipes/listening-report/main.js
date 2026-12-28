@@ -33,6 +33,7 @@ const feature = book.cell({ id: "plays", title: "Total plays", span: "narrow" })
 const breakdown = book.cell({ id: "devices", title: "Playback devices", span: "narrow" })
 const chart = book.cell({ id: "trend", title: "Daily plays", span: "wide" })
 const records = book.cell({ id: "weeks", title: "Weekly totals", span: "narrow" })
+const promoted = book.cell({ id: "promotions", title: "Promotions" })
 const number = (n) => n.toLocaleString("en-US")
 const actions = Atelier.toolbar(book.header, { label: "Reporting period" })
 const options = [7, 14, 28]
@@ -66,7 +67,24 @@ band.setAttribute(
 )
 band.setAttribute("fill", "currentColor")
 headphones.append(band)
-let table, gauge, ranking, donut
+// Day 1 is Monday, June 1. A show can be promoted more than once.
+const date = (day) => `2026-06-${String(day).padStart(2, "0")}`
+const promotions = [
+  {
+    label: "The sound of cities",
+    spans: [
+      [1, 7],
+      [22, 28],
+    ],
+  },
+  { label: "Night Radio", spans: [[8, 14]] },
+  { label: "Off Script", spans: [[12, 18]] },
+  { label: "Tempo", spans: [[15, 21]] },
+].map(({ label, spans }) => ({
+  label,
+  spans: spans.map(([from, to]) => ({ from: date(from), to: date(to) })),
+}))
+let table, gauge, ranking, donut, calendar
 function render() {
   buttons.forEach((button, i) => {
     button.setAttribute("aria-pressed", String(options[i] === days))
@@ -111,6 +129,13 @@ function render() {
     format: number,
     index: rows.findIndex((d) => d.value === top),
   })
+  const weeks = {
+    label: "Days each show was promoted",
+    x: { min: date(29 - days), max: date(28) },
+    rows: promotions,
+  }
+  if (calendar) calendar.update(weeks)
+  else calendar = Atelier.spans(promoted.view, weeks)
   const settings = {
     search: false,
     data: weekTotals.map((value, i) => ({

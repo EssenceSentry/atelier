@@ -9,7 +9,7 @@ const recipes = JSON.parse(await readFile(path.join(root, "recipes/index.json"),
 await mkdir(output, { recursive: true })
 for (const recipe of recipes)
   await pack(path.join(root, "recipes", recipe.path), path.join(output, `${recipe.id}.html`))
-const source = `const book=Atelier.notebook({title:"Atelier artifact recipes",description:"Prebuilt native-library integrations, shared themes and plain JavaScript authoring. These examples use synthetic data."});
+const source = `const book=Atelier.notebook({title:"Atelier artifact recipes",description:"Prebuilt native-library integrations, shared themes and plain JavaScript authoring. These examples use synthetic data.",ornament:"drawers"});
 const intro=book.cell({id:"workflow",title:"One-off authoring"});
 Atelier.mount("markdown",intro.view,{source:"Copy a recipe, edit its data and native configuration, then package the prebuilt assets. No repository, installation or compilation is needed in the artifact folder. Each recipe has its own delivery profile. The first three-task Luna benchmark is recorded, including its limitations and maintainer fixes."});
 for(const recipe of ${JSON.stringify(recipes)}){const cell=book.cell({id:recipe.id,title:recipe.id.replaceAll('-',' '),description:recipe.families.join(' · ')});const link=Atelier.element('a','at-button','Open working example');link.href=recipe.id+'.html';cell.view.append(link,Atelier.element('p','at-note',recipe.profile+' profile'+(recipe.id==='sql'?' · HTTP + sibling worker/WASM assets required':'')));}`

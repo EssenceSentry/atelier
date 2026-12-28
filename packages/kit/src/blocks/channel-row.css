@@ -51,10 +51,6 @@
   color: var(--muted-foreground);
   font-size: 0.8em;
 }
-.channel-row :is(a, button, summary):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
 .channel-row-summary p,
 .channel-row dl {
   color: var(--ink-2);

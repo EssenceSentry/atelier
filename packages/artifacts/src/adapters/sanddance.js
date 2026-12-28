@@ -1,3 +1,4 @@
+import { opaque } from "@atelier/theme/viz"
 import * as SandDance from "@msrvida/sanddance"
 
 const A = globalThis.Atelier
@@ -18,7 +19,11 @@ A.register(
       onSelectionChanged: (search, index, rows) => current.onSelection?.(rows ?? [], search, index),
       ...initial.viewer,
     })
-    const render = async (options) => {
+    // SandDance divides by its durations. Zero would leave the previous drawing on the canvas,
+    // so a change without a transition takes a millisecond.
+    const still = { position: 1, stagger: 0, view: 1 }
+    const travel = { position: 700, stagger: 100, view: 400 }
+    const render = async (options, transitionDurations = still) => {
       current = options
       const t = ctx.tokens()
       legend.replaceChildren()
@@ -47,15 +52,17 @@ A.register(
           )
         )
       viewer.options.fontFamily = t.font
+      // SandDance needs every one of these: it stops at the first that is missing.
       viewer.options.colors = {
         backgroundColor: t.surface,
         defaultCube: t.series[0],
         activeCube: t.primary,
         hoveredCube: t.ink,
         selectedCube: t.primary,
-        axisLine: t.axis,
+        axisSelectHighlight: t.primary,
+        axisLine: opaque(t.axis, t.surface),
         axisText: t.text,
-        gridLine: t.grid,
+        gridLine: opaque(t.grid, t.surface),
       }
       vega.scheme("atelier-artifact", t.series)
       const insight = {
@@ -63,21 +70,31 @@ A.register(
         view: "3d",
         scheme: "atelier-artifact",
         hideLegend: false,
+        // Blocks of one size are specks by default.
+        signalValues:
+          (options.insight?.chart ?? "scatterplot") === "scatterplot" &&
+          !options.insight?.columns?.size
+            ? { Chart_PointScaleSignal: 14 }
+            : undefined,
         ...options.insight,
         size: { width: area.clientWidth, height: area.clientHeight },
       }
       const result = await viewer.render(
         {
           insight,
-          setup: { transitionDurations: { position: 0, stagger: 0, view: 0 }, ...options.setup },
+          setup: { transitionDurations, ...options.setup },
         },
         options.data
       )
       if (result.specResult.errors?.length) throw new Error(result.specResult.errors.join(" · "))
+      // The render resolves as the blocks set off.
+      const { position, stagger } = transitionDurations
+      await new Promise((resolve) => setTimeout(resolve, position + stagger + 60))
     }
     await render(initial)
     return {
-      update: render,
+      update: (options) =>
+        render(options, matchMedia("(prefers-reduced-motion: reduce)").matches ? still : travel),
       resize: () => render(current),
       destroy: () => viewer.finalize(),
       api: {
