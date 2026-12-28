@@ -56,9 +56,7 @@ async function straightEdge(png) {
 /** The lights behind a scene fade out, which measures about 5 here. A box that cuts them off in a
  * line measures over 25, and shows only on a window wider than the page's column. */
 async function assertLightsFade(page) {
-  const size = page.viewportSize()
-  await page.setViewportSize({ width: 1920, height: 1080 })
-  const lightsOnly = await page.addStyleTag({
+  await page.addStyleTag({
     content: `.catalog * { visibility: hidden !important }
       .catalog .catalog-art { visibility: visible !important }`,
   })
@@ -73,12 +71,19 @@ async function assertLightsFade(page) {
     const edge = await page.evaluate(straightEdge, (await page.screenshot()).toString("base64"))
     assert.ok(edge < 15, `the lights end in a straight line (${edge.toFixed(1)}) on ${page.url()}`)
   }
-  await lightsOnly.evaluate((style) => style.remove())
-  await page.setViewportSize(size)
 }
 
 const browser = await chromium.launch()
+// A picture waits for the live pieces to be redrawn, which took a runner 27 of the 30 seconds it has.
+const without3D = await chromium.launch({ args: ["--disable-3d-apis"] })
 try {
+  for (const path of ["", "pieces.html"]) {
+    const wide = await without3D.newPage({ viewport: { width: 1920, height: 1080 } })
+    await wide.goto(new URL(path, home).href)
+    await wide.locator(".catalog-art").waitFor()
+    await assertLightsFade(wide)
+  }
+
   const page = await browser.newPage()
   const errors = []
   page.on("pageerror", (error) => errors.push(error.message))
@@ -106,7 +111,6 @@ try {
   assert.deepEqual(await page.evaluate(covered), [])
   await page.setViewportSize({ width: 1280, height: 720 })
   assert.deepEqual(await page.evaluate(covered), [])
-  await assertLightsFade(page)
   const featured = await page
     .locator(".featured a")
     .evaluateAll((links) => links.map((a) => a.href))
@@ -140,7 +144,6 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
     assert.deepEqual(await page.evaluate(covered), [])
   }
-  await assertLightsFade(page)
   assert.equal(await page.locator(".piece-shelf .at-ornament").count(), Object.keys(objects).length)
   await page.waitForFunction(
     `(${drawn})([...document.querySelectorAll(".pieces img")].filter((i) => i.checkVisibility()))`
@@ -191,5 +194,5 @@ try {
     "Gallery, 3D pieces, motion, standalone recipes, screen preview, notebook SQL worker and existing example link passed."
   )
 } finally {
-  await browser.close()
+  await Promise.all([browser.close(), without3D.close()])
 }
