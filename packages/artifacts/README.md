@@ -187,8 +187,9 @@ the simulation, comparison, math, code, mobile navigation, theme transitions and
 keyboard input, resizing and reduced motion on a packed report.
 
 `node scripts/check-ornaments.mjs` draws every object through its loop, upright and
-leaning. Each has to stay inside its picture, start as its still and never jump. On a
-packed page they come alive in view, rest off screen and fall back to their stills.
+leaning. Each has to stay inside its picture, start as its still, never jump and keep its
+light when small. On a packed page they come alive in view, rest off screen and fall back
+to their stills.
 
 `node scripts/check-composition.mjs` tests shared UI state, lazy tabs, stable table
 updates, code syntax, media controls, readable diagram layout, camera preservation,

@@ -166,12 +166,16 @@ float pass(inout vec3 p, inout vec3 d, inout float part, inout vec3 weight, inou
   d = dot(out_, out_) > 0. ? out_ : reflect(d, n);
   weight *= (1. - f)*exp(-(1. - m.color)*path*2.6);
   p -= n*.012;
-  float t = 0.;
+  // The side it leaves is close as well, so a near miss counts from where it comes closer.
+  float t = 0., before = 0.;
+  bool nearing = false;
   vec3 miss = vec3(0, 1e3, 0);
   for (int i = zero; i < 64; i++) {
     vec2 s = scene(p + d*t);
     if (s.x < .001) { p += d*t; part = s.y; return 1.; }
-    if (t > .05 && s.x < miss.y) miss = vec3(t, s);
+    nearing = nearing || s.x < before;
+    if (nearing && s.x < miss.y) miss = vec3(t, s);
+    before = s.x;
     t += s.x;
     if (t > bound*2.5) break;
   }
@@ -181,6 +185,13 @@ float pass(inout vec3 p, inout vec3 d, inout float part, inout vec3 weight, inou
 #endif
 /* The picture's colour for a ray that meets a part at p, with its own cover. */
 vec4 finish(vec3 p, vec3 d, float part, float fine) {
+  // Shapes are drawn half a pixel smaller, which leaves a ray at the middle of a thin wall
+  // or past it. What shows is the face it came through.
+  for (int i = zero; i < 16; i++) {
+    float h = scene(p).x;
+    if (h > -.0008) break;
+    p += d*h;
+  }
 #ifdef CLEAR_PARTS
   vec3 weight = vec3(1), glow = vec3(0);
   float met = 1.;

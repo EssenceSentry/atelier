@@ -6,11 +6,11 @@
 
    Each object is drawn through its loop, upright and leaning as far as the pointer can
    turn it. It has to stay inside its picture and its bound, start as its still, move
-   without a jump and end where it began. A packed page then shows that objects come
-   alive in view, and that the stills stay when they can't. `--out` keeps a strip of
-   each loop to look at. `--scene` checks the objects of one page, which render.mjs takes
-   too, and compares them with their stills once there are some. Uses the graphics chip on
-   a Mac and software elsewhere. */
+   without a jump, end where it began and keep its light when small. A packed page then
+   shows that objects come alive in view, and that the stills stay when they can't.
+   `--out` keeps a strip of each loop to look at. `--scene` checks the objects of one
+   page, which render.mjs takes too, and compares them with their stills once there are
+   some. Uses the graphics chip on a Mac and software elsewhere. */
 import assert from "node:assert/strict"
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -62,7 +62,8 @@ try {
       const { strip, ...numbers } = found
       if (strip) await writeFile(path.join(out, `${name}.png`), Buffer.from(strip, "base64"))
       // Differences run from 0 to 255 and are averaged over the picture. `cut` is how far
-      // something reaches past the bound.
+      // something reaches past the bound. `small` was at most 13 for sound objects and at
+      // least 16 for faulty ones on a Mac's graphics chip. Software may draw it otherwise.
       for (const [problem, wrong] of [
         ["touches its picture's border. Shrink it or its motion", numbers.border > 3],
         ["reaches outside `bound`, which cuts it open. Raise it", numbers.cut > 0],
@@ -77,6 +78,7 @@ try {
         ["hardly moves", numbers.moves < 1.5],
         ["jumps. move(t) has to be continuous", numbers.jump > 0.8],
         ["doesn't end where it began", numbers.seam > 0.8],
+        ["changes its light when it is small. Look at its thin parts", numbers.small > 15],
       ])
         if (wrong) failures.push(`${name}: ${problem}`)
       console.log(
@@ -163,6 +165,7 @@ async function measure({ name, live, cut, day, night, shade, strip }) {
   const context = scratch.getContext("2d", { willReadFrequently: true })
   const read = (picture, size) => {
     scratch.width = scratch.height = size
+    context.imageSmoothingQuality = "high"
     context.drawImage(picture, 0, 0, size, size)
     return context.getImageData(0, 0, size, size).data
   }
@@ -233,6 +236,25 @@ async function measure({ name, live, cut, day, night, shade, strip }) {
     if (second > first) from += length
     result.jump = Math.max(first, second)
   }
+  // A small picture is a large one with fewer rays. One that ends inside a thin wall
+  // instead of on its face lights the wrong side.
+  const change = (a, b, card) => {
+    let [sum, solid] = [0, 0]
+    const light = (data, i) =>
+      (((data[i] + data[i + 1] + data[i + 2]) / 3 - card) * data[i + 3]) / 255
+    for (let i = 0; i < a.length; i += 4) {
+      if (Math.max(a[i + 3], b[i + 3]) > 20) solid++
+      sum += light(a, i) - light(b, i)
+    }
+    return Math.abs(sum) / solid
+  }
+  result.small = 0
+  for (const at of [0, 0.3, 0.6, 0.85])
+    for (const night of [false, true]) {
+      const large = read(await A.ornamentFrame(name, { at, size: 384, night }), 48)
+      const small = await shot(at, 48, { night })
+      result.small = Math.max(result.small, change(small, large, night ? 30 : 255))
+    }
   if (strip) {
     scratch.width = 8 * 220
     scratch.height = 440
