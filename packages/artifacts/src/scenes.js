@@ -147,10 +147,11 @@ export const scenes = {
     cols: 40,
     surface: `
  vec3 surface(float u,float v){
-  if(part>23.5)return pose(.68*orb(u,v)*vec3(1.,.8,1.)+vec3(0.,.33,0.),1.02,.2*sin(phase*.5));
+  if(part>23.5)return pose(.56*orb(u,v)+vec3(0.,.44,0.),1.02,.2*sin(phase*.5));
   float tier=floor(part/8.),t=(mod(part,8.)+.5*mod(tier,2.))*TAU/8.;
-  float open=.06+.42*tier+.13*sin(phase+tier*.8);
-  vec3 p=orb(u,v)*vec3(.62,.1,1.12-.17*tier);
+  float open=.06+.38*tier+.13*sin(phase+tier*.8);
+  // Inner petals are slimmer, or they would cut through each other as they close.
+  vec3 p=orb(u,v)*vec3(.62-.13*tier,.1,1.12-.17*tier);
   p.z+=1.18-.18*tier;
   p.y+=.16*p.z*p.z*(1.-.2*tier);
   p.yz=rot(-open)*p.yz;
