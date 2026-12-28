@@ -86,10 +86,6 @@
 .study-controls button:hover {
   background: #ffffff38;
 }
-.study-controls button:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
-}
 @media (max-width: 710px) {
   .study-caption {
     align-items: flex-start;

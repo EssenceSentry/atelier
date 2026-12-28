@@ -365,7 +365,7 @@ function Overview({
                         <TableCell>
                           <button
                             type="button"
-                            className="rounded-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="rounded-sm font-medium outline-none"
                             aria-pressed={on}
                             onClick={(event) => {
                               event.stopPropagation()
@@ -436,7 +436,7 @@ function Overview({
           <button
             type="button"
             onClick={() => open("dataset", info.trainedOn)}
-            className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-md px-2 py-2 text-left outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+            className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-md px-2 py-2 text-left outline-none hover:bg-hover"
           >
             <Database className="size-4 text-muted-foreground" />
             <span className="label-mono min-w-0 flex-1 truncate text-xs font-medium">
@@ -507,7 +507,7 @@ function Versions({
                   <button
                     type="button"
                     aria-pressed={on}
-                    className="rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-sm text-left outline-none"
                     onClick={(event) => {
                       event.stopPropagation()
                       choose(version.name)

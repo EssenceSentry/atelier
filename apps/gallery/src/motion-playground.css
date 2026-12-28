@@ -573,7 +573,6 @@ footer {
   -webkit-appearance: none;
   background: transparent;
   box-shadow: none;
-  outline-offset: 1px;
   height: 30px;
   padding: 0;
   margin: 0;
@@ -661,12 +660,8 @@ body {
 html {
   color-scheme: light dark;
 }
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--motion-accent);
-  outline-offset: 4px;
+:focus-visible {
+  outline: none;
 }
 .topline,
 .demoFoot {

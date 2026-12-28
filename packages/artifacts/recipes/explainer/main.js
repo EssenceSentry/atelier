@@ -31,70 +31,18 @@ book.themeToggle(tools)
 const cell = (id, navLabel, eyebrow, title, extra = {}) =>
   book.cell({ id, navLabel, eyebrow, title, ...extra })
 const prose = (host, source) => A.mount("markdown", host, { source })
-const cover = cell(
+cell(
   "overview",
   "Cover",
   "An illustrated explainer   /   Statistics",
   "Finding a signal in noise",
   {
     cover: true,
+    artwork: "waves",
     description:
       "A sensor records the same wave over and over. How many recordings do you need to cut the noise in half?",
   }
 )
-// An original contour illustration. The measured traces begin in Figure 1.
-const art = svg("svg", { viewBox: "0 0 600 355", "aria-hidden": true })
-const gradient = svg("linearGradient", { id: "ribbon", x1: 0, x2: 1, y1: 0, y2: 0.2 })
-for (const [offset, color] of [
-  [0, "--primary"],
-  [0.32, "--primary-ink"],
-  [0.63, "--series-3"],
-  [1, "--series-2"],
-])
-  gradient.append(svg("stop", { offset, "stop-color": `var(${color})` }))
-art.append(gradient)
-const ribbon = svg("g")
-const halo = A.element("div", "at-cover-halo")
-halo.setAttribute("aria-hidden", "true")
-cover.view.append(halo)
-art.append(ribbon)
-for (let i = 0; i < 87; i++) {
-  const a = i / 86
-  const points = []
-  for (let j = 0; j <= 180; j++) {
-    const u = j / 180
-    const x = -12 + 686 * u + 22 * a
-    const envelope = Math.sin(Math.PI * u) ** 1.3
-    const y =
-      177 +
-      110 * (a - 0.5) +
-      0.84 *
-        envelope *
-        (91 * Math.sin(u * 10 - 1.8 + a * 3.9) +
-          50 * Math.sin(u * 18 + 1.3 - a * 1.6) +
-          12 * Math.cos(u * 29 + 4 * a))
-    points.push(`${x.toFixed(1)},${y.toFixed(1)}`)
-  }
-  ribbon.append(
-    svg("polyline", {
-      points: points.join(" "),
-      stroke: "url(#ribbon)",
-      fill: "none",
-      "stroke-width": 1.2,
-      opacity: 0.86,
-      style: `--phase: ${-i * 0.035}s`,
-    })
-  )
-}
-cover.view.append(art)
-book.depth(cover.section, [
-  { node: art, depth: 15 },
-  { node: halo, depth: -24 },
-])
-ribbon.classList.add("at-ribbon")
-new IntersectionObserver(([entry]) => {
-  ribbon.classList.toggle("at-playing", entry.isIntersecting)
-}).observe(art)
 
 const sizes = [1, 4, 16, 64]
 const example = cell("signal", "Figure", "Interactive figure", "One signal, many recordings")
@@ -124,86 +72,27 @@ const means = sizes.map((n) =>
   wave.map((_, i) => trials.slice(0, n).reduce((sum, row) => sum + row[i], 0) / n)
 )
 const rms = (values) => Math.sqrt(values.reduce((sum, x, i) => sum + (x - wave[i]) ** 2, 0) / ns)
-const graph = svg("svg", { role: "img" })
-figure.view.append(graph)
-const legend = A.element("div", "at-legend")
-for (const [i, name] of ["Recorded average", "Underlying signal"].entries()) {
-  const label = A.element("span", "", name)
-  const swatch = svg("svg", { viewBox: "0 0 24 12", width: 24, height: 12, "aria-hidden": true })
-  swatch.append(
-    svg("path", {
-      d: "M1 6H23",
-      stroke: i ? "var(--series-2)" : "var(--primary)",
-      "stroke-width": 3,
-      "stroke-linecap": "round",
-      "stroke-dasharray": i ? "5 5" : "none",
-    })
-  )
-  label.prepend(swatch)
-  legend.append(label)
+const at = (values) => values.map((v, i) => [(100 * i) / (ns - 1), v])
+const series = (n) => {
+  const reach = (1.96 * sigma) / Math.sqrt(n)
+  return [
+    { label: "Recorded average", points: at(means[sizes.indexOf(n)]) },
+    {
+      label: "Underlying signal",
+      points: at(wave),
+      band: at(wave).map(([x, v]) => [x, v - reach, v + reach]),
+      bandLabel: "Expected range, 95%",
+      dash: true,
+    },
+  ]
 }
-figure.view.prepend(legend)
-let display = means[1],
-  frame
-const line = svg("polyline", {
-  fill: "none",
-  stroke: "var(--primary)",
-  "stroke-width": 2.6,
-  "stroke-linejoin": "round",
+const chart = A.trend(figure.view, {
+  label: "Averaged recordings and the underlying signal",
+  series: series(4),
+  x: { label: "Time", format: (v) => `${Math.round(v)} ms`, min: 0, max: 100 },
+  y: { format: (v) => v.toFixed(1), min: -2, max: 2, ticks: [-2, -1, 0, 1, 2] },
+  height: 260,
 })
-const extent = Math.ceil(Math.max(...means.flat().map(Math.abs)))
-let width, height
-function points(values) {
-  return values
-    .map(
-      (v, i) =>
-        `${36 + ((width - 58) * i) / (ns - 1)},${((height - 38) * (1 - v / extent)) / 2 + 6}`
-    )
-    .join(" ")
-}
-function draw() {
-  width = Math.max(250, figure.view.clientWidth)
-  height = width < 500 ? 195 : 235
-  graph.setAttribute("viewBox", `0 0 ${width} ${height}`)
-  graph.replaceChildren()
-  function text(x, y, name, anchor) {
-    const t = svg("text", {
-      x,
-      y,
-      fill: "var(--muted-foreground)",
-      "font-size": 12,
-      "text-anchor": anchor,
-    })
-    t.textContent = name
-    graph.append(t)
-  }
-  for (let i = -extent; i <= extent; i++) {
-    const y = ((height - 38) * (1 - i / extent)) / 2 + 6
-    graph.append(
-      svg("path", {
-        d: `M36 ${y}H${width - 22}`,
-        stroke: i ? "var(--border)" : "var(--border-strong)",
-        "stroke-dasharray": i ? "3 5" : "none",
-      })
-    )
-    text(23, y + 4, i, "end")
-  }
-  for (let i = 0; i <= 4; i++)
-    text(36 + ((width - 58) * i) / 4, height - 6, `${i * 25} ms`, "middle")
-  graph.append(
-    line,
-    svg("polyline", {
-      points: points(wave),
-      stroke: "var(--series-2)",
-      fill: "none",
-      "stroke-width": 2.5,
-      "stroke-dasharray": "6 5",
-    })
-  )
-  line.setAttribute("points", points(display))
-}
-new ResizeObserver(draw).observe(figure.view)
-draw()
 const stats = A.metrics(Atelier.stack(example.view), [])
 function choose(n) {
   buttons.forEach((b, i) => {
@@ -212,21 +101,9 @@ function choose(n) {
   })
   selection.style.setProperty("--selected", sizes.indexOf(n))
   const target = means[sizes.indexOf(n)]
-  const start = performance.now(),
-    from = display
-  cancelAnimationFrame(frame)
-  function interpolate(now) {
-    const p = matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 1
-      : Math.min(1, (now - start) / 350)
-    display = target.map((v, i) => v + (from[i] - v) * (1 - p) ** 4)
-    line.setAttribute("points", points(display))
-    if (p < 1) frame = requestAnimationFrame(interpolate)
-  }
-  interpolate(start)
+  chart.update({ series: series(n) })
   const count = n === 1 ? "a single recording" : `${n} recordings`
-  figure.text.textContent = `The solid line shows ${n === 1 ? count : `the mean of ${count}`} at each of 129 time points. The dashed line is the simulated signal.`
-  graph.setAttribute("aria-label", figure.text.textContent)
+  figure.text.textContent = `The solid line shows ${n === 1 ? count : `the mean of ${count}`} at each of 129 time points. The dashed line is the simulated signal, and the band is where 95% of such averages should fall.`
   stats.update([
     {
       label: "Recordings",
@@ -257,7 +134,13 @@ function choose(n) {
   ])
 }
 choose(4)
-const processCell = cell("process", "Diagram", "Process diagram", "From raw takes to one estimate")
+const processCell = cell(
+  "process",
+  "Diagram",
+  "Process diagram",
+  "From raw takes to one estimate",
+  { ornament: "beads" }
+)
 const process = A.processDiagram(processCell.view, [
   { title: "Record", text: "Capture the same signal four times with different background noise." },
   {
@@ -304,21 +187,29 @@ process.views.forEach((host, stage) => {
   host.append(picture)
 })
 const reading = cell("reading", "Text", "Prose & definitions", "What stays and what fades")
-const columns = A.pair(reading.view)
+const text = A.stack(reading.view)
 prose(
-  columns.left,
+  text,
   `### Listen for the repeating part
 
 Imagine recording the same note in a room with a faint hiss. Line up the recordings and average them. The note is present in every take. A random fluctuation in one take can be offset by a fluctuation in another.
 
+### The first few do the most
+
+The noise shrinks with the square root of the number of takes. Going from one take to four halves it, and halving it again takes sixteen. Early recordings do most of the work, and each later one adds a little less.
+
+### What an average keeps
+
+An error that repeats in every take survives. A microphone that always reads high will still read high after a thousand recordings. Remove those errors at the source, or measure them and subtract.
+
 > Four independent recordings cut the standard deviation of the noise in half.`
 )
-A.terms(columns.right, [
+A.terms(text, [
   { term: "Signal", text: "The value shared by all recordings at a given instant." },
   { term: "Noise", text: "The random difference between one measurement and the signal." },
   { term: "Bias", text: "A systematic shift. Repeating the measurement leaves it in place." },
 ])
-A.insight(columns.right, {
+A.insight(text, {
   title: "Timing matters",
   text: "If one recording starts late, the peaks no longer line up. Averaging can then weaken the signal itself.",
   tone: "warning",
@@ -368,7 +259,13 @@ const model = cell(
   "assumptions",
   "Comparison",
   "Comparison & controls",
-  "What if the noise repeats?"
+  "What if the noise repeats?",
+  {
+    tone: "night",
+    ornament: "knot",
+    description:
+      "Averaging removes what differs between takes. Raise the correlation to see what stays.",
+  }
 )
 const modelStack = A.stack(model.view)
 const sides = A.pair(modelStack)
@@ -420,7 +317,9 @@ A.button(
   },
   rhoHost.left
 )
-const results = cell("evidence", "Table", "Sortable evidence", "Prediction and simulation")
+const results = cell("evidence", "Table", "Sortable evidence", "Prediction and simulation", {
+  ornament: "abacus",
+})
 const rows = sizes.map((n, i) => ({
   n,
   expected: sigma / Math.sqrt(n),
@@ -429,6 +328,16 @@ const rows = sizes.map((n, i) => ({
 }))
 const metric = (key, title, format = (v) => v.toFixed(3)) => ({ key, title, numeric: true, format })
 const resultStack = A.stack(results.view)
+A.amounts(resultStack, {
+  label: "Predicted and simulated noise by number of takes",
+  names: { from: "Predicted SD", value: "RMS error in this run" },
+  rows: rows.map(({ n, expected, observed }) => ({
+    label: n === 1 ? "1 take" : `${n} takes`,
+    from: expected,
+    value: observed,
+  })),
+  format: (v) => v.toFixed(3),
+})
 A.mount("table", resultStack, {
   data: rows,
   search: false,
@@ -482,7 +391,7 @@ const tabs = A.tabs(impl.view, {
   })),
 })
 await tabs.ready
-const refs = cell("notes", "Notes", "Sources & method", "Reproduce the example")
+const refs = cell("notes", "Notes", "Sources & method", "Reproduce the example", { tone: "tint" })
 A.references(refs.view, [
   {
     id: "simulation",

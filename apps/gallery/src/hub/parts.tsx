@@ -172,7 +172,7 @@ export function Segments<T extends string>({
           aria-selected={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "flex h-7 pointer-coarse:min-h-11 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex h-7 pointer-coarse:min-h-11 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium whitespace-nowrap outline-none",
             value === option.value
               ? "bg-raised text-foreground shadow-control"
               : "text-muted-foreground hover:text-foreground"

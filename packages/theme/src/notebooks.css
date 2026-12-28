@@ -167,18 +167,13 @@
 .at-notebook .at-tab:hover {
   background: var(--hover);
 }
-.at-notebook .at-field :is(input, textarea, select):focus-visible,
-.notebook-workbench .demo-input:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
 
 /* Some one-off notebooks have just one section. Keep its anchor linkable,
    and let its content use the space a table of contents would occupy. */
-.at-notebook:has(.at-nav > a:only-child) :is(.at-nav, .at-menu) {
+.at-notebook:has(.at-nav a:only-child) :is(.at-nav, .at-menu) {
   display: none;
 }
-.at-notebook:has(.at-nav > a:only-child) .at-main {
+.at-notebook:has(.at-nav a:only-child) .at-main {
   max-inline-size: 86rem;
   margin-inline: auto;
 }
@@ -207,15 +202,9 @@
 .at-notebook .at-metric-value {
   font-variant-numeric: tabular-nums;
 }
-.at-notebook .at-composer:focus-within {
-  border-color: var(--ring);
-}
 .at-notebook .at-message p {
   max-inline-size: 68ch;
   line-height: 1.65;
-}
-.at-notebook .at-table tr:focus-within td {
-  border-bottom-color: var(--primary);
 }
 .at-notebook .react-flow__node.selected .at-node {
   outline: 2px solid var(--primary);
@@ -225,12 +214,47 @@
 /* Dashboard cards share Lumen typography and motion, with a cool paper ground
    and a single warm surface reserved for a headline figure. */
 .at-notebook {
+  --at-pad: clamp(18px, 2vw, 24px);
   --at-rail: color-mix(in oklab, var(--primary) 9%, var(--raised));
-  --at-feature-fill:
-    radial-gradient(95% 110% at 100% 12%, light-dark(#f69a7e, #8a4136), transparent 68%),
-    radial-gradient(85% 115% at 38% 118%, light-dark(#ff99c8, #782e5e), transparent 65%),
-    radial-gradient(54% 116% at 0% 65%, light-dark(#bbb4ff, #413887), transparent 92%),
-    linear-gradient(150deg, light-dark(#ffe0cc, #472e44), light-dark(#f9e8ef, #342439));
+  --table-head-fill: var(--raised);
+}
+/* Panels inside a card are white, with a trace of the cover's warm light in one
+   corner. On dark they are a step lighter than the card. A section with its own
+   surface colour resolves them again. */
+.at-notebook,
+.at-notebook .at-cell[data-tone] {
+  --at-tile:
+    radial-gradient(
+      18rem 12rem at 100% 100%,
+      light-dark(
+        color-mix(in oklab, var(--series-2, var(--primary)) 9%, transparent),
+        color-mix(in oklab, var(--series-2, var(--primary)) 14%, transparent)
+      ),
+      transparent
+    ),
+    light-dark(#fff, color-mix(in oklab, var(--foreground) 5%, var(--raised)));
+  --at-tile-edge:
+    inset 0 1px 0 light-dark(#fff, #ffffff14),
+    0 0 0 1px light-dark(color-mix(in oklab, var(--foreground) 8%, transparent), transparent),
+    0 14px 26px -18px
+    light-dark(color-mix(in oklab, var(--foreground) 24%, transparent), transparent);
+}
+/* The finish on every filled bar: a lit top and a shaded foot over its own colour, as
+   on the header's objects, and the soft light that runs along it. */
+.at-notebook {
+  --at-satin: linear-gradient(
+    180deg,
+    light-dark(#ffffff52, #ffffff3d),
+    #ffffff14 38%,
+    transparent 58%,
+    light-dark(#19203926, #0000002e)
+  );
+  --at-glint: light-dark(#ffffff4d, #ffffff40);
+  --at-light-1: light-dark(#f69a7e, #8c4337);
+  --at-light-2: light-dark(#ff99c8, #62303c);
+  --at-light-3: light-dark(#e7e4f3, #2c3146);
+  --at-light-4: light-dark(#ffe0cc, #372b32);
+  --at-light-5: light-dark(#f9e8ef, #25232d);
 }
 .at-dashboard,
 .at-explainer {
@@ -243,8 +267,7 @@
   --primary-ink: light-dark(#4840c6, #bab4ff);
   --primary-foreground: light-dark(#fff, #191734);
   --card: var(--raised);
-  --table-head-fill: var(--at-quiet);
-  --accent-gradient: linear-gradient(90deg, var(--primary), var(--series-3));
+  --accent-gradient: linear-gradient(90deg, light-dark(#4a43d0, #8078f0), var(--primary));
   --primary-soft: color-mix(in oklab, var(--primary) 13%, var(--raised));
   --viz-text: var(--muted-foreground);
   --series-1: var(--primary);
@@ -256,7 +279,9 @@
   --ff-figure: var(--ff-sans);
   --heading-weight: 550;
   --figure-weight: 550;
-  --panel-shadow: none;
+  /* Light from above: a bright upper edge and one soft shadow far below. */
+  --panel-shadow:
+    inset 0 1px 0 light-dark(#fff, #ffffff14), 0 28px 44px -36px light-dark(#26225f59, #0000);
   --at-radius: clamp(20px, 2.3vw, 34px);
   --at-pad: clamp(18px, 2.2vw, 32px);
   background: var(--at-ground);
@@ -328,9 +353,12 @@
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: 3px;
-  border-radius: 3px;
-  background: linear-gradient(var(--primary), var(--series-4));
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    var(--series-2, var(--primary)),
+    color-mix(in oklab, var(--series-2, var(--primary)) 45%, var(--raised))
+  );
   transform-origin: top;
 }
 :is(.at-prose, .demo-prose, .myst-document) :where(a) {
@@ -342,10 +370,10 @@
   color: var(--primary-ink);
 }
 .at-notebook .at-prose .myst-admonition.theorem {
-  background: color-mix(in oklab, var(--series-4) 10%, var(--raised));
+  background: var(--at-tile);
 }
 .at-notebook .at-prose :is(.myst-admonition.warning, .myst-admonition.caution) {
-  background: color-mix(in oklab, var(--status-warning) 10%, var(--raised));
+  --tone: var(--status-warning);
 }
 .at-snippet > header,
 .myst-code > div:first-child {

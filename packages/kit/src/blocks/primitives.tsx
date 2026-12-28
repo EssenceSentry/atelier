@@ -178,7 +178,7 @@ export function StatusBadge({
   return (
     <a
       href={href}
-      className="inline-flex items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
+      className="inline-flex items-center rounded-full outline-none pointer-coarse:min-h-11"
     >
       {badge}
     </a>

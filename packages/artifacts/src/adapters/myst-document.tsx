@@ -1,3 +1,4 @@
+import { slideRow } from "@atelier/theme/motion"
 import hljs from "highlight.js/lib/core"
 import javascript from "highlight.js/lib/languages/javascript"
 import json from "highlight.js/lib/languages/json"
@@ -6,6 +7,7 @@ import katex from "katex"
 import { createElement, Fragment, type ReactNode, useEffect, useId, useState } from "react"
 import { MotionIcon } from "../../../kit/src/blocks/motion-icon"
 import type { MystNode as Node } from "./myst-worker"
+import { type Description, readingRuns, readTable } from "./runs"
 import "katex/dist/katex.min.css"
 
 hljs.registerLanguage("python", python)
@@ -18,6 +20,32 @@ const slug = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, "-")
     .replace(/^-|-$/g, "")
+/** Every item opens with a bold phrase, so the list reads as findings. */
+const isFindings = (node: Node) =>
+  node.type === "list" &&
+  (node.children?.length ?? 0) > 1 &&
+  node.children?.every((item) => {
+    const first = item.children?.[0]
+    return (first?.type === "paragraph" ? first.children?.[0] : first)?.type === "strong"
+  })
+/** A formula on a line of its own is display math, even in inline delimiters. */
+const isFormula = (node: Node) => {
+  const [first, ...rest] = node.children?.filter((child) => plain(child).trim()) ?? []
+  return node.type === "paragraph" && !rest.length && first?.type === "inlineMath"
+}
+/** Admonitions, figures, code, tables and main headings end a run of text. */
+function describe(node: Node): Description {
+  const size = plain(node).length
+  if (isFormula(node)) return { kind: "wide", size }
+  if (node.type === "mystTarget") return { kind: "text", size: 0 }
+  if (node.type === "heading") return { kind: (node.depth ?? 2) > 2 ? "heading" : "title", size }
+  if (!["paragraph", "list", "blockquote", "definitionList"].includes(node.type) || !size)
+    return { kind: "wide", size }
+  const solo = isFindings(node)
+    ? "findings"
+    : ({ paragraph: "paragraph", blockquote: "quote" } as const)[node.type as "paragraph"]
+  return { kind: "text", size, solo }
+}
 const safeUrl = (value = "") => (/^(https?:|mailto:|#|\/|\.\/|\.\.\/)/i.test(value) ? value : "#")
 function CodeBlock({ value = "", lang = "" }: { value?: string; lang?: string }) {
   const [copied, setCopied] = useState(false)
@@ -103,7 +131,7 @@ function Tabs({ node, render }: { node: Node; render: (node: Node, key: string) 
     .filter((child): child is Node => !!child)
   return (
     <div className="myst-tabs">
-      <div role="tablist" aria-label="Document alternatives">
+      <div role="tablist" aria-label="Document alternatives" ref={slideRow}>
         {tabs.map((tab, i) => (
           <button
             type="button"
@@ -233,11 +261,16 @@ export function Document({
         )
       case "list":
         return node.ordered ? (
-          <ol key={key} {...props} start={node.start}>
+          <ol
+            key={key}
+            {...props}
+            start={node.start}
+            data-findings={isFindings(node) ? "" : undefined}
+          >
             {children}
           </ol>
         ) : (
-          <ul key={key} {...props}>
+          <ul key={key} {...props} data-findings={isFindings(node) ? "" : undefined}>
             {children}
           </ul>
         )
@@ -334,26 +367,47 @@ export function Document({
             {children}
           </dd>
         )
-      case "table":
+      case "table": {
+        const rows = (node.children ?? []).map((row) => row.children ?? [])
+        const { labels, numeric, highlight, stack } = readTable(
+          rows.map((row) =>
+            row.map((cell) => ({
+              text: plain(cell),
+              bold: cell.children?.[0]?.type === "strong",
+            }))
+          )
+        )
+        const cells = (row: Node[], Tag: "th" | "td") =>
+          row.map((cell, i) => (
+            <Tag
+              key={`${key}-${labels[i]}`}
+              data-numeric={numeric.includes(i) || undefined}
+              data-label={Tag === "td" ? labels[i] : undefined}
+            >
+              {cell.children?.map((child, j) => render(child, `${key}-${labels[i]}-${j}`))}
+            </Tag>
+          ))
+        const [head = [], ...body] = rows
         return (
-          <div className="myst-table-wrap" key={key}>
-            <table>
-              <tbody>{children}</tbody>
+          <div className="at-prose-table" key={key}>
+            <table data-stack={stack || undefined}>
+              <thead>
+                <tr>{cells(head, "th")}</tr>
+              </thead>
+              <tbody>
+                {body.map((row, i) => (
+                  <tr
+                    key={`${key}-${row.map(plain).join("|")}`}
+                    data-highlight={highlight.includes(i) ? "" : undefined}
+                  >
+                    {cells(row, "td")}
+                  </tr>
+                ))}
+              </tbody>
             </table>
           </div>
         )
-      case "tableRow":
-        return (
-          <tr key={key} {...props}>
-            {children}
-          </tr>
-        )
-      case "tableCell":
-        return (
-          <td key={key} {...props}>
-            {children}
-          </td>
-        )
+      }
       case "thematicBreak":
         return <hr key={key} />
       case "break":
@@ -370,7 +424,17 @@ export function Document({
   }
   return (
     <article className="at-prose myst-document">
-      {render(tree, "document")}
+      {readingRuns(tree.children ?? [], describe).map(({ blocks, layout }, index) => {
+        const id = `document-${index}`
+        const content = blocks.map((block: Node, i: number) => render(block, `${id}-${i}`))
+        return layout === "wide" ? (
+          content
+        ) : (
+          <div className="at-run" data-layout={layout} key={id}>
+            {content}
+          </div>
+        )
+      })}
       {Object.keys(references).length > 0 && (
         <section className="myst-references">
           <h2>References</h2>

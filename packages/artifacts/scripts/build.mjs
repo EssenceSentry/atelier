@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url"
 import { CSS_TARGET } from "@atelier/theme/vite"
 import react from "@vitejs/plugin-react"
 import { build } from "vite"
+import { scenes as objects } from "./ornaments/scenes.js"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const catalog = JSON.parse(await readFile(path.join(root, "catalog.json"), "utf8"))
@@ -108,6 +109,10 @@ for (const [file, source] of Object.entries({
 })) {
   await cp(path.join(dependencyRoot, source), path.join(out, "assets", file))
 }
+for (const pictures of ["ornaments", "scenes"])
+  await cp(path.join(root, pictures), path.join(out, pictures), { recursive: true })
+// The packer gives a page the shaders of the objects it names, beside their pictures.
+await writeFile(path.join(out, "ornaments.json"), JSON.stringify(objects))
 await cp(path.join(root, "ICON-NOTICES.md"), path.join(out, "ICON-NOTICES.md"))
 await cp(path.join(root, "src/icon-catalog.json"), path.join(out, "icon-catalog.json"))
 await cp(path.join(root, "icon-sources.json"), path.join(out, "icon-sources.json"))

@@ -2,7 +2,9 @@
 
 Markdown: family/mount `markdown`, `{source}`. GFM tables, task lists, strikethrough,
 math (`$...$`, `$$...$$`) through KaTeX. Raw HTML is omitted; links pass through
-react-markdown's URL checks. It spans the full card width in every theme.
+react-markdown's URL checks. It fills its card at a readable line length: on a wide
+card, long text runs in two balanced columns, and tables, math and code span both.
+On a phone, a table with more words than fit turns into one block per row.
 
 MyST: family/mount `myst`, `{source,references?}`. Real MyST AST parsing in a worker
 supports directives/admonitions, roles, math, cross references, proofs, tabs,

@@ -61,11 +61,12 @@ Do these before showing the app to anyone:
 
 ## Give the page its own illustration
 
-For every new or redesigned page, include one original, animated 3D artwork
-by default, even when its purpose is purely aesthetic. Read the
-[3D artwork guide](../atelier-artifacts/references/3d-artwork.md) before composing the page.
-Choose a silhouette and movement specific to the subject. Recoloring a
-previous sculpture or repeating the ribbon across topics misses the point.
+For every new or redesigned page, include one animated 3D artwork by default,
+even when its purpose is purely aesthetic. Read the
+[3D artwork guide](../atelier-artifacts/references/3d-artwork.md) first. Start from
+one of its [ready-made scenes](../atelier-artifacts/references/objects.md), or
+compose an original one when the subject deserves its own shape. Choose by what
+the page says, and don't give two pages of one app the same scene.
 Place it beside the opening claim or use a compact version in a dense
 workspace. Keep controls and evidence readable. Follow explicit user
 preferences, provide a matching still and check both versions in the page.
@@ -150,13 +151,15 @@ reduced motion and suspend animation automatically when out of view.
   in the first time they appear, and the active tab's marker slides to the
   tab chosen. Nothing replays on a data update, a resize or a keyboard step,
   so do not add entrances to rows, queue items or anything a key moves
-  through, and never loop an animation except the one mark that means "live".
+  through. Loop only the one mark that means "live" and decorative artwork,
+  which moves slowly and stops off screen.
   Reduced motion shows everything at rest, and every check runs that way.
 - Gradients come from the direction, never a hand-written one:
   `bg-(image:--accent-gradient)` over `bg-primary` for a fill that shows a
   quantity or marks the active item (meters, progress, the tab marker), the
   lead panel's fill, the primary button's lit top and the app bar's lower
-  edge. No gradient text, and
+  edge. A gradient keeps to one hue: violet and blue-to-violet ones read as
+  machine-made. No gradient text, and
   no gradient behind running text.
 - State shows on every surface in both modes through two tints mixed from
   the text colour: `hover:bg-hover` (and `focus:bg-hover` in menus) for what
@@ -164,6 +167,9 @@ reduced motion and suspend animation automatically when out of view.
   or slider, so the bar has a visible end. A solid `bg-muted` hover vanishes
   on dark surfaces. A selected segment or row carries more than a tint: the
   accent text and a hairline or `bg-primary-soft`.
+- Focus draws no border: no outline, ring or coloured edge on a control or on
+  what holds it, by the owner's choice. The theme clears the browser's outline
+  and the ring a component from the shadcn registry brings. Don't add one.
 - The area under a line fades out instead of sitting as a flat tint:
   `const fade = fadeFill(t.series[0])`, then `fade.defs` among the marks and
   `fill: fade.fill` on the area mark. In a chart tip's `title`, name the
@@ -186,6 +192,9 @@ reduced motion and suspend animation automatically when out of view.
   weight on their own.
 - Tabs that underline (`TabsList variant="line"`) draw their own baseline
   across the row; do not wrap them in a bordered box.
+- A row of tabs or links never wraps. Where it doesn't fit, its end fades and
+  the row slides as the pointer rests there. `TabsList` does this by itself.
+  Give any other row `ref={slideRow}` from `@atelier/theme/motion`.
 - Legibility over compliance: these are personal tools, so accessibility
   compliance is not a goal, but reading must be effortless. Text at least
   11px (13px for running text), about 4.5:1 contrast for text the user reads
@@ -200,6 +209,8 @@ reduced motion and suspend animation automatically when out of view.
 - For explanations, import `CaptionedFigure`, `Insight`, `ProcessDiagram`,
   `Steps`, `Terms`, `Detail` and `References` from `@/blocks/reading`.
   Keep the finding visible and reserve disclosures for optional details.
+  `CaptionedFigure` takes it as a `title` above the chart, and `side` sets a
+  long caption beside the chart where there is room.
   The blocks animate their internal details once as they enter view.
   Use a grid or flex container with a gap for adjacent blocks.
   Open the component showcase and choose Reading components, then Replay

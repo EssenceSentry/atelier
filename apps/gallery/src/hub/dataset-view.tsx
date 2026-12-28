@@ -234,7 +234,7 @@ function Distribution({
                   onFilter(next.length ? { values: next } : null)
                 }}
                 className={cn(
-                  "min-w-1.5 rounded-[2px] bg-primary outline-none transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring",
+                  "min-w-1.5 rounded-[2px] bg-primary outline-none transition-opacity hover:opacity-100",
                   chosen.length ? (on ? "opacity-100" : "opacity-25") : "opacity-70"
                 )}
                 style={{ flexGrow: c.count / total, flexBasis: 0 }}
@@ -268,7 +268,7 @@ function Distribution({
               aria-label={`Filter ${name} to ${label(bin.from)} through ${label(bin.to)}, ${bin.count} rows`}
               aria-pressed={on}
               onClick={() => onFilter(on ? null : { from: bin.from, to: bin.to })}
-              className="group flex h-full flex-1 items-end outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group flex h-full flex-1 items-end outline-none"
             >
               <span
                 className={cn(
@@ -508,7 +508,7 @@ function Viewer({ info }: { info: DatasetInfo }) {
                   setFilters(rest)
                   restart()
                 }}
-                className="inline-flex h-6 items-center gap-1 rounded-full bg-primary-soft pr-1.5 pl-2.5 text-primary-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-6 items-center gap-1 rounded-full bg-primary-soft pr-1.5 pl-2.5 text-primary-ink outline-none"
               >
                 <span className="label-mono">{note.name}</span>
                 <span className="max-w-40 truncate">{note.text}</span>
@@ -603,7 +603,7 @@ function Viewer({ info }: { info: DatasetInfo }) {
                                   restart()
                                 }}
                                 className={cn(
-                                  "grid size-6 shrink-0 place-items-center rounded-md outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring",
+                                  "grid size-6 shrink-0 place-items-center rounded-md outline-none hover:bg-hover",
                                   sorted ? "text-primary" : "text-muted-foreground"
                                 )}
                               >
@@ -689,7 +689,7 @@ function Viewer({ info }: { info: DatasetInfo }) {
                                 {i === 0 ? (
                                   <button
                                     type="button"
-                                    className="rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    className="rounded-sm text-left outline-none"
                                     aria-label={`Inspect row ${id}`}
                                     onClick={(event) => {
                                       event.stopPropagation()
@@ -823,7 +823,7 @@ function Card({ info, open }: { info: DatasetInfo; open: (kind: Kind, id: string
                   <button
                     type="button"
                     onClick={() => open("model", model)}
-                    className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-md px-2 py-2 text-left text-[13px] font-medium outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
+                    className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-md px-2 py-2 text-left text-[13px] font-medium outline-none hover:bg-hover"
                   >
                     <Box className="size-4 text-muted-foreground" />
                     <span className="label-mono min-w-0 flex-1 truncate text-xs">{model}</span>

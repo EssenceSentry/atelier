@@ -14,18 +14,42 @@ For channel audits use the `channel-rows` recipe. Mount one
 verdict badges, video evidence and an optional provenance note. Call
 `handle.update(channel)` to refresh or `handle.destroy()` to release the row.
 
-## Give the page its own illustration
+## Dress the page
 
-For every new or redesigned page, include one original, animated 3D artwork
-by default, even when its purpose is purely aesthetic. Read the
-[3D artwork guide](references/3d-artwork.md) before composing the page.
-Choose a silhouette and movement specific to the subject. Recoloring a
-previous sculpture or repeating the ribbon across topics misses the point.
-Place it beside the opening claim or use a compact version in a dense
-workspace. Keep controls and evidence readable. Follow explicit user
-preferences, provide a matching still and check both versions in the page.
-Never add pause, play or replay buttons to decorative motion. Respect
-reduced motion and suspend animation automatically when out of view.
+Most pages are text, numbers and a few charts, and they should still look
+expensive. The parts that do it are built in and take one option each. The
+`explainer` recipe uses all of them.
+
+| Part | Option |
+|---|---|
+| A live 3D scene on the cover | `cell({cover: true, artwork: "layers", …})` |
+| A moving 3D object in a section's corner | `cell({ornament: "coil", …})`, or a group: `["gyro", "beads"]` |
+| A section with its own light | `cell({tone: "tint", …})`, `"glow"` or `"night"` |
+| Figures that carry a section | `metrics(view, items, {size: "large"})` with `share`, `figure`, `featured` or `ornament` on an item |
+| A chart under its finding | `figure(view, {title, label, caption})`, then `trend`, `amounts`, `spans`, `ranking`, `donut` or `gauge` in its `view` |
+
+- Give every new page a cover with a live scene, even when the scene is there
+  only to be pretty. Pick it, and every object, from the
+  [scenes and objects](references/objects.md). The 120 objects are grouped by subject,
+  most of them for data science and for agents. Search that page for a word from the
+  section, such as `forecast`, `threshold` or `approval`: each line says what an object
+  shows, what it suits and how it moves, and each subject has a picture sheet. Use each
+  one once, and put an object on every second or third section rather than on all of them.
+- Use `night` for the one section a reader should remember, `glow` for the
+  closing advice and `tint` for one or two in between. Plain cards do the rest.
+- Compose an original scene when the subject deserves its own shape and you can
+  look at the result. The [3D artwork guide](references/3d-artwork.md) has the
+  renderer, the shared light and finish, and the checks.
+- Movement is built in and needs no code: the wash drifts, objects spin, bounce or
+  unfold and lean toward the pointer, figures roll to a new value, light runs along
+  filled bars, and charts draw themselves once. It stops off screen and under reduced
+  motion. Don't add loops of your own, or play and pause buttons for decoration.
+- Avoid violet and blue-to-violet gradients on surfaces, bars and text. They read
+  as machine-made. The warm wash, the objects and coral carry the colour, and
+  each bar, line and tile keeps one hue.
+- Focus draws no border: no outline, ring or coloured edge on a control or on
+  what holds it, by the owner's choice. Don't add one in custom CSS; the checker
+  reports it.
 
 ## Make an artifact
 
@@ -94,7 +118,7 @@ Atelier.field(cell.controls, {
 
 - For an explanation, start with `layout: "explainer"` and a question.
   Keep a short `navLabel` for each section. Put evidence next to the claim,
-  use `figure` for captions and `detail` for an optional derivation. Check
+  use `figure` for a finding and its caption, and `detail` for an optional derivation. Check
   that the story still reads with reduced motion. Use `book.themeToggle(toolbar)`
   for mode changes and `book.depth(host, [{node, depth: 12}])` only for
   decorative layers. Keep annotations, text and hit targets stationary.
@@ -104,14 +128,20 @@ Atelier.field(cell.controls, {
   `figure` when the data supports it. Show exact values at rest and use
   `numeric: true` on numeric table columns. Motion is built in.
 - A default notebook is full-width cards from top to bottom. Sidebar links scroll to
-  cells. Use `navigation: "top"` only when requested.
+  cells. Use `navigation: "top"` only when requested. Top links and tabs stay on one
+  row: where they don't fit, an end fades and the row slides as the pointer rests
+  there. Never wrap them, and give each section a `navLabel` of one to three words.
 - Group linked parts with `Atelier.workspace(cell,{main:"Plot",side:"Details",bottom:"Records"})`.
   Controls, primary output and auxiliary views then fit one desktop viewport. Scroll
   between workspaces. Independent reports/galleries remain ordinary cells. Do not
   split a linked inspector or diagnostic into a distant cell just to make each card full width.
 - Keep a widget's controls in `cell.controls`, on the left of `cell.view`.
   They stack within that cell on small screens. Independent outputs get new cells.
-- Markdown is full width. Do not add a prose measure/max-width.
+- Markdown lays itself out. On a wide card, long text runs in two balanced
+  columns, a heading sits beside its text when that is short, a short opening is
+  set larger, and a list, bulleted or numbered, whose items each open with a **bold
+  phrase** becomes a grid of findings. Tables, math and code keep the full width. Write headings, paragraphs
+  and lists, and add no columns, measure or max-width of your own.
 - Use `Atelier.stack`, `toolbar`, `metrics`, `notice`, `tabs`, `button`, `field`,
   `download` for UI composition; see [Composition](references/composition.md).
   These own spacing, responsive layout and action hierarchy. Return mount handles
@@ -170,15 +200,16 @@ Hand-authored single-line selects should keep that inset and the separate space
 for the label, including in portable pages with long options.
 
 Use the automated checker and exercise the controls that matter to this task.
-It detects render errors, overflow, missing section targets and unexpected remote
-requests, including native select text/arrow collisions. Use `--out=/tmp/my-checks`
+It detects render errors, overflow, missing section targets, unexpected remote
+requests, native select text/arrow collisions and borders drawn on focus. Use `--out=/tmp/my-checks`
 to keep parallel checks separate. Check data wiring, filter/export scope, computed totals, empty states
 and state changes such as training followed by resizing; a successful render does
 not prove these behaviors. The maintainer suite validates shared UI contracts.
 
 For a new plot/custom diagram or labels/marks that may overlap, add `--screenshots`
 and visually review those figures. Routine UI does not need this extra step.
-Screenshots, when requested, are under `~/Repos/atelier/output/playwright/artifacts`.
+When you chose the scenes, objects and tones, look at the page once on desktop, phone
+and dark before you deliver it. Screenshots, when requested, are under `~/Repos/atelier/output/playwright/artifacts`.
 If an external backend cannot be exercised, state that limit. Deliver the HTML,
 sibling assets when present, and license notices. Consult
 `~/Repos/atelier/packages/artifacts/benchmark/` for the recorded Luna trials;

@@ -76,11 +76,6 @@
   color: var(--foreground);
   box-shadow: var(--elevation-control);
 }
-.diagram-choice button:focus-visible,
-.diagram-card:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
 
 .diagram-grid {
   display: grid;

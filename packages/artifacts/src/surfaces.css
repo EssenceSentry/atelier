@@ -1,0 +1,144 @@
+/* Lit surfaces: the wash behind a cover, a toned section and a featured figure, and
+   the light that runs along a filled bar. Everything that moves here is a transform,
+   so it runs on the graphics layer and leaves the page's main thread idle. It stops
+   off screen, and under reduced motion it never starts. */
+.at-cell[data-at-live] {
+  --at-flowing: running;
+}
+:is(.at-cover, .at-cell[data-tone], .at-feature) {
+  position: relative;
+  isolation: isolate;
+}
+.at-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  margin: 0;
+  overflow: clip;
+  border-radius: inherit;
+  background:
+    radial-gradient(54% 116% at 0% 65%, var(--at-light-3), transparent 92%),
+    linear-gradient(150deg, var(--at-light-4), var(--at-light-5));
+  pointer-events: none;
+}
+/* Two soft lights wander over the wash: one from the top right, one from below. */
+.at-light::before,
+.at-light::after {
+  content: "";
+  position: absolute;
+}
+.at-light::before {
+  inset: 43% 7% -93% -17%;
+  background: radial-gradient(closest-side, var(--at-light-2), transparent);
+}
+.at-light::after {
+  inset: -63% -65% 13% 35%;
+  background: radial-gradient(closest-side, var(--at-light-1), transparent);
+}
+/* The wash clears where the cover's title sits. */
+.at-cover > .at-light {
+  mask-image: linear-gradient(105deg, transparent 18%, black 97%);
+}
+@media (max-width: 800px) {
+  .at-cover > .at-light {
+    mask-image: linear-gradient(transparent 10%, black);
+  }
+}
+.at-cell[data-tone="glow"] > .at-light {
+  mask-image: linear-gradient(200deg, black, transparent 38rem);
+}
+.at-cell[data-tone="tint"] > .at-light {
+  opacity: 0.34;
+  mask-image: linear-gradient(25deg, transparent 20%, black);
+}
+/* A night section is a studio backdrop: graphite, with one warm lamp behind the
+   object. It is dark in either mode, so its text and marks take the dark side of
+   every token. */
+.at-notebook .at-cell[data-tone="night"] {
+  color-scheme: dark;
+  --raised: #1c1f2a;
+  color: var(--foreground);
+}
+.at-cell[data-tone="night"] > .at-light {
+  background: linear-gradient(168deg, #242836, #12141c);
+}
+.at-cell[data-tone="night"] > .at-light::before {
+  content: none;
+}
+.at-cell[data-tone="night"] > .at-light::after {
+  inset: -19rem calc(13% - 25rem) auto auto;
+  width: 50rem;
+  height: 38rem;
+  background: radial-gradient(closest-side, #f6866347, #f6866318 62%, transparent);
+}
+
+/* A filled bar takes a soft light that runs along it, as on a loading bar. It says
+   nothing, so it never changes the bar's length, and the bar's text stays above it. */
+.at-lit {
+  isolation: isolate;
+  overflow: clip;
+}
+:where(.at-lit) {
+  position: relative;
+}
+
+/* Soft light needs few frames: fifteen steps a second behind a card, on the same beat
+   as the floating objects, and thirty along a bar. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .at-light::before,
+  .at-light::after {
+    animation: at-drift-low 24s steps(180) infinite alternate;
+    animation-play-state: var(--at-flowing, paused);
+  }
+  .at-light::after {
+    animation: at-drift-high 16s steps(120) infinite alternate;
+    animation-play-state: var(--at-flowing, paused);
+  }
+  .at-cell[data-tone="night"] > .at-light::after {
+    animation-name: at-drift-lamp;
+  }
+  .at-lit::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 -620px;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, transparent 18%, var(--at-glint) 50%, transparent 82%) 0 / 620px 100%;
+    animation: at-flow 7s steps(210) var(--at-lag, 0s) infinite;
+    animation-play-state: var(--at-flowing, paused);
+  }
+}
+@keyframes at-drift-low {
+  50% {
+    transform: translate(24%, -15%);
+  }
+  to {
+    transform: translate(-20%, -27%);
+  }
+}
+@keyframes at-drift-high {
+  50% {
+    transform: translate(-26%, 13%);
+  }
+  to {
+    transform: translate(-9%, 49%);
+  }
+}
+@keyframes at-drift-lamp {
+  50% {
+    transform: translate(-11%, 4%);
+  }
+  to {
+    transform: translate(-3%, 11%);
+  }
+}
+@keyframes at-flow {
+  to {
+    transform: translateX(620px);
+  }
+}
+@keyframes at-rise {
+  to {
+    transform: translateY(-320px);
+  }
+}

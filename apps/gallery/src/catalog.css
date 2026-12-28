@@ -9,10 +9,6 @@
   color: inherit;
   text-decoration: none;
 }
-.catalog a:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 4px;
-}
 .catalog-mast,
 .catalog-mast :is(a, span, nav),
 .catalog-actions,

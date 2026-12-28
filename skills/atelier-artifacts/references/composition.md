@@ -115,7 +115,8 @@ const views = Atelier.tabs(layout,{
 await views.ready;
 ```
 
-Tabs mount only on first selection. Return a handle (or array of handles) from
+Tabs share one row, which slides toward the pointer at either end when they don't fit.
+They mount only on first selection. Return a handle (or array of handles) from
 `render` so readiness and cleanup are managed. Panels remain mounted: table state,
 drafts, camera positions and training state survive switching. `await views.select(id)`
 opens a panel; `views.panel(id)`, `views.value`, `views.destroy()` are available.
@@ -141,6 +142,8 @@ supports select, textarea, search, text, checkbox, number and range. Range field
 display their value; `format:value=>...` formats it. It returns the native control,
 so reset it by assigning `.value` or `.checked` alongside application state.
 Use a visible label for each control and a note for a saved/local/unsaved state.
+Put the fields that drive one chart in `Atelier.fields(parent)`: they share a row, a
+menu gets room for its longest option, and they wrap on a phone.
 
 `Atelier.metrics(parent,items)` returns `{root,update(items),destroy()}` with
 `{label,value,note?}` items. `Atelier.notice(parent,{title,text,tone})` uses info,
@@ -160,14 +163,16 @@ inspection. New chart labels and diagram topology still warrant overlap checks.
 
 ## Illustrated explainers
 
-Use the `explainer` recipe for a reading sequence. An optional first cell
-with `cover: true` pairs the title and description with an illustration in
-`.view`. Use short navigation labels and let the section title make a claim.
+Use the `explainer` recipe for a reading sequence. Open with a cover: `cover: true`
+pairs the title and description with a live scene. Use short navigation labels and
+let each section title make a claim. The options work in every layout.
 
 ```js
 const book = Atelier.notebook({title:"Repeated measurements",layout:"explainer",navigation:"top"})
+book.cell({id:"overview",navLabel:"Cover",title:"Finding a signal in noise",cover:true,
+  artwork:"waves",description:"How many recordings cut the noise in half?"})
 const section = book.cell({id:"model",navLabel:"Model",eyebrow:"Assumptions",
-  title:"Four independent takes halve the noise SD"})
+  title:"Four independent takes halve the noise SD",ornament:"knot",tone:"night"})
 const {left,right} = Atelier.pair(section.view)
 Atelier.steps(left, [{title:"Align the takes",text:"Compare the same instant in each recording."},
   {title:"Average",text:"Add the aligned values and divide by four."}])
@@ -176,14 +181,20 @@ Atelier.insight(right, {tone:"warning",title:"Shared errors persist",
   text:"Noise common to all takes survives averaging."})
 ```
 
-Mount charts into `figure(parent, {label, caption}).view` and update its
-returned `text.textContent` with the selection. Use `processDiagram(parent,
+Mount charts into `figure(parent, {title, label, caption}).view` and update its
+returned `text.textContent` with the selection. `title` states the finding above
+the chart. A long caption moves beside the chart on a wide card, where it stays in
+view while a tall chart scrolls past; set `side` to choose. An `insight` that answers a control changes with `note.update({title,
+text, tone})` and keeps its height, so the page below holds still. `steps` run
+across a wide card and down a phone. Use `processDiagram(parent,
 [{title, text}, …]).views` for the graphics of an ordered sequence.
 Mount optional math or code in `detail(parent, {title}).view`.
 Finish with `references(parent, [{id, title, href, text}])` for source notes.
 Reading blocks require only core. Declare the families used inside them.
 The notebook draws process graphics, connects step numbers and accents
 definitions, quotes, math, captions and code as the reader reaches them.
+Give Markdown its whole text in one block, with a heading for each idea, so it
+can balance the columns. Splitting it across cells or `pair` defeats that.
 Keep text visible from the first frame. Let the built-in motion run once
 and avoid adding another entrance to the containing cell. With reduced
 motion, all content appears in its final state.
@@ -215,8 +226,50 @@ const split = book.cell({id:"split",title:"By source",span:"narrow"})
 Atelier.donut(split.view,{data:sources})
 ```
 
-All four figures are in the portable core. Each returns `root` and `destroy()`.
+Every figure here is in the portable core. Each returns `root` and `destroy()`.
 Use `Atelier.tokens(book.root)` for custom marks in a dashboard.
+
+Lines and bars for a simple page need no chart library:
+
+```js
+const {view} = Atelier.figure(section.view, {title:"Most of the gain comes early",
+  label:"Figure 1", caption:"Share finished by day. The band covers the middle 80%."})
+const chart = Atelier.trend(view, {label:"Share finished by day",
+  series:[{label:"This year",points,band,bandLabel:"Middle 80%"},{label:"Last year",points:before,dash:true}],
+  x:{label:"Days"}, y:{format:v => `${Math.round(100*v)}%`,min:0,max:1}, at:14})
+Atelier.amounts(section.view, {label:"Finished by subject",
+  names:{from:"Last year",value:"This year"}, format:v => `${v}%`,
+  rows:[{label:"Crime",from:61,value:78},{label:"Travel",note:"Guides excluded",from:44,value:51}]})
+Atelier.spans(section.view, {label:"Recordings we still have", x:{min:"2026-03-01",max:"2026-05-31"},
+  rows:[{label:"Old archive",color:"muted",spans:[{to:"2026-03-29"}]},
+    {label:"New archive",spans:[{from:"2026-04-20"}]}],
+  zones:[{from:"2026-03-30",to:"2026-04-19",label:"Nothing kept"}]})
+```
+
+- `trend` draws up to six `{label, points}` series of `[x, y]`, over a linear axis
+  or `x.scale:"log"`. A series takes `band` as `[x, low, high]`, `bandLabel`, `dash`,
+  `area` and `color`. The chart takes `at` (a marked x), `rules:[{x|y, label}]`,
+  `zones:[{from, to}]` and `height`. Its values follow the pointer or the arrow keys.
+  `update({series})` moves the lines to new values. When a control changes the chart,
+  fix `x` and `y` with `min` and `max`, so the axes hold still and only the marks move.
+- `amounts` puts items on one shared scale. Rows with only a `value` are bars from
+  zero, and `max` makes each a share of that whole. Rows with `from` show where a
+  value came from, and rows with `low` and `high` show a range. `group` colours rows
+  and adds a legend. Neighbouring rows with the same `heading` sit under it.
+  `reference:{value,label}` marks a line. Each row shows its value.
+- `spans` shows when things ran, were kept or booked: a row for each item, with one or
+  more `{from, to}` stretches on a shared axis. Dates are `"YYYY-MM-DD"` and a stretch
+  includes its last day. Plain numbers work too, such as the seconds of an agent's run.
+  Leave out `from` for one that began before the axis and `to` for one still going; that
+  end fades out. A row takes `note` and `color` (`"muted"` for what is over), and a stretch
+  takes `label`, `color` and `faint`. `zones:[{from,to,label}]` shades a gap, and
+  `rules:[{x,label}]` marks a day. Name colours with `key:[{label,color,mark:"faint"}]`.
+  Hovering or tapping gives the exact dates. `update({x:{min,max}})` glides to another period.
+- `draw(parent,{label,paint})` is for a small diagram of your own. `paint({width,
+  small, add, text})` returns the height and runs again when the width changes, so
+  text stays one size. `legend(parent,[{label,color,mark}])` names the marks.
+- A colour is a series slot from 1 to 6, `"muted"` or `"ink"`. The next series takes
+  the next slot, and an item keeps its colour when others leave.
 
 - `gauge` accepts one or two short labels and fractions from 0 to 1.
   Call `update(items)` with the same number of arcs for a smooth change.
@@ -228,6 +281,10 @@ Use `Atelier.tokens(book.root)` for custom marks in a dashboard.
 - `Atelier.bars(parent,{label,data,format,index})` shows up to 60 equally spaced
   nonnegative observations with short labels. The selected value follows the
   pointer, touch or arrow keys. It defaults to the last observation.
+- `metrics(parent,items,{size:"large"})` suits two or three figures that carry a
+  section. An item takes a `share` from 0 to 1 for a bar under its label, and
+  `ornament:"stack"` for an object in a featured one. `update(items)` rolls only the
+  digits that change and glides the bars, so call it from a slider.
 - A metric can include a `figure` of type `line` or `columns` with 2–100
   finite values, or `ring` with a `fraction`. Columns start at zero and
   require nonnegative values. Lines scale to their own range. Add a short

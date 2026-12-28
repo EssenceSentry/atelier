@@ -5,5 +5,5 @@
   "profile": "portable",
   "families": ["table"],
   "source": "main.js",
-  "sources": ["Synthetic podcast playback counts for four weeks."]
+  "sources": ["Synthetic podcast plays and promotions for four weeks."]
 }

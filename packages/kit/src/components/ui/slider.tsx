@@ -40,7 +40,7 @@ function Slider({
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
-            className="relative block size-3.5 shrink-0 rounded-full border-[1.5px] border-primary bg-raised shadow-control ring-ring/40 transition-[color,box-shadow] select-none after:absolute after:-inset-2 pointer-coarse:after:-inset-4 hover:ring-2 hover:ring-ring/20 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
+            className="relative block size-3.5 shrink-0 rounded-full border-[1.5px] border-primary bg-raised shadow-control ring-primary/40 transition-[color,box-shadow] select-none after:absolute after:-inset-2 pointer-coarse:after:-inset-4 hover:ring-2 hover:ring-primary/20 active:ring-3 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Control>
