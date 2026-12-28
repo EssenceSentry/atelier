@@ -1,3 +1,4 @@
+import { opaque } from "@atelier/theme/viz"
 import * as SandDance from "@msrvida/sanddance"
 import { Download, RotateCcw } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -106,9 +107,9 @@ export default function SandDanceStudy() {
       hoveredCube: tokens.ink,
       selectedCube: tokens.primary,
       axisSelectHighlight: tokens.primary,
-      axisLine: tokens.axis,
+      axisLine: opaque(tokens.axis, tokens.surface),
       axisText: tokens.text,
-      gridLine: tokens.grid,
+      gridLine: opaque(tokens.grid, tokens.surface),
     }
     instance.options.fontFamily = tokens.font
     vega.scheme(
@@ -154,10 +155,11 @@ export default function SandDanceStudy() {
           {
             insight,
             setup: {
+              // SandDance divides by these: zero would leave the previous drawing on the canvas.
               transitionDurations: {
-                position: reducedMotion ? 0 : 700,
+                position: reducedMotion ? 1 : 700,
                 stagger: reducedMotion ? 0 : 100,
-                view: reducedMotion ? 0 : 400,
+                view: reducedMotion ? 1 : 400,
               },
               ...(canvasOnly && initialCamera ? { camera: initialCamera } : {}),
             },

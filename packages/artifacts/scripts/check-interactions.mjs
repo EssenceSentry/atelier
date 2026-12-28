@@ -185,17 +185,50 @@ try {
     )
   })
   await check("sanddance", async (page) => {
-    await page.getByLabel("Layout", { exact: true }).selectOption("grid")
-    await page.evaluate(() => Atelier.settled())
-    assert.equal(
-      await page.evaluate(
-        () =>
-          Atelier.inspect()
-            .find((item) => item.name === "sanddance")
-            .handle.api.snapshot().insight.chart
-      ),
-      "grid"
-    )
+    // The share of the picture that the blocks colour. The canvas can't be read back, so
+    // this looks at a screenshot of it.
+    const coloured = async () => {
+      const shot = await page.locator("#units .at-canvas").screenshot()
+      return page.evaluate(
+        async (source) => {
+          const image = new Image()
+          image.src = source
+          await image.decode()
+          const [width, height] = [200, 120]
+          const canvas = Object.assign(document.createElement("canvas"), { width, height })
+          const context = canvas.getContext("2d")
+          context.drawImage(image, 0, 0, width, height)
+          const { data } = context.getImageData(0, 0, width, height)
+          let count = 0
+          for (let i = 0; i < data.length; i += 4) {
+            const pixel = data.subarray(i, i + 3)
+            if (Math.max(...pixel) - Math.min(...pixel) > 60) count++
+          }
+          return count / (width * height)
+        },
+        `data:image/png;base64,${shot.toString("base64")}`
+      )
+    }
+    const shares = { scatterplot: await coloured() }
+    for (const layout of ["stacks", "grid", "treemap"]) {
+      await page.getByLabel("Layout", { exact: true }).selectOption(layout)
+      await page.waitForTimeout(100)
+      await page.evaluate(() => Atelier.settled())
+      assert.equal(
+        await page.evaluate(
+          () =>
+            Atelier.inspect()
+              .find((item) => item.name === "sanddance")
+              .handle.api.snapshot().insight.chart
+        ),
+        layout
+      )
+      shares[layout] = await coloured()
+    }
+    // Every layout is on screen at once, the first one too, and each looks different.
+    const seen = Object.values(shares)
+    assert.ok(Math.min(...seen) > 0.004, `Blocks cover ${JSON.stringify(shares)}`)
+    assert.equal(new Set(seen.map((share) => share.toFixed(3))).size, 4, JSON.stringify(shares))
   })
   await check("recommend", async (page) => {
     const first = await page.evaluate(() =>

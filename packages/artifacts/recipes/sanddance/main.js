@@ -17,7 +17,12 @@ let chart = "scatterplot",
   color = "group"
 const draw = () => ({
   data,
-  insight: { chart, view: "3d", columns: { uid: "id", x, y, z, color } },
+  // A treemap needs a size. The other layouts give every block the same one.
+  insight: {
+    chart,
+    view: "3d",
+    columns: { uid: "id", x, y, z, color, size: chart === "treemap" ? "z" : undefined },
+  },
 })
 const view = Atelier.mount("sanddance", cell.view, draw())
 Atelier.field(cell.controls, {

@@ -175,6 +175,9 @@ reduced motion and suspend animation automatically when out of view.
   `fill: fade.fill` on the area mark. In a chart tip's `title`, name the
   point on the first line and put the value on the last; the theme sets the
   value in ink.
+- The grid and hover tokens are translucent. For a renderer that ignores
+  transparency, such as SandDance, flatten them first with
+  `opaque(t.grid, t.surface)` from `@atelier/theme/viz`.
 - Keep dropdown chevrons 12px inside the trailing edge, including on phones.
   The shared Select and single-line native selects supply the spacing. For
   standalone HTML, inline `packages/theme/src/native-select.css` after local
