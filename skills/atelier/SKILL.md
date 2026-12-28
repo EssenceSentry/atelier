@@ -18,8 +18,11 @@ Never build these apps from an empty Vite project or a hand-written page.
 ## Start
 
 ```bash
-uvx copier copy --trust https://github.com/EssenceSentry/atelier.git <dir>
+uvx copier copy --trust --vcs-ref=HEAD https://github.com/EssenceSentry/atelier.git <dir>
 ```
+
+Keep `--vcs-ref=HEAD`, here and in updates. Without it, Copier uses the newest
+tag, which can be months older than `main` and lack what this skill describes.
 
 Answer from the request instead of asking, and say which answers you chose:
 
@@ -292,5 +295,5 @@ viewer.
 
 ## Later
 
-`uvx copier update --trust` pulls atelier improvements into the project. To
-change atelier itself, read `AGENTS.md` in ~/Repos/atelier.
+`uvx copier update --trust --vcs-ref=HEAD` pulls atelier improvements into the
+project. To change atelier itself, read `AGENTS.md` in ~/Repos/atelier.

@@ -28,14 +28,14 @@ Every screen wears one theme, **Lumen**: translucent panels over a soft field of
 With `uvx`, Node.js 24, and npm available:
 
 ```sh
-uvx copier copy --trust https://github.com/EssenceSentry/atelier.git my-tool
+uvx copier copy --trust --vcs-ref=HEAD https://github.com/EssenceSentry/atelier.git my-tool
 cd my-tool
 npm run dev
 ```
 
-Choose a screen at the prompts. The generator also asks about single-page artifact builds, repository visibility, and GitHub Pages. The `--trust` flag allows the template to initialize Git, install dependencies and hooks, and set up Playwright's Chromium browser.
+Choose a screen at the prompts. The generator also asks about single-page artifact builds, repository visibility, and GitHub Pages. The `--trust` flag allows the template to initialize Git, install dependencies and hooks, and set up Playwright's Chromium browser. `--vcs-ref=HEAD` generates the project from the current `main`. Without it, Copier uses the newest tag, which can be months older.
 
-Replace the data in `src/lib/sample.ts` and the starter icon. The generated project includes the reusable blocks, shadcn/ui components, and chart styles. Later, run `uvx copier update --trust` from the generated project to bring in template updates.
+Replace the data in `src/lib/sample.ts` and the starter icon. The generated project includes the reusable blocks, shadcn/ui components, and chart styles. Later, run `uvx copier update --trust --vcs-ref=HEAD` from the generated project to bring in template updates.
 
 ## What the checks exercise
 
