@@ -49,7 +49,9 @@ screenshots of these local screens.
 
 Refresh the index images from the running board with
 `node apps/gallery/scripts/capture-previews.mjs http://localhost:5188` at the
-repository root. Each study preview is taken from its live component.
+repository root. Each study preview is taken from its live component. Recipes
+are pages of the built site, so theirs come from there: serve it as the Pages
+workflow does, then pass its address and the word `recipes`.
 
 ## Integration playground
 
