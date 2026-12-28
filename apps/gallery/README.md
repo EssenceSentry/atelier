@@ -7,6 +7,10 @@ component studies. The Pages workflow builds the examples in `dist/recipes/`
 from the artifact recipe index. Local development links to the hosted recipes.
 Open [Motion playground](https://essencesentry.github.io/atelier/motion.html)
 to try the nine transitions and the Three.js and D3 particle study.
+Open [3D pieces](https://essencesentry.github.io/atelier/pieces.html) to browse
+the live covers and moving objects by subject and copy a name. It reads both
+lists from `packages/artifacts`, so a new piece appears by itself, and
+`pieces.html#gauss` links to one object.
 
 The preview bar lets you change the screen, its layout where it has
 more than one, the mode, and the theme's colour, type, shape, motion and

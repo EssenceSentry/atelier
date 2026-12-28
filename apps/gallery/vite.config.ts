@@ -3,10 +3,14 @@ import { atelierTheme } from "@atelier/theme/vite"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
+import { scenes } from "../../packages/artifacts/scripts/ornaments/scenes.js"
 
 // https://vite.dev/config/
 export default defineConfig({
-  define: { __HAS_CATALOG__: JSON.stringify(process.env.ATELIER_TARGET !== "artifact") },
+  define: {
+    __HAS_CATALOG__: JSON.stringify(process.env.ATELIER_TARGET !== "artifact"),
+    __OBJECTS__: Object.keys(scenes).length,
+  },
   plugins: [react(), tailwindcss(), atelierTheme()],
   build: {
     rolldownOptions: {
@@ -17,6 +21,7 @@ export default defineConfig({
               gallery: resolve(import.meta.dirname, "index.html"),
               catalog: resolve(import.meta.dirname, "gallery.html"),
               motion: resolve(import.meta.dirname, "motion.html"),
+              pieces: resolve(import.meta.dirname, "pieces.html"),
               playground: resolve(import.meta.dirname, "playground.html"),
             },
     },

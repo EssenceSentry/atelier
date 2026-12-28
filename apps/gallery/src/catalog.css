@@ -2,6 +2,8 @@
   max-width: 85rem;
   margin: auto;
   padding: 0 clamp(1rem, 5vw, 5rem);
+  /* The lights and the objects' shadows reach past the edge of a phone's screen. */
+  overflow-x: clip;
   font-family: var(--ff-sans);
   color: var(--foreground);
 }
@@ -80,6 +82,11 @@
   background: var(--primary);
   color: var(--primary-foreground);
 }
+/* On a phone the scene is taller than its place, and the buttons above it stay in front. */
+.catalog-title > :first-child {
+  position: relative;
+  z-index: 1;
+}
 .catalog-art {
   display: grid;
   align-self: stretch;
@@ -87,23 +94,28 @@
   position: relative;
   isolation: isolate;
 }
-.catalog-art:before {
+/* Two warm lights wander behind the scene. Blue here would mix with them to violet. They
+   reach over the links around it, so they must not catch the pointer. */
+.catalog-art:before,
+.catalog-art:after {
   content: "";
   position: absolute;
-  inset: 2% -3%;
-  background:
-    radial-gradient(
-      ellipse at 35% 60%,
-      color-mix(in oklch, var(--primary) 21%, transparent),
-      transparent 64%
-    ),
-    radial-gradient(
-      ellipse at 66% 35%,
-      color-mix(in oklch, var(--series-3) 23%, transparent),
-      transparent 58%
-    );
-  filter: blur(24px);
+  pointer-events: none;
+  inset: 12% 24% -6% -12%;
   z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--series-3) 24%, transparent),
+    transparent
+  );
+}
+.catalog-art:after {
+  inset: -8% -12% 14% 18%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--series-2) 42%, transparent),
+    transparent
+  );
 }
 .catalog-art .page-art {
   position: absolute;
@@ -115,8 +127,79 @@
   inset: auto 15% 5%;
   height: 10%;
   border-radius: 50%;
-  background: color-mix(in oklch, var(--primary) 20%, transparent);
+  background: light-dark(color-mix(in oklab, var(--foreground) 21%, transparent), rgb(0 0 0 / 26%));
   filter: blur(17px);
+}
+/* A dark studio in either mode, with one warm lamp above the objects. */
+.catalog-pieces {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.6rem);
+  margin-top: 1.3rem;
+  padding: clamp(1.4rem, 2.6vw, 2.2rem);
+  overflow: clip;
+  scroll-margin: 2rem;
+  border-radius: 1.6rem;
+  color: var(--foreground);
+  color-scheme: dark;
+  /* check-colours: off - the same studio backdrop as an artifact's night section */
+  background:
+    radial-gradient(38rem 26rem at 68% -4rem, #f6866347, transparent),
+    linear-gradient(168deg, #242836, #12141c);
+  /* check-colours: on */
+}
+.catalog-pieces h2 {
+  font: 620 clamp(2rem, 3.2vw, 3rem) / 1.15 var(--ff-heading);
+  letter-spacing: -0.05em;
+}
+.catalog-pieces p {
+  margin: 0.7rem 0 1.2rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.catalog-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 580;
+}
+.catalog-more:hover {
+  color: var(--primary-ink);
+}
+.catalog-pieces ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.catalog-piece {
+  display: block;
+  padding-bottom: 0.9rem;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  font-weight: 560;
+  text-align: center;
+}
+.catalog-piece:hover {
+  color: var(--foreground);
+}
+/* A place for one object, square so that nothing shifts when the object arrives. */
+.piece-place {
+  display: block;
+  aspect-ratio: 1;
+}
+.piece-place .at-ornament {
+  animation: piece-in 600ms ease backwards;
+}
+@keyframes piece-in {
+  from {
+    opacity: 0;
+  }
+}
+:is(.piece-shelf, .catalog-pieces)[data-at-live] {
+  --at-flowing: running;
 }
 .featured,
 .catalog-families ul {
@@ -241,7 +324,8 @@
   .catalog-mast {
     font-size: 0.84rem;
   }
-  .featured {
+  .featured,
+  .catalog-pieces {
     grid-template-columns: 1fr;
   }
   .featured a {
@@ -286,6 +370,9 @@
     width: 100%;
     justify-content: space-between;
   }
+  .catalog-pieces ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .catalog-families ul {
     grid-template-columns: 1fr;
   }
@@ -299,6 +386,9 @@
   }
 }
 @media (max-width: 550px) {
+  .catalog-mast small {
+    display: none;
+  }
   .featured a {
     display: block;
     padding-bottom: 1.3rem;
@@ -321,8 +411,15 @@
   .catalog :is(.featured, .catalog-actions) a:is(:hover, :focus-visible) {
     transform: translateY(-4px);
   }
-  .catalog a:is(:hover, :focus-visible) img {
+  .catalog a:is(:hover, :focus-visible) > img,
+  .featured a:is(:hover, :focus-visible) img {
     transform: scale(1.035);
+  }
+  .catalog-art:before {
+    animation: catalog-drift 24s steps(180) infinite alternate;
+  }
+  .catalog-art:after {
+    animation: catalog-drift 16s steps(120) infinite alternate-reverse;
   }
   .catalog a:is(:hover, :focus-visible) .lucide-arrow-up-right {
     transform: translate(2px, -2px);
@@ -339,6 +436,14 @@
   }
   .featured a:last-child {
     animation-delay: 0.24s;
+  }
+}
+@keyframes catalog-drift {
+  from {
+    transform: translate(-12%, 8%);
+  }
+  to {
+    transform: translate(16%, -12%);
   }
 }
 @keyframes catalog-in {

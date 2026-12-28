@@ -1,10 +1,11 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Layers, Orbit } from "lucide-react"
+import { observeLive } from "@atelier/theme/motion"
+import { ArrowDown, ArrowRight, ArrowUpRight, Box, Layers, Orbit } from "lucide-react"
 import { createRoot } from "react-dom/client"
 import recipes from "../../../packages/artifacts/recipes/index.json"
-import { Palette } from "./catalog-art"
 import "../../../packages/theme/src/bundles/lumen.css"
 import "./index.css"
 import "./catalog.css"
+import { Cover, covers } from "./pieces/covers"
 import { studies } from "./playground/study-pages"
 import type { Screen } from "./theme/board"
 
@@ -63,6 +64,18 @@ const featured = [
   ["explainer", "Illustrated explainer", "Animated figures, equations and code"],
   ["listening-report", "Listening report", "Gauges, ranked bars and daily activity"],
 ]
+const pieces = ["gauss", "network", "compass", "hourglass", "arm", "parachute"]
+
+/** The objects' drawing code is heavy, so it loads once the page is up. Their places wait. */
+function placePieces(section: HTMLElement) {
+  const rest = observeLive(document.body, ".catalog-pieces")
+  const placed = import("./pieces/objects").then(({ placeObjects }) => placeObjects(section))
+  return () => {
+    rest()
+    placed.then((clear) => clear?.())
+  }
+}
+
 function Catalog() {
   return (
     <div className="catalog">
@@ -71,6 +84,9 @@ function Catalog() {
           <Layers aria-hidden size={23} /> Atelier
         </span>
         <nav aria-label="Gallery sections">
+          <a href="#pieces">
+            3D pieces <small>{covers.length + __OBJECTS__}</small>
+          </a>
           <a href="#artifacts">
             Artifacts <small>{recipes.length}</small>
           </a>
@@ -100,9 +116,14 @@ function Catalog() {
               <a href="./motion.html">
                 <Orbit size={18} /> Motion playground
               </a>
+              <a href="./pieces.html">
+                <Box size={18} /> 3D pieces
+              </a>
             </div>
           </div>
-          <Palette />
+          <div className="catalog-art">
+            <Cover name="swatches" />
+          </div>
         </div>
         <section className="featured" aria-label="Featured artifacts">
           {featured.map(([id, name, caption]) => (
@@ -122,6 +143,28 @@ function Catalog() {
               <p>{caption}</p>
             </a>
           ))}
+        </section>
+        <section id="pieces" className="catalog-pieces at-cell" data-tone="night" ref={placePieces}>
+          <div>
+            <h2>3D pieces</h2>
+            <p>
+              {covers.length} live covers and {__OBJECTS__} objects that move and lean toward your
+              pointer.
+            </p>
+            <a href="./pieces.html" className="catalog-more">
+              See them all <ArrowRight size={18} />
+            </a>
+          </div>
+          <ul>
+            {pieces.map((name) => (
+              <li key={name}>
+                <a href={`./pieces.html#${name}`} className="catalog-piece">
+                  <span className="piece-place" data-object={name} />
+                  {name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
         <section id="artifacts" className="catalog-families">
           <h2>Artifact recipes</h2>
