@@ -246,8 +246,9 @@ export function createPageArt(React) {
       fit.observe(canvas)
       const mode = new MutationObserver(redraw)
       mode.observe(document.documentElement, { attributeFilter: ["data-theme"] })
-      const watcher = new IntersectionObserver(([e]) => {
-        seen = e.isIntersecting
+      // After a jump down the page several reports arrive at once, and the last one is true.
+      const watcher = new IntersectionObserver((entries) => {
+        seen = entries.at(-1).isIntersecting
         kick()
       })
       watcher.observe(host)

@@ -214,8 +214,8 @@ export function Scrollytelling({
     const request = () => {
       if (!frame) frame = requestAnimationFrame(sync)
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.at(-1)?.isIntersecting) {
         window.addEventListener("scroll", request, true)
         request()
       } else window.removeEventListener("scroll", request, true)

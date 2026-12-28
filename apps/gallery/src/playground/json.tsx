@@ -172,8 +172,8 @@ export default function JsonStudy() {
       settle = setTimeout(focusRoot, 200)
     }
     const observer = new MutationObserver(frame)
-    const intersection = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? false
       frame()
     })
     observer.observe(host, { subtree: true, attributes: true, childList: true })

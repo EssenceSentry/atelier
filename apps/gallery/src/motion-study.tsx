@@ -142,8 +142,8 @@ export function MotionStudy({ onMode }: { onMode: (mode: Mode) => void }) {
       depth: Number(node.dataset.depth),
     }))
     const stop = parallax(root, layers)
-    const visible = new IntersectionObserver(([entry]) => {
-      root.dataset.playing = String(entry.isIntersecting)
+    const visible = new IntersectionObserver((entries) => {
+      root.dataset.playing = String(entries.at(-1)?.isIntersecting)
     })
     visible.observe(root)
     return () => {

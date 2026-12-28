@@ -463,8 +463,8 @@ export function countOnce(root: Element, selector: string) {
     matchMedia("(prefers-reduced-motion: reduce)").matches
   )
     return () => {}
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.at(-1)?.isIntersecting) return
     observer.disconnect()
     for (const node of root.querySelectorAll<HTMLElement>(selector)) {
       const text = node.textContent ?? ""

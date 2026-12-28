@@ -284,8 +284,8 @@ $("#allReplay").onclick = () => {
   fan()
 }
 new IntersectionObserver(
-  ([e], o) => {
-    if (e.isIntersecting) {
+  (entries, o) => {
+    if (entries.at(-1).isIntersecting) {
       fan()
       o.disconnect()
     }
@@ -538,8 +538,8 @@ function startVisual() {
   describe(shape)
   wake()
 }
-new IntersectionObserver(([e]) => {
-  visOn = e.isIntersecting
+new IntersectionObserver((entries) => {
+  visOn = entries.at(-1).isIntersecting
   if (visOn) startVisual()
 }).observe(art)
 document.addEventListener("visibilitychange", wake)
