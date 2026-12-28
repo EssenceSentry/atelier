@@ -3,7 +3,7 @@ const book = Atelier.notebook({
   description: "Illustrative mathematics and documentation syntax.",
   ornament: "book",
 })
-const prose = book.cell({ id: "summary", title: "A Bayesian update" })
+const prose = book.cell({ id: "summary", title: "A Bayesian update", tone: "glow" })
 Atelier.mount("markdown", prose.view, {
   source:
     "## Coin example\nWith a Beta(2,2) prior and 14 heads in 20 synthetic tosses, the posterior is Beta(16,8).\n\n$$p\\mid y \\sim \\operatorname{Beta}(16,8)$$\n\n| Quantity | Value |\n|---|---:|\n| Posterior mean | 0.667 |",

@@ -389,7 +389,7 @@ Atelier.button(
   neural.controls,
   { variant: "secondary" }
 )
-const docs = book.cell({ id: "documentation", title: "Methods note" })
+const docs = book.cell({ id: "documentation", title: "Methods note", tone: "glow" })
 Atelier.mount("markdown", docs.view, {
   source:
     "## Reading the fixture\n\nThe supplied points map a position coordinate to a supplied value. The group labels are used for visual grouping and filtering. They do not imply a causal or scientific category.\n\n**Scope:** illustrative interface data only. The surface view uses a supplied grid; the geometric construction follows the recipe's editable triangle.",
@@ -410,17 +410,42 @@ const carousel = book.cell({
   title: "Evidence carousel",
   description: "Supplied image assets; illustrative content.",
 })
-// check-colours: off — supplied image URL literals contain content colours and remain unchanged.
+// Places for the example records, drawn in layers that darken toward the reader.
+// check-colours: off. The pictures keep their own light in every theme.
+function place(kind, [sky, horizon, ink, sun]) {
+  const edge = {
+    field: (x, i) => 176 + i * 45 + Math.sin(x / 92 + i * 1.7) * 36 + Math.cos(x / 37 - i) * 7,
+    city: (x, i) =>
+      128 + i * 50 + Math.abs(Math.sin(Math.floor(x / (30 + i * 9)) * 7.3 + i * 2)) * 128,
+    water: (x, i) => 246 + i * 34 + Math.sin(x / (17 + i * 8) + i * 2) * (1.5 + i * 1.7),
+  }[kind]
+  const layers = Array.from({ length: 6 }, (_, i) => {
+    const points = Array.from({ length: 401 }, (_, j) => `${j * 2},${edge(j * 2, i).toFixed(1)}`)
+    return `<polygon points="0,450 ${points.join(" ")} 800,450" opacity="${0.24 + i * 0.13}"/>`
+  })
+  const glints = [0, 1, 2, 3, 4].map(
+    (i) => `<rect x="${488 + i * 7}" y="${262 + i * 22}" width="${84 - i * 14}" height="4" rx="2"/>`
+  )
+  return (
+    "data:image/svg+xml," +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+      <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".6" stop-color="${horizon}"/></linearGradient>
+      <linearGradient id="ink" x2="0" y2="1"><stop stop-color="${ink}"/><stop offset="1" stop-color="${ink}" stop-opacity=".5"/></linearGradient></defs>
+      <rect width="800" height="450" fill="url(#sky)"/><circle cx="530" cy="138" r="50" fill="${sun}"/>
+      <g fill="url(#ink)">${layers.join("")}</g>
+      <g fill="${sun}" opacity=".7">${kind === "water" ? glints.join("") : ""}</g></svg>`)
+  )
+}
 const images = [
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23406b58%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EField%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%236a6288%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3ECity%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http://www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%233a7191%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EWater%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
+  place("field", ["#f3b892", "#fff0dd", "#7c3f3d", "#fffaf0"]),
+  place("city", ["#8fa8dc", "#fbd9c6", "#2c3863", "#fff4da"]),
+  place("water", ["#7fa9e6", "#fdeedd", "#28498c", "#fff8e8"]),
 ]
 // check-colours: on
 Atelier.mount("carousel", carousel.view, {
   slides: images.map((src, i) => ({
     src,
-    alt: `${["Field", "City", "Water"][i]} illustrative image`,
+    alt: ["Hills in layers", "A city skyline", "Water below a low sun"][i],
     title: ["Field", "City", "Water"][i],
   })),
 })

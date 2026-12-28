@@ -1,4 +1,40 @@
-// check-colours: off — supplied embedded SVG evidence images contain deliberate content colours.
+// Places for the example records, drawn in layers that darken toward the reader.
+// check-colours: off. The pictures keep their own light in every theme.
+function place(kind, [sky, horizon, ink, sun]) {
+  const edge = {
+    field: (x, i) => 176 + i * 45 + Math.sin(x / 92 + i * 1.7) * 36 + Math.cos(x / 37 - i) * 7,
+    city: (x, i) =>
+      128 + i * 50 + Math.abs(Math.sin(Math.floor(x / (30 + i * 9)) * 7.3 + i * 2)) * 128,
+    water: (x, i) => 246 + i * 34 + Math.sin(x / (17 + i * 8) + i * 2) * (1.5 + i * 1.7),
+  }[kind]
+  const layers = Array.from({ length: 6 }, (_, i) => {
+    const points = Array.from({ length: 401 }, (_, j) => `${j * 2},${edge(j * 2, i).toFixed(1)}`)
+    return `<polygon points="0,450 ${points.join(" ")} 800,450" opacity="${0.24 + i * 0.13}"/>`
+  })
+  const glints = [0, 1, 2, 3, 4].map(
+    (i) => `<rect x="${488 + i * 7}" y="${262 + i * 22}" width="${84 - i * 14}" height="4" rx="2"/>`
+  )
+  return (
+    "data:image/svg+xml," +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+      <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".6" stop-color="${horizon}"/></linearGradient>
+      <linearGradient id="ink" x2="0" y2="1"><stop stop-color="${ink}"/><stop offset="1" stop-color="${ink}" stop-opacity=".5"/></linearGradient></defs>
+      <rect width="800" height="450" fill="url(#sky)"/><circle cx="530" cy="138" r="50" fill="${sun}"/>
+      <g fill="url(#ink)">${layers.join("")}</g>
+      <g fill="${sun}" opacity=".7">${kind === "water" ? glints.join("") : ""}</g></svg>`)
+  )
+}
+const images = [
+  place("field", ["#f3b892", "#fff0dd", "#7c3f3d", "#fffaf0"]),
+  place("city", ["#8fa8dc", "#fbd9c6", "#2c3863", "#fff4da"]),
+  place("water", ["#7fa9e6", "#fdeedd", "#28498c", "#fff8e8"]),
+]
+const evenings = [
+  place("field", ["#3b2a4a", "#e58a68", "#2c1828", "#ffd9a8"]),
+  place("city", ["#1b2140", "#d9806a", "#0e1330", "#ffe2b8"]),
+  place("water", ["#1a2750", "#e79a80", "#101c42", "#ffe6c2"]),
+]
+// check-colours: on
 const records = [
   {
     id: "r01",
@@ -236,18 +272,8 @@ const records = [
   },
 ].map((row) => ({
   ...row,
-  image: [
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23406b58%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EField%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%236a6288%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3ECity%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-    "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%233a7191%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EWater%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-  ][row.imageIndex],
+  image: images[row.imageIndex],
 }))
-const images = [
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23406b58%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EField%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%236a6288%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3ECity%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%233a7191%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EWater%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-]
-// check-colours: on
 const book = Atelier.notebook({
   title: "Evidence review workspace",
   description: "A local notebook for reviewing illustrative evidence records.",
@@ -339,9 +365,9 @@ async function refreshDetails() {
     await comparisonView.update({
       type: "compare",
       before: images[r.imageIndex],
-      after: images[(r.imageIndex + 1) % images.length],
-      beforeAlt: "Selected supplied illustration",
-      afterAlt: "Next supplied illustration",
+      after: evenings[r.imageIndex],
+      beforeAlt: "Illustration of the place by day",
+      afterAlt: "The same place in the evening",
       position: comparisonPosition,
       onChange: (value) => {
         comparisonPosition = value
@@ -481,9 +507,9 @@ const detailTabs = Atelier.tabs(detail.view, {
         comparisonView = Atelier.mount("media", panel, {
           type: "compare",
           before: images[r.imageIndex],
-          after: images[(r.imageIndex + 1) % images.length],
-          beforeAlt: "Selected supplied illustration",
-          afterAlt: "Next supplied illustration",
+          after: evenings[r.imageIndex],
+          beforeAlt: "Illustration of the place by day",
+          afterAlt: "The same place in the evening",
           position: comparisonPosition,
           onChange: (value) => {
             comparisonPosition = value
@@ -507,7 +533,7 @@ const gallery = book.cell({ id: "carousel", title: "Illustration carousel" })
 Atelier.mount("carousel", gallery.view, {
   slides: images.map((src, i) => ({
     src,
-    alt: `Supplied illustrative evidence ${i + 1}`,
+    alt: ["Hills in layers", "A city skyline", "Water below a low sun"][i],
     title: ["Field", "City", "Water"][i],
     text: "Illustrative fixture image",
   })),
@@ -518,7 +544,7 @@ Atelier.mount("code", sqlCell.view, {
   source:
     "SELECT id, title, group, status, score, decision\nFROM illustrative_records\nWHERE (:group = 'All' OR group = :group)\n  AND lower(title) LIKE '%' || lower(:search) || '%'\nORDER BY score DESC;",
 })
-const guide = book.cell({ id: "guidance", title: "Review guidance" })
+const guide = book.cell({ id: "guidance", title: "Review guidance", tone: "glow" })
 Atelier.mount("markdown", guide.view, {
   source:
     "## A consistent review pass\n\n1. Use **Group** and **Record search** together to narrow the same chart and table.\n2. Choose **Accept** or **Reject** in the table; **Pending** leaves a record undecided. Sorting and pagination remain available as decisions change.\n3. Select **Inspect** to open the chosen stable record ID. Its summary, image comparison, and JSON are available in tabs.\n4. The draft note stays local to this page session. Export includes all 18 fixture decisions, including records outside the current filter.\n\n> The score and volume are supplied illustrative values. They do not describe production evidence.",

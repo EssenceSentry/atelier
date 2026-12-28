@@ -349,23 +349,52 @@ Atelier.mount("table", inventory.view, {
 })
 
 const evidence = book.cell({ id: "evidence", title: "Illustrative evidence" })
-// check-colours: off — supplied image URL literals carry their own illustration colours.
+// Places for the example records, drawn in layers that darken toward the reader.
+// check-colours: off. The pictures keep their own light in every theme.
+function place(kind, [sky, horizon, ink, sun]) {
+  const edge = {
+    field: (x, i) => 176 + i * 45 + Math.sin(x / 92 + i * 1.7) * 36 + Math.cos(x / 37 - i) * 7,
+    city: (x, i) =>
+      128 + i * 50 + Math.abs(Math.sin(Math.floor(x / (30 + i * 9)) * 7.3 + i * 2)) * 128,
+    water: (x, i) => 246 + i * 34 + Math.sin(x / (17 + i * 8) + i * 2) * (1.5 + i * 1.7),
+  }[kind]
+  const layers = Array.from({ length: 6 }, (_, i) => {
+    const points = Array.from({ length: 401 }, (_, j) => `${j * 2},${edge(j * 2, i).toFixed(1)}`)
+    return `<polygon points="0,450 ${points.join(" ")} 800,450" opacity="${0.24 + i * 0.13}"/>`
+  })
+  const glints = [0, 1, 2, 3, 4].map(
+    (i) => `<rect x="${488 + i * 7}" y="${262 + i * 22}" width="${84 - i * 14}" height="4" rx="2"/>`
+  )
+  return (
+    "data:image/svg+xml," +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+      <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".6" stop-color="${horizon}"/></linearGradient>
+      <linearGradient id="ink" x2="0" y2="1"><stop stop-color="${ink}"/><stop offset="1" stop-color="${ink}" stop-opacity=".5"/></linearGradient></defs>
+      <rect width="800" height="450" fill="url(#sky)"/><circle cx="530" cy="138" r="50" fill="${sun}"/>
+      <g fill="url(#ink)">${layers.join("")}</g>
+      <g fill="${sun}" opacity=".7">${kind === "water" ? glints.join("") : ""}</g></svg>`)
+  )
+}
 const images = [
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%23406b58%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EField%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%236a6288%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3ECity%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
-  "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22800%22%20height%3D%22450%22%3E%3Crect%20width%3D%22800%22%20height%3D%22450%22%20fill%3D%22%233a7191%22/%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22white%22%20opacity%3D%22.2%22/%3E%3Cpath%20d%3D%22M0%20400L250%20180L500%20400L700%20240L800%20400%22%20fill%3D%22white%22%20opacity%3D%22.3%22/%3E%3Ctext%20x%3D%2250%22%20y%3D%2285%22%20fill%3D%22white%22%20font-family%3D%22sans-serif%22%20font-size%3D%2236%22%3EWater%20%C2%B7%20illustrative%20evidence%3C/text%3E%3C/svg%3E",
+  place("field", ["#f3b892", "#fff0dd", "#7c3f3d", "#fffaf0"]),
+  place("city", ["#8fa8dc", "#fbd9c6", "#2c3863", "#fff4da"]),
+  place("water", ["#7fa9e6", "#fdeedd", "#28498c", "#fff8e8"]),
 ]
 // check-colours: on
 Atelier.mount("carousel", evidence.view, {
   slides: images.map((src, i) => ({
     src,
-    alt: `Illustrative evidence scene ${i + 1}`,
+    alt: ["Hills in layers", "A city skyline", "Water below a low sun"][i],
     title: ["Field record", "City record", "Water record"][i],
     caption: "Supplied illustrative image · not production evidence",
   })),
 })
 
-const guide = book.cell({ id: "guide", title: "Operational investigation guide" })
+const guide = book.cell({
+  id: "guide",
+  title: "Operational investigation guide",
+  tone: "night",
+})
 Atelier.mount("markdown", guide.view, {
   source: `## A calm path through an incident\n\n### 1. Establish the boundary\nStart with the supplied request id and trace identifier. Confirm the incident window and the affected API version before interpreting any service state. This notebook contains illustrative descriptions only.\n\n### 2. Follow the request\nUse the workflow map to trace entry, validation, queueing, orchestration, inference and review persistence. The sequence diagram offers a second view of that same illustrative path. A warning badge marks a fixture state; it is not an operational alert.\n\n### 3. Inspect the evidence trail\nCompare the archived input version with the result and review decision. Preserve stable record identifiers and the model version in any incident note. The Athena example is a query illustration, not an executed query.\n\n### 4. Record a local note\nCapture the selected service, observed symptom, evidence references and next handoff. Export the selected id and note when you are ready to carry the draft elsewhere.\n\n> Scope: all data here is the supplied evaluation fixture. No live account, backend or production telemetry is connected.`,
 })
