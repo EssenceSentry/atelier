@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Reusable UI patterns",
   description: "Shared UI blocks and supplied illustrative records. No custom CSS is needed.",
+  ornament: "blocks",
 })
 const intro = book.cell({ id: "overview", title: "A consistent starting point" })
 const overview = Atelier.stack(intro.view)

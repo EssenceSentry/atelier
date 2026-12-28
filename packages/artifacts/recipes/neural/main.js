@@ -2,6 +2,7 @@ const book = Atelier.notebook({
   title: "Small neural network",
   description:
     "Real browser training on 240 synthetic XOR rows, with separate validation data. No server is required.",
+  ornament: "network",
 })
 const cell = book.cell({ id: "training", title: "Dense classifier", controls: true })
 const diagnostics = book.cell({

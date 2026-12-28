@@ -11,6 +11,7 @@
 @import "./plots.css";
 @import "./explainer.css";
 @import "./cover.css";
+@import "./opening.css";
 
 * {
   box-sizing: border-box;
@@ -131,6 +132,7 @@ pre {
   margin-top: 24px;
 }
 .at-intro {
+  max-width: 48em;
   margin-top: 0;
   color: var(--ink-2);
 }

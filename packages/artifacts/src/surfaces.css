@@ -2,7 +2,7 @@
    the light that runs along a filled bar. Everything that moves here is a transform,
    so it runs on the graphics layer and leaves the page's main thread idle. It stops
    off screen, and under reduced motion it never starts. */
-.at-cell[data-at-live] {
+:is(.at-cell, .at-opening)[data-at-live] {
   --at-flowing: running;
 }
 :is(.at-cover, .at-cell[data-tone], .at-feature) {

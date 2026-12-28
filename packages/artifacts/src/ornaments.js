@@ -206,7 +206,8 @@ function createStage() {
   }
   /** Turns an object towards the pointer while that is over its section. */
   function follow(piece, box, step) {
-    piece.host ??= piece.node.closest(".at-cell") ?? piece.node.parentElement.parentElement
+    piece.host ??=
+      piece.node.closest(".at-cell, .at-opening") ?? piece.node.parentElement.parentElement
     const aim = [0, 0]
     if (pointer) {
       const host = piece.host.getBoundingClientRect()

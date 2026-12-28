@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Interactive geometry",
   description: "Drag a vertex or adjust the scale. All calculations are local.",
+  ornament: "axes",
 })
 const cell = book.cell({ id: "construction", title: "Triangle construction", controls: true })
 let scale = 1

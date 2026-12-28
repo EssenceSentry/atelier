@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Spatial layers",
   description: "Synthetic coordinates, in local units.",
+  ornament: "map",
 })
 const cell = book.cell({ id: "points", title: "Local point cloud", controls: true })
 const data = Array.from({ length: 2000 }, (_, i) => ({

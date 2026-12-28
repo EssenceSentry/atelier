@@ -11,7 +11,7 @@
   user-select: none;
 }
 /* Shadows may reach past the page's edge, which must not make it scroll sideways. */
-.at-main:has(.at-ornament) {
+.at-notebook:has(.at-ornament) {
   overflow-x: clip;
 }
 .at-ornament-piece,

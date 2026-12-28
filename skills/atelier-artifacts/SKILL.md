@@ -23,13 +23,16 @@ expensive. The parts that do it are built in and take one option each. The
 | Part | Option |
 |---|---|
 | A live 3D scene on the cover | `cell({cover: true, artwork: "layers", …})` |
+| A title beside a moving 3D object, over the first section | `notebook({ornament: "silo", …})` |
 | A moving 3D object in a section's corner | `cell({ornament: "coil", …})`, or a group: `["gyro", "beads"]` |
 | A section with its own light | `cell({tone: "tint", …})`, `"glow"` or `"night"` |
 | Figures that carry a section | `metrics(view, items, {size: "large"})` with `share`, `figure`, `featured` or `ornament` on an item |
 | A chart under its finding | `figure(view, {title, label, caption})`, then `trend`, `amounts`, `spans`, `ranking`, `donut` or `gauge` in its `view` |
 
 - Give every new page a cover with a live scene, even when the scene is there
-  only to be pretty. Pick it, and every object, from the
+  only to be pretty. A tool, a lab or an analysis opens with `ornament` on the
+  notebook instead, which keeps the work on the first screen. Pick the scene, and
+  every object, from the
   [scenes and objects](references/objects.md). The 120 objects are grouped by subject,
   most of them for data science and for agents. Search that page for a word from the
   section, such as `forecast`, `threshold` or `approval`: each line says what an object
@@ -106,7 +109,9 @@ and ask the maintainer to restore the release. Do not improvise CDN imports.
 ## Use this small vocabulary
 
 ```js
-const book = Atelier.notebook({title: "Analysis", description: "Source and scope"});
+const book = Atelier.notebook({
+  title: "Analysis", description: "Source and scope", ornament: "scatter"
+});
 const cell = book.cell({id: "scores", title: "Scores", controls: true});
 const chart = Atelier.mount("vega", cell.view, {spec});
 await chart.ready;
@@ -128,7 +133,8 @@ Atelier.field(cell.controls, {
   `figure` when the data supports it. Show exact values at rest and use
   `numeric: true` on numeric table columns. Motion is built in.
 - A default notebook is full-width cards from top to bottom. Sidebar links scroll to
-  cells. Use `navigation: "top"` only when requested. Top links and tabs stay on one
+  cells. A toolbar added to `book.header` sits beside the title.
+  Use `navigation: "top"` only when requested. Top links and tabs stay on one
   row: where they don't fit, an end fades and the row slides as the pointer rests
   there. Never wrap them, and give each section a `navLabel` of one to three words.
 - Group linked parts with `Atelier.workspace(cell,{main:"Plot",side:"Details",bottom:"Records"})`.

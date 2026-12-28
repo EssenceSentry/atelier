@@ -251,6 +251,7 @@ const images = [
 const book = Atelier.notebook({
   title: "Evidence review workspace",
   description: "A local notebook for reviewing illustrative evidence records.",
+  ornament: "lens",
 })
 const overviewCell = book.cell({ id: "overview", title: "Review overview" })
 const overview = Atelier.stack(overviewCell.view)

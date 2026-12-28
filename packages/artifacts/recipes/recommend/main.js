@@ -2,6 +2,7 @@ const book = Atelier.notebook({
   title: "Plot recommendations",
   description:
     "Illustrative observations. Assign fields with the menus; CompassQL ranks visual encodings.",
+  ornament: "compass",
 })
 const cell = book.cell({
   id: "recommendations",

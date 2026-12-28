@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Unit-level exploration",
   description: "Each block represents one synthetic record.",
+  ornament: "cube",
 })
 const cell = book.cell({ id: "units", title: "Arrange individual records", controls: true })
 const data = Array.from({ length: 240 }, (_, i) => ({

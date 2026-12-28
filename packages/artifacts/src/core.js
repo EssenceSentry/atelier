@@ -681,7 +681,12 @@ export function notebook({
   root = document.body,
   navigation = "sidebar",
   layout = "notebook",
+  ornament: opener,
 }) {
+  if (opener && layout !== "notebook")
+    throw new Error(
+      "notebook({ornament}) opens the default layout. Give an explainer a cover section, and a dashboard an object on a cell or a metric."
+    )
   const shell = element("div", "at-notebook")
   const dashboard = layout === "dashboard"
   const explainer = layout === "explainer"
@@ -702,12 +707,25 @@ export function notebook({
   menu.setAttribute("aria-expanded", "false")
   menu.classList.add("at-menu")
   menu.prepend(menuIcon.svg)
-  top.append(element("h1", "", title))
+  const words = [element("h1", "", title)]
+  if (description) words.push(element("p", "at-intro", description))
   const nav = element("nav", "at-nav")
   nav.setAttribute("aria-label", "Notebook sections")
   const row = nav.appendChild(element("div", "at-nav-row"))
   const main = element("main", "at-main")
-  if (description) (dashboard ? top : main).append(element("p", "at-intro", description))
+  // With an object the title opens the page itself, along with any tools that a page adds.
+  // The bar only keeps the button for the sections.
+  const opening = opener && element("header", "at-opening")
+  const header = opening || top
+  if (opening) {
+    shell.classList.add("at-opens")
+    opening.append(ornament(opener))
+    opening.appendChild(element("div", "at-opening-words")).append(...words)
+    main.append(opening)
+  } else {
+    top.append(words[0])
+    if (words[1]) (dashboard ? top : main).append(words[1])
+  }
   shell.append(top, nav, main)
   root.append(shell)
   const links = new Map()
@@ -750,13 +768,14 @@ export function notebook({
         ".at-amounts",
       ].join(",")
     ),
-    observeLive(shell, ".at-cell"),
+    observeLive(shell, ".at-cell, .at-opening"),
   ]
   // Each notebook owns its observers and decorative layers.
   const depth = (host, layers) => {
     cleanups.push(parallax(host, layers))
   }
-  const themeToggle = (parent = top) => {
+  if (opening) depth(opening, ornamentLayers(opening.firstChild))
+  const themeToggle = (parent = header) => {
     const icon = motionIcon("theme", !isDark())
     const label = element("span")
     const toggle = button(
@@ -842,7 +861,7 @@ export function notebook({
   return {
     root: shell,
     main,
-    header: top,
+    header,
     themeToggle,
     depth,
     go,

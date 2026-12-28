@@ -49,8 +49,10 @@ covers the figures and their inputs.
 
 ## Contract
 
-`Atelier.notebook({title,description,root?,navigation?,layout?})` returns `cell`, `go`, `header`, `main`
-and `destroy`. `cell({id,title,navLabel?,eyebrow?,description?,controls?,cover?,artwork?,ornament?,tone?,span?,tall?})`
+`Atelier.notebook({title,description,root?,navigation?,layout?,ornament?})` returns `cell`, `go`,
+`header`, `main` and `destroy`. In the default layout, `ornament` opens the page with its title
+beside one or more objects, and `header` is then that opening.
+`cell({id,title,navLabel?,eyebrow?,description?,controls?,cover?,artwork?,ornament?,tone?,span?,tall?})`
 returns `section`, `header`, `view` and optional `controls`. Section ids must be unique
 simple identifiers. `artwork` names a live scene from `src/scenes.js`, `ornament` one or
 more objects from `ornaments/`, and `tone` is `tint`, `glow` or `night`. The packer reads
@@ -185,6 +187,10 @@ the simulation, comparison, math, code, mobile navigation, theme transitions and
 
 `node scripts/check-dashboard.mjs` exercises period changes, chart values,
 keyboard input, resizing and reduced motion on a packed report.
+
+`node scripts/check-opening.mjs` checks notebooks that open with an object: what the
+pointer moves, where a page's own tools go, the phone's list of sections, and that no
+word runs under the object.
 
 `node scripts/check-ornaments.mjs` draws every object through its loop, upright and
 leaning. Each has to stay inside its picture, start as its still, never jump and keep its

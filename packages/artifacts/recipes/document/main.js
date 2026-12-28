@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Research notebook",
   description: "Illustrative mathematics and documentation syntax.",
+  ornament: "book",
 })
 const prose = book.cell({ id: "summary", title: "A Bayesian update" })
 Atelier.mount("markdown", prose.view, {

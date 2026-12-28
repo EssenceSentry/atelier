@@ -2,6 +2,7 @@ const book = Atelier.notebook({
   title: "Linked desktop workspaces",
   description:
     "Illustrative data. Each workspace keeps controls, a main canvas and linked supporting views together.",
+  ornament: "knot",
 })
 const data = Array.from({ length: 18 }, (_, i) => ({
   id: `r${i + 1}`,

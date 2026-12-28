@@ -116,6 +116,7 @@ const icons = Atelier.modules.icons
 const book = Atelier.notebook({
   title: "Architecture investigation notebook",
   description: "Illustrative AWS workflow · supplied fixture · no production evidence",
+  ornament: "hub",
 })
 const intro = book.cell({ id: "brief", title: "Investigation brief" })
 const briefStack = Atelier.stack(intro.view)

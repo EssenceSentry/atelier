@@ -45,6 +45,7 @@ const book = Atelier.notebook({
   title: "Visual methods lab",
   description:
     "A field guide to exploring supplied illustrative fixtures. Every view is local; no production evidence.",
+  ornament: "multitool",
 })
 const intro = book.cell({ id: "overview", title: "At a glance" })
 const overview = Atelier.stack(intro.view)

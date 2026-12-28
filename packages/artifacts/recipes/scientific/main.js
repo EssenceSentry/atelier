@@ -1,6 +1,7 @@
 const book = Atelier.notebook({
   title: "Scientific figures",
   description: "Analytic functions, not measured observations.",
+  ornament: "saddle",
 })
 const cell = book.cell({ id: "surface", title: "Damped radial wave", controls: true })
 let frequency = 1.2
